@@ -407,7 +407,7 @@ function render() {
       ];
       return `<button type="button" class="${classes.filter(Boolean).join(' ')}" data-cell="${i}" ${away ? `style="--dx: ${away[0]}; --dy: ${away[1]}"` : ''} ${p ? `data-drag="${p}"` : ''}
         aria-label="${p ? t.takenDesk(name(p), r, c) : t.emptyDesk(r, c)}${marked.includes(i) ? `, ${t.markedDesk}` : ''}" aria-pressed="${!!p && p === selected}">
-        ${p ? person(p, moodOf(p)) : ''}${desk}${p ? `<span>${name(p)}</span>` : ''}</button>`;
+        ${p ? person(p, moodOf(p)) : ''}${desk(p)}${p ? `<span>${name(p)}</span>` : ''}</button>`;
     })
     .join('');
   shown = { ...game.seats };

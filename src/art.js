@@ -1,4 +1,6 @@
 /* All drawings as SVG text. Light comes from the top left. */
+import { belongings } from './belongings.js';
+
 const LOOKS = {
   kevin: {
     skin: '#f2c49b',
@@ -180,11 +182,13 @@ export function person(id, mood = 'calm') {
     ${beard || tie ? '' : extras[l.extra](l)}</g></g></svg>`;
 }
 
-export const desk = `<svg viewBox="0 0 100 40" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+/* Tall belongings reach above the drawing. who: the person at the desk, or nobody */
+export const desk = (
+  who,
+) => `<svg viewBox="0 0 100 40" overflow="visible" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
   <path d="M6 14h88v7H6z" fill="#e0a45c"/><path d="M6 21h88v4H6z" fill="#b67a38"/>
   <path d="M10 25h22v15H10zM84 25h6v15h-6z" fill="#c98b47"/><path d="M12 31h18v1.500H12z" fill="#8f5c27"/>
-  <path d="M70 2h20v11H70z" fill="#39424e"/><path d="M72 4h16v7H72z" fill="#a9dbe0"/><path d="M78 13h4v2h-4z" fill="#39424e"/>
-  <path d="M12 7h8v7h-8z" fill="#fff"/><path d="M20 8.500h3v3.500h-3" fill="none" stroke="#fff" stroke-width="1.5"/></svg>`;
+  ${belongings(who)}</svg>`;
 
 export const objects = {
   printer: `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M24 8h32v24H24z" fill="#fff"/><path d="M29 15h22v2H29zM29 21h16v2H29z" fill="#9aa3ad"/><rect x="10" y="28" width="60" height="32" rx="5" fill="#dfe3e6"/><path d="M50 28h15a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H50z" fill="#bcc4ca"/><path d="M20 48h40v5H20z" fill="#39424e"/><g class="sheet"><path d="M24 51h32l4 18H20z" fill="#fff"/><path d="M28 58h22v2H28z" fill="#9aa3ad"/></g><circle class="lamp" cx="60" cy="37" r="3.5" fill="#e8462f"/><path d="M16 35h14v5H16z" fill="#8bd0c0"/></svg>`,
