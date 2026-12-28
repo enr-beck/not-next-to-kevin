@@ -5,7 +5,18 @@ import './style.css';
 import { desk, objects, person } from './art.js';
 import { clock, showCalendar } from './calendar.js';
 import { jokeOf, languages } from './lang/index.js';
-import { FIRST_DAY, addDays, isDay, localDay, puzzleOf, weekday } from './puzzle.js';
+import {
+  FIRST_DAY,
+  LEVELS,
+  addDays,
+  freeId,
+  freePuzzle,
+  isDay,
+  localDay,
+  parseFree,
+  puzzleOf,
+  weekday,
+} from './puzzle.js';
 import { nextStep, openWish } from './hints.js';
 import { fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
@@ -43,15 +54,17 @@ const fresh = () => ({
   seconds: 0,
   won: false,
 });
-const persist = () => save(dayKey(puzzle.day), game);
+const persist = () => save(dayKey(puzzle.id), game);
 const at = (cell) => puzzle.staff.find((p) => game.seats[p] === cell);
 const right = (p) => game.seats[p] === puzzle.seats[p];
 const waiting = () => puzzle.staff.filter((p) => game.seats[p] === undefined);
 const name = (p) => t.names[p];
 
-function open(day) {
-  puzzle = puzzleOf(day);
-  const saved = load(dayKey(day));
+/* id: a day or the id of a free puzzle */
+function open(id) {
+  const free = parseFree(id);
+  puzzle = free ? freePuzzle(free.level, free.number) : puzzleOf(id);
+  const saved = load(dayKey(id));
   /* Older saves only know the people placed by hints. */
   game = { ...fresh(), hints: saved?.fixed?.length ?? 0, ...saved };
   undo = [];
@@ -66,14 +79,17 @@ function open(day) {
 
 const page = () => location.href.split(/[?#]/)[0];
 
-/* A shared link ends with the day of its puzzle, such as #2026-12-28. */
+/* A shared link ends with the day of its puzzle, such as #2026-12-28, or with a free one, such as
+   #free-easy-12. */
 function linkedDay() {
   const day = location.hash.slice(1);
   return /^\d{4}-\d\d-\d\d$/.test(day) && isDay(day) && day >= FIRST_DAY ? day : null;
 }
 
-/* Opens the day of the link, or today without one. */
+/* Opens the free puzzle or the day of the link, or today without one. */
 function openLink() {
+  const id = location.hash.slice(1);
+  if (parseFree(id)) return open(id);
   const day = linkedDay();
   const early = day > today;
   open(day && !early ? day : today < FIRST_DAY ? FIRST_DAY : today);
@@ -84,11 +100,34 @@ function openLink() {
   }
 }
 
-/* A reload stays on a past day. Today has no day in its address, so that a tab or bookmark
-   moves on with the days. */
+/* A reload stays on a past day or a free puzzle. Today has no day in its address, so that a tab
+   or bookmark moves on with the days. */
 function updateAddress() {
-  const hash = puzzle.day === today ? '' : `#${puzzle.day}`;
+  const hash = puzzle.id === today ? '' : `#${puzzle.id}`;
   if (location.hash !== hash) history.replaceState(null, '', page() + hash);
+}
+
+/* --- Free play --- */
+
+/* Remembers the last number of each level. Puzzles from a link do not count until you go on from there. */
+function openFree(level, number) {
+  save('free', { ...load('free'), [level]: number });
+  open(freeId(level, number));
+}
+
+/* The last puzzle of this level, or the next one if that is solved. */
+function nextFree(level, from = load('free')?.[level] ?? 1) {
+  let number = from;
+  while (load(dayKey(freeId(level, number)))?.won) number++;
+  return number;
+}
+
+const playOn = () =>
+  puzzle.free ? openFree(puzzle.free, nextFree(puzzle.free, puzzle.number + 1)) : showLevels();
+
+function step(n) {
+  if (puzzle.free) openFree(puzzle.free, puzzle.number + n);
+  else open(addDays(puzzle.day, n));
 }
 
 const unfulfilled = () =>
@@ -146,7 +185,7 @@ function check() {
     game.won = true;
     game.clue = null;
     game.onTime = puzzle.day === today;
-    message = puzzle.open ? t.wonOpen(name(puzzle.wishes[broken[0]].who)) : t.won;
+    message = wonText();
   } else {
     message = puzzle.open ? t.wrongOpen(broken.length) : t.wrong(broken.length);
   }
@@ -154,6 +193,11 @@ function check() {
   persist();
   render();
   if (game.won) showWon();
+}
+
+function wonText() {
+  if (puzzle.open) return t.wonOpen(name(puzzle.wishes[broken[0]].who));
+  return puzzle.free ? t.wonFree : t.won;
 }
 
 /* --- Hints --- */
@@ -244,6 +288,10 @@ function wishText(w) {
   );
 }
 
+const stars = (n) =>
+  `<i role="img" aria-label="${t.stars(n)}">` +
+  `${[1, 2, 3, 4, 5].map((i) => `<svg viewBox="0 0 12 12" class="${i <= n ? 'on' : ''}"><circle cx="6" cy="6" r="4.5"/></svg>`).join('')}</i>`;
+
 function renderStatus() {
   const text = message
     ? message
@@ -275,15 +323,18 @@ function render() {
   $('language').textContent =
     t === languages.de ? languages.en.languageName : languages.de.languageName;
   $('language').lang = language === 'de' ? 'en' : 'de';
-  $('weekday').textContent = `${t.week[weekday(puzzle.day)]}, ${t.date(puzzle.day)}`;
+  const { free, day, number } = puzzle;
+  $('weekday').textContent = free ? t.levels[free] : `${t.week[weekday(day)]}, ${t.date(day)}`;
   $('about').innerHTML =
-    `${t.puzzleNumber(puzzle.number)}<i role="img" aria-label="${t.stars(puzzle.stars)}">` +
-    `${[1, 2, 3, 4, 5].map((n) => `<svg viewBox="0 0 12 12" class="${n <= puzzle.stars ? 'on' : ''}"><circle cx="6" cy="6" r="4.5"/></svg>`).join('')}</i>`;
+    (free ? `${t.free} ${number}` : t.puzzleNumber(number)) + stars(puzzle.stars);
   $('calendar-icon').ariaLabel = t.calendar;
-  $('previous').ariaLabel = t.previous;
-  $('previous').disabled = puzzle.day <= FIRST_DAY;
-  $('following').ariaLabel = t.following;
-  $('following').disabled = puzzle.day >= today;
+  $('calendar-icon').toggleAttribute('hidden', !!free);
+  $('levels-icon').ariaLabel = t.chooseLevel;
+  $('levels-icon').toggleAttribute('hidden', !free);
+  $('previous').ariaLabel = free ? t.previousFree : t.previous;
+  $('previous').disabled = free ? number === 1 : day <= FIRST_DAY;
+  $('following').ariaLabel = free ? t.followingFree : t.following;
+  $('following').disabled = !free && day >= today;
 
   const { cols, cells } = puzzle.room;
   const marked = markedDesks();
@@ -325,6 +376,11 @@ function render() {
 
   for (const id of ['undo', 'reset', 'hint', 'check']) $(id).textContent = t[id];
   if (clue() && !clue().solved) $('hint').textContent = t.solveHint;
+  /* A solved plan needs no tools any more. */
+  for (const id of ['undo', 'reset', 'hint']) $(id).hidden = game.won;
+  $('more').hidden = !game.won;
+  $('more').textContent = free ? t.followingFree : t.playOn;
+  $('tools').classList.toggle('won', game.won);
   $('undo').disabled = game.won || !undo.length;
   $('reset').disabled = game.won || waiting().length === puzzle.staff.length - game.fixed.length;
   $('hint').disabled = game.won;
@@ -365,6 +421,23 @@ function showRules() {
 
 const openCalendar = () => showCalendar({ t, today, current: puzzle.day, open });
 
+/* Another puzzle of any difficulty */
+function showLevels() {
+  const row = ([level, plan]) => {
+    const number = nextFree(level);
+    const started = Object.keys(load(dayKey(freeId(level, number)))?.seats ?? {}).length;
+    return `<button type="button" data-level="${level}" data-number="${number}" ${level === puzzle.free ? 'aria-current="true"' : ''}>
+      <b>${t.levels[level]}</b>${stars(plan.stars)}
+      <span>${t.people(plan.people)}</span><span>${t.puzzleNumber(number)}${started ? `, ${t.dayStates.started}` : ''}</span></button>`;
+  };
+  $('free').innerHTML = `<h2 id="free-title">${t.free}</h2>
+    <p>${t.freeNote}</p>
+    <div class="levels">${Object.entries(LEVELS).map(row).join('')}</div>
+    <form method="dialog">${puzzle.free ? `<button id="to-today" class="main">${t.toToday}</button>` : ''}<button>${t.closeCalendar}</button></form>`;
+  if (puzzle.free) $('to-today').onclick = () => open(today);
+  if (!$('free').open) $('free').showModal();
+}
+
 function streak() {
   const solved = (day) => load(dayKey(day))?.onTime;
   let day = solved(today) ? today : addDays(today, -1);
@@ -377,14 +450,14 @@ function shareText() {
   const faces = game.results.map((r) => r.map((ok) => (ok ? '🙂' : '😤')).join(''));
   const head = t.shareText(
     puzzle.number,
-    t.week[weekday(puzzle.day)],
+    puzzle.free ? `${t.free}: ${t.levels[puzzle.free]}` : t.week[weekday(puzzle.day)],
     clock(game.seconds),
     game.results.length,
     game.hints,
   );
   /* Inside another page the address would be of no use to anyone. */
   const link =
-    window.top === window && location.protocol === 'https:' ? [`${page()}#${puzzle.day}`] : [];
+    window.top === window && location.protocol === 'https:' ? [`${page()}#${puzzle.id}`] : [];
   return [head, ...faces.slice(-6), ...link].join('\n');
 }
 
@@ -393,15 +466,19 @@ function showWon() {
     [t.time, clock(game.seconds)],
     [t.attempts, game.results.length],
     [t.hints, game.hints],
-    [t.streak, streak()],
+    ...(puzzle.free ? [] : [[t.streak, streak()]]),
   ];
   $('won').innerHTML =
     `<div class="team">${puzzle.staff.map((p) => person(p, moodOf(p))).join('')}</div>
     <h2>${t.wonTitle}</h2>
-    <p>${puzzle.open ? t.wonOpen(name(puzzle.wishes[broken[0]].who)) : t.won}</p>
+    <p>${wonText()}</p>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <textarea id="result" readonly rows="${Math.min(game.results.length, 6) + 2}" aria-label="${t.share}">${shareText()}</textarea>
-    <form method="dialog"><button type="button" id="copy" class="main">${t.share}</button><button>${t.look}</button></form>`;
+    <form method="dialog"><button type="button" id="copy" class="main">${t.share}</button><button type="button" id="play-on">${puzzle.free ? t.followingFree : t.playOn}</button><button>${t.look}</button></form>`;
+  $('play-on').onclick = () => {
+    $('won').close();
+    playOn();
+  };
   $('copy').onclick = async () => {
     $('result').select();
     try {
@@ -479,9 +556,16 @@ $('wishes').addEventListener('change', (e) => {
   persist();
 });
 
-$('previous').onclick = () => open(addDays(puzzle.day, -1));
-$('following').onclick = () => open(addDays(puzzle.day, 1));
-$('open-calendar').onclick = openCalendar;
+$('previous').onclick = () => step(-1);
+$('following').onclick = () => step(1);
+$('open-calendar').onclick = () => (puzzle.free ? showLevels() : openCalendar());
+$('more').onclick = playOn;
+$('free').onclick = (e) => {
+  const button = e.target.closest('[data-level]');
+  if (!button) return;
+  $('free').close();
+  openFree(button.dataset.level, +button.dataset.number);
+};
 $('help').onclick = showRules;
 $('language').onclick = () => {
   language = language === 'de' ? 'en' : 'de';
@@ -511,7 +595,7 @@ $('check').onclick = () => (game.won ? showWon() : check());
 function checkDay() {
   const now = localDay();
   if (now === today) return;
-  const wasToday = puzzle.day === today;
+  const wasToday = puzzle.free || puzzle.day === today;
   const idle = game.won || !Object.keys(game.seats).length;
   today = now;
   if (wasToday && idle && !document.querySelector('dialog[open]')) open(today);

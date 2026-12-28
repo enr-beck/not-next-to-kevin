@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { nextStep } from '../../src/hints.js';
-import { puzzleOf } from '../../src/puzzle.js';
+import { freePuzzle, puzzleOf } from '../../src/puzzle.js';
 
 const start = async (page, day) => {
   const errors = [];
@@ -186,6 +186,54 @@ test('the calendar shows solved and open days, statistics, and opens a day', asy
   expect(errors).toEqual([]);
 });
 
+test('free play goes on after the daily puzzle and stays out of the calendar', async ({ page }) => {
+  const errors = await start(page, '2026-12-28');
+  await expect(page.locator('#more')).toBeHidden();
+  await solve(page, puzzleOf('2026-12-28'));
+  await page.locator('#check').click();
+  await page.locator('#play-on').click();
+  const level = (name) => page.locator(`[data-level="${name}"]`);
+  await expect(level('hard')).toContainText('9 Personen');
+  const wider = await page.locator('#free').evaluate((d) => d.scrollWidth > d.clientWidth);
+  expect(wider).toBe(false);
+  await level('easy').click();
+  await expect(page.locator('#weekday')).toHaveText('Leicht');
+  await expect(page.locator('#about')).toContainText('Freies Spiel 1');
+  await expect(page.locator('#previous')).toBeDisabled();
+
+  /* A started puzzle survives a reload. */
+  const first = freePuzzle('easy', 1);
+  const [who] = first.staff;
+  await tray(page, who).click();
+  await cell(page, first.seats[who]).click();
+  await page.reload();
+  await expect(page.locator('.taken')).toHaveCount(1);
+  await solve(page, { ...first, staff: first.staff.slice(1) });
+  await page.locator('#check').click();
+  await expect(page.locator('#result')).toHaveValue(/Kevin 1 \(Freies Spiel: Leicht\)/);
+  await expect(page.locator('#won dt')).toHaveText(['Zeit', 'Versuche', 'Tipps']);
+  await page.locator('#play-on').click();
+  await expect(page.locator('#about')).toContainText('Freies Spiel 2');
+
+  await page.locator('#open-calendar').click();
+  await expect(level('easy')).toContainText('Rätsel 2');
+  await page.locator('#to-today').click();
+  await expect(page.locator('#weekday')).toHaveText('Montag, 28.12.2026');
+  expect(new URL(page.url()).hash).toBe('');
+  await page.locator('#open-calendar').click();
+  await expect(page.locator('#calendar dd').first()).toHaveText('1');
+  expect(errors).toEqual([]);
+});
+
+test('a link opens a free puzzle, but leaves the own progress alone', async ({ page }) => {
+  await start(page, '2026-12-28');
+  await page.evaluate(() => (location.hash = '#free-hard-7'));
+  await expect(page.locator('#weekday')).toHaveText('Schwer');
+  await expect(page.locator('#about')).toContainText('Freies Spiel 7');
+  await page.locator('#open-calendar').click();
+  await expect(page.locator('[data-level="hard"]')).toContainText('Rätsel 1');
+});
+
 test.describe('shared link', () => {
   test.use({ serviceWorkers: 'block' });
 
@@ -206,6 +254,12 @@ test.describe('shared link', () => {
     await page.locator('#check').click();
     const link = (await page.locator('#result').inputValue()).split('\n').at(-1);
     expect(link).toBe(`${home}#2026-12-28`);
+
+    await page.locator('#play-on').click();
+    await page.locator('[data-level="easy"]').click();
+    await solve(page, freePuzzle('easy', 1));
+    await page.locator('#check').click();
+    await expect(page.locator('#result')).toHaveValue(new RegExp(`${home}#free-easy-1$`));
 
     /* The friend opens it two days later, in English. */
     const context = await browser.newContext({ locale: 'en-GB', serviceWorkers: 'block' });

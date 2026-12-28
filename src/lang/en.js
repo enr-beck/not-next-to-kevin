@@ -78,7 +78,7 @@ export default {
   emptyDesk: (r, c) => `Free desk, row ${r}, place ${c}`,
   takenDesk: (name, r, c) => `${name}, row ${r}, place ${c}`,
   task: 'Seat everyone so that every wish comes true.',
-  openTask: 'You cannot please everyone today: exactly one wish stays open.',
+  openTask: 'You cannot please everyone here: exactly one wish stays open.',
   pick: 'Tap someone, then a desk. Dragging works too.',
   place: (name) => `Where should ${name} sit?`,
   allSeated: 'Everyone has a desk. Check the plan when you are sure.',
@@ -114,6 +114,7 @@ export default {
   wonTitle: 'Everyone is in the right place',
   won: 'Every wish came true. Nobody wants to move until tomorrow.',
   wonOpen: (name) => `Only ${name} is sulking. It could not be done any better.`,
+  wonFree: 'Every wish came true. The next move is already being planned.',
   time: 'Time',
   attempts: 'Attempts',
   hints: 'Hints',
@@ -134,6 +135,16 @@ export default {
   statisticsNote:
     'The best time only counts without hints, the streak only puzzles solved on their own day.',
   closeCalendar: 'Close',
+  free: 'Free play',
+  levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', open: 'One wish open' },
+  freeNote:
+    'More puzzles, as many as you like. The same number is the same puzzle for everyone. They do not count for the calendar or your streak.',
+  people: (n) => `${n} people`,
+  playOn: 'Keep playing',
+  previousFree: 'Previous puzzle',
+  followingFree: 'Next puzzle',
+  chooseLevel: 'Choose the difficulty',
+  toToday: "To today's puzzle",
   newVersion: 'There is a new version.',
   reload: 'Reload',
   shareText: (n, day, time, tries, hints) =>
@@ -146,6 +157,7 @@ export default {
     'Somebody who wants to be “further left” or “closer to the window” need not be in the same row.',
     'If somebody has several wishes, <b>all of them</b> count. Only on Wednesdays and Sundays does <b>exactly one wish</b> in the whole office stay open. You have to find out which.',
     'It usually gets harder from Monday to Saturday. Everyone gets the same puzzle each day.',
+    'Once you have solved a daily puzzle, “Keep playing” takes you to <b>free play</b>, where you choose the difficulty.',
     'A <b>hint</b> first shows you which wishes help. Tap “Reveal” to see what follows from them. If only some desks are left for somebody, they are marked when you tap that person.',
   ],
 };
