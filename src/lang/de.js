@@ -98,6 +98,8 @@ export default {
   check: 'Prüfen',
   wishesTitle: 'Wünsche',
   tick: 'Wunsch abhaken',
+  /* The stamp on a ticked wish */
+  done: 'Erledigt',
   list: (names) => names.join(', ').replace(/, ([^,]*)$/, ' und $1'),
   /* n: number of marked wishes */
   where: (name, authors, n) =>
@@ -159,6 +161,7 @@ export default {
     classic: 'Klassisch',
     collage: 'Papier-Collage',
     spreadsheet: 'Tabellen\u00adkalkulation',
+    fax: 'Faxgerät',
   },
   /* In the bar above the plan, only in the style of a spreadsheet */
   formulas: {
@@ -166,6 +169,13 @@ export default {
     who: (name) => `=PLATZ("${name}")`,
     nowhere: '#NV',
     won: '=FEIERABEND()',
+  },
+  /* The line on top of the page, only in the style of a fax. The page counts who has a desk. */
+  fax: {
+    from: 'Von: Büro',
+    to: (name) => `An: ${name ?? 'alle'}`,
+    page: (n, all) => `S. ${n}/${all}`,
+    sent: 'Gesendet: OK',
   },
   theme: 'Helligkeit',
   themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' },
