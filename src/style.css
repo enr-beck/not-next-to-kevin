@@ -114,17 +114,20 @@ nav button {
   align-items: center;
   font-size: 15px;
 }
-#about i {
+#about i,
+.levels i {
   display: flex;
   gap: 2px;
 }
-#about svg {
+#about svg,
+.levels svg {
   width: 12px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
 }
-#about .on {
+#about .on,
+.levels .on {
   fill: currentColor;
 }
 #day > button:not(#open-calendar),
@@ -151,7 +154,7 @@ nav button {
   padding-inline: 8px;
   font-weight: 400;
 }
-#day #calendar-icon {
+#day #open-calendar > svg {
   flex: none;
   width: 26px;
   stroke-width: 2;
@@ -307,6 +310,10 @@ dialog button {
 dialog button.main {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+#tools.won {
+  grid-template-columns: 1fr 1fr;
 }
 
 #task {
@@ -529,6 +536,34 @@ dd {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.levels {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+}
+.levels button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding-block: 10px;
+  text-align: start;
+  font-weight: 400;
+}
+.levels b {
+  font: 700 20px/1.1 var(--display);
+}
+.levels i,
+.levels span:last-child {
+  justify-self: end;
+}
+.levels span {
+  font-size: 15px;
+  color: var(--soft);
+}
+.levels [aria-current] {
+  box-shadow: inset 0 0 0 3px var(--ink);
 }
 .note {
   font-size: 14px;

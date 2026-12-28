@@ -1,7 +1,18 @@
 /* Checks every puzzle of a year and all texts, without a browser. */
 import assert from 'node:assert/strict';
 import { languages } from '../src/lang/index.js';
-import { FIRST_DAY, addDays, localDay, numberOf, puzzleOf, weekday } from '../src/puzzle.js';
+import {
+  FIRST_DAY,
+  LEVELS,
+  addDays,
+  freeId,
+  freePuzzle,
+  localDay,
+  numberOf,
+  parseFree,
+  puzzleOf,
+  weekday,
+} from '../src/puzzle.js';
 import { nextStep, openWish } from '../src/hints.js';
 import { OBJECTS, PEOPLE, TYPES, WEEK, fulfilled, involved } from '../src/rules.js';
 import { dayKey, save } from '../src/store.js';
@@ -10,6 +21,7 @@ import { difficulty, solutions } from '../src/solver.js';
 
 const DAYS = 366;
 const DAYS_WITH_HINTS = 56;
+const FREE_PER_LEVEL = 50;
 
 /* Tries every seating without any shortcut, as an independent check of the solver. */
 function count(puzzle) {
@@ -84,13 +96,9 @@ function followHints(p, day) {
   assert.deepEqual([...sure].sort(), [...p.staff].sort(), `${day}: hints solve the puzzle`);
 }
 
-const used = new Set();
-for (let i = 0; i < DAYS; i++) {
-  const day = addDays(FIRST_DAY, i);
-  const p = puzzleOf(day);
-  const plan = WEEK[weekday(day)];
+/* day: names the puzzle in messages */
+function checkPuzzle(p, plan, day) {
   const open = plan.open ? 1 : 0;
-  assert.equal(p.number, i + 1);
   assert.equal(p.staff.length, plan.people);
   assert.ok(p.staff.includes('kevin'), `${day}: Kevin is there`);
   const found = solutions(p.staff, p.room, p.wishes, open);
@@ -108,10 +116,29 @@ for (let i = 0; i < DAYS; i++) {
     PEOPLE.filter((x) => p.staff.includes(x)),
     `${day}: order gives nothing away`,
   );
+}
+
+const used = new Set();
+for (let i = 0; i < DAYS; i++) {
+  const day = addDays(FIRST_DAY, i);
+  const p = puzzleOf(day);
+  const plan = WEEK[weekday(day)];
+  assert.equal(p.number, i + 1);
+  checkPuzzle(p, plan, day);
   if (i < DAYS_WITH_HINTS) followHints(p, day);
   if (i < 14 && p.staff.length < 8) assert.equal(count(p), 1, `${day}: full search`);
   for (const w of p.wishes) used.add(w.type);
 }
+for (const [level, plan] of Object.entries(LEVELS))
+  for (let n = 1; n <= FREE_PER_LEVEL; n++) {
+    const p = freePuzzle(level, n);
+    checkPuzzle(p, plan, p.id);
+    if (n <= 5) followHints(p, p.id);
+    assert.deepEqual(parseFree(p.id), { level, number: n });
+  }
+for (const id of ['', '2026-12-28', 'free-easy-0', 'free-easy-1x', 'free-nobody-1', 'free-easy'])
+  assert.equal(parseFree(id), null, `${id} is no free puzzle`);
+
 assert.deepEqual([...used].sort(), [...TYPES].sort(), 'every kind of wish appears');
 assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
@@ -124,6 +151,8 @@ const won = (seconds, onTime = true, fixed = []) => ({ won: true, seconds, onTim
 const games = [won(90), won(20, true, ['kevin']), won(75), won(80, false)];
 games.push({ won: false, seconds: 5, fixed: [] }, won(300), { ...won(30), hints: 1 });
 games.forEach((game, i) => save(dayKey(addDays(FIRST_DAY, i)), game));
+/* Free puzzles do not count. */
+save(dayKey(freeId('easy', 1)), won(10));
 assert.deepEqual(statistics('2026-12-08'), { solved: 6, best: 75, longest: 3 });
 
 const keys = (o, path = '') =>
@@ -135,6 +164,7 @@ for (const [code, t] of all) {
   assert.deepEqual(keys(t).sort(), keys(languages.de).sort(), `${code} has the same texts`);
   assert.deepEqual(Object.keys(t.wishes).sort(), [...TYPES].sort());
   assert.deepEqual(Object.keys(t.objects).sort(), [...OBJECTS].sort());
+  assert.deepEqual(Object.keys(t.levels), Object.keys(LEVELS));
   for (const p of PEOPLE) assert.ok(t.names[p] && t.jobs[p]);
   for (const type of TYPES) assert.equal(t.jokes[type].length, 3, `${code} ${type}`);
   for (let i = 0; i < DAYS; i++)

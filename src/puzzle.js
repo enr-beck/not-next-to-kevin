@@ -1,4 +1,4 @@
-/* Computes the puzzle of a day from its date. Changing anything here, in rules.js or in random.js
+/* Computes the puzzle of a day from its date, and those of the free play from their number. Changing anything here, in rules.js or in random.js
    changes past puzzles too. Then raise VERSION, so that saved games of the old ones are dropped. */
 import {
   OBJECTS,
@@ -92,11 +92,33 @@ function attempt(rnd, plan) {
   };
 }
 
-export function puzzleOf(day) {
-  const plan = WEEK[weekday(day)];
+/* id: the date or the id of a free puzzle. It is the start of the random sequence, and the game is
+   saved under it. */
+function generate(id, plan) {
   for (let n = 0; n < 2000; n++) {
-    const found = attempt(random(`not-next-to-kevin/${VERSION}/${day}/${n}`), plan);
-    if (found) return { day, number: numberOf(day), tries: n + 1, ...found };
+    const found = attempt(random(`not-next-to-kevin/${VERSION}/${id}/${n}`), plan);
+    if (found) return { id, tries: n + 1, ...found };
   }
-  throw new Error(`No puzzle for ${day}`);
+  throw new Error(`No puzzle for ${id}`);
 }
+
+export const puzzleOf = (day) => ({
+  day,
+  number: numberOf(day),
+  ...generate(day, WEEK[weekday(day)]),
+});
+
+/* Free play: any number of puzzles, each as difficult as those of one weekday. */
+export const LEVELS = { easy: WEEK[0], medium: WEEK[3], hard: WEEK[5], open: WEEK[6] };
+
+/* The id never looks like a date. It is also what a link to the puzzle ends with. */
+export const freeId = (level, number) => `free-${level}-${number}`;
+export function parseFree(id) {
+  const [, level, number] = /^free-([a-z]+)-([1-9]\d{0,5})$/.exec(id) ?? [];
+  return Object.hasOwn(LEVELS, level) ? { level, number: +number } : null;
+}
+export const freePuzzle = (level, number) => ({
+  free: level,
+  number,
+  ...generate(freeId(level, number), LEVELS[level]),
+});

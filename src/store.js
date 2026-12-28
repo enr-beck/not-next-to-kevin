@@ -19,4 +19,5 @@ export function save(key, value) {
     /* full or blocked */
   }
 }
-export const dayKey = (day) => `v${VERSION}.${day}`;
+/* id: a day or the id of a free puzzle */
+export const dayKey = (id) => `v${VERSION}.${id}`;

@@ -130,7 +130,7 @@ export default {
   emptyDesk: (r, c) => `Freier Tisch, Reihe ${r}, Platz ${c}`,
   takenDesk: (name, r, c) => `${name}, Reihe ${r}, Platz ${c}`,
   task: 'Setz alle so hin, dass jeder Wunsch erfüllt ist.',
-  openTask: 'Heute geht es nicht allen recht zu machen: Genau ein Wunsch bleibt offen.',
+  openTask: 'Hier geht es nicht allen recht zu machen: Genau ein Wunsch bleibt offen.',
   pick: 'Tippe jemanden an und dann einen Tisch. Ziehen geht auch.',
   place: (name) => `Wohin mit ${name}?`,
   allSeated: 'Alle sitzen. Prüf den Plan, wenn du dir sicher bist.',
@@ -165,6 +165,7 @@ export default {
   wonTitle: 'Alle sitzen richtig',
   won: 'Jeder Wunsch ist erfüllt. Bis morgen will niemand umziehen.',
   wonOpen: (name) => `Nur ${name} schmollt. Besser ging es nicht.`,
+  wonFree: 'Jeder Wunsch ist erfüllt. Der nächste Umzug steht trotzdem schon an.',
   time: 'Zeit',
   attempts: 'Versuche',
   hints: 'Tipps',
@@ -185,6 +186,16 @@ export default {
   statisticsNote:
     'Die Bestzeit zählt nur ohne Tipps, die Serie nur Rätsel, die am selben Tag gelöst wurden.',
   closeCalendar: 'Schließen',
+  free: 'Freies Spiel',
+  levels: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer', open: 'Ein Wunsch offen' },
+  freeNote:
+    'Weitere Rätsel, so viele du willst. Unter derselben Nummer bekommen alle dasselbe. Für Kalender und Serie zählen sie nicht.',
+  people: (n) => `${n} Personen`,
+  playOn: 'Weiterspielen',
+  previousFree: 'Voriges Rätsel',
+  followingFree: 'Nächstes Rätsel',
+  chooseLevel: 'Schwierigkeit wählen',
+  toToday: 'Zum Tagesrätsel',
   newVersion: 'Es gibt eine neue Version.',
   reload: 'Neu laden',
   shareText: (n, day, time, tries, hints) =>
@@ -197,6 +208,7 @@ export default {
     'Wer „weiter links“ oder „näher am Fenster“ will, muss nicht in derselben Reihe sitzen.',
     'Mittwochs und sonntags bleibt <b>genau ein Wunsch</b> offen. Welcher, musst du herausfinden.',
     'Von Montag bis Samstag wird es meist schwerer. Jeden Tag gibt es für alle dasselbe Rätsel.',
+    'Wenn du ein Tagesrätsel gelöst hast, geht es mit „Weiterspielen“ im <b>freien Spiel</b> weiter. Die Schwierigkeit suchst du dir dort aus.',
     'Ein <b>Tipp</b> zeigt dir zuerst, welche Wünsche weiterhelfen. Tippst du auf „Auflösen“, siehst du, was daraus folgt. Bleiben für jemanden nur einige Tische übrig, sind sie beim Antippen der Person markiert.',
   ],
 };

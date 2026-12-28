@@ -36,6 +36,11 @@
             <svg id="calendar-icon" viewBox="0 0 24 24" role="img">
               <path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5" />
             </svg>
+            <svg id="levels-icon" role="img" viewBox="0 0 24 24">
+              <path d="M4 7h7M17 7h3M4 17h3M13 17h7" />
+              <circle cx="14" cy="7" r="3" />
+              <circle cx="10" cy="17" r="3" />
+            </svg>
             <span><b id="weekday"></b><span id="about"></span></span>
           </button>
           <button id="following" type="button">
@@ -53,6 +58,7 @@
             <button id="undo" type="button"></button>
             <button id="reset" type="button"></button>
             <button id="hint" type="button"></button>
+            <button id="more" type="button"></button>
             <button id="check" type="button"></button>
           </div>
         </div>
@@ -69,6 +75,7 @@
     </div>
     <dialog id="rules"></dialog>
     <dialog id="won"></dialog>
+    <dialog id="free" aria-labelledby="free-title"></dialog>
     <dialog id="calendar" aria-labelledby="month"></dialog>
     <script type="module" src="./main.js"></script>
   </body>
