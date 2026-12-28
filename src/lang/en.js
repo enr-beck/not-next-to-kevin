@@ -1,3 +1,5 @@
+import jokes from './jokes.en.js';
+
 const beside = {
   printer: 'next to the printer',
   coffee: 'next to the coffee machine',
@@ -62,57 +64,7 @@ export default {
     closer: (n) => `I want to be closer to the window than ${n[1]}.`,
     between: (n) => `I want to sit directly between ${n[1]} and ${n[2]}.`,
   },
-  jokes: {
-    window: [
-      'I grow tomatoes.',
-      'I want to see who is late.',
-      'How else would I know when to go home?',
-    ],
-    noWindow: [
-      'The pigeon and I are not on speaking terms.',
-      'I burn easily.',
-      'People can see me playing solitaire.',
-    ],
-    corner: ['Nobody can sneak up on me there.', 'I am loud on the phone.', 'My chair squeaks.'],
-    noCorner: [
-      'I had enough of that at school.',
-      'Nobody ever vacuums there.',
-      'You would forget me again.',
-    ],
-    wall: ['My calendar needs a nail.', 'I like to lean.', 'I already ordered the wall sticker.'],
-    object: ['Do not ask.', 'We get along.', 'It saves me 400 steps a day.'],
-    noObject: ['There was an incident.', "Doctor's orders.", 'Not after last Tuesday.'],
-    count: ['I did the maths.', 'It is in my contract.', 'Anything else disturbs my aura.'],
-    next: ['There are always biscuits.', 'We share a charger.', 'Somebody has to keep an eye out.'],
-    notNext: [
-      'The humming. That humming.',
-      'My yoghurt knows why.',
-      'We once did an escape room together.',
-    ],
-    row: [
-      'We stretch in sync.',
-      'For the five o’clock Mexican wave.',
-      'We roll the mail to each other.',
-    ],
-    notRow: [
-      'Fish in the microwave. I will say no more.',
-      'The perfume travels sideways.',
-      'I still owe five euros there.',
-    ],
-    column: ['Because of the paper planes.', 'We communicate by mirror.', 'Feng shui.'],
-    leftOf: ['It is my good side.', 'Alphabetical, but backwards.', 'It is a matter of principle.'],
-    rightOf: [
-      'My left ear is not what it was.',
-      'It has been that way since 1998.',
-      'It is a matter of principle.',
-    ],
-    closer: ['I have been here longer, after all.', 'We had a bet.', 'Vitamin D.'],
-    between: [
-      'I am the buffer.',
-      'That way I get all the gossip.',
-      'They would never talk otherwise.',
-    ],
-  },
+  jokes,
   week: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   date: (d) =>
     `${+d.slice(8)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,

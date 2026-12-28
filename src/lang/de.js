@@ -1,3 +1,5 @@
+import jokes from './jokes.de.js';
+
 const into = {
   printer: 'neben den Drucker',
   coffee: 'neben die Kaffeemaschine',
@@ -59,65 +61,7 @@ export default {
     closer: (n) => `Ich will näher am Fenster sitzen als ${n[1]}.`,
     between: (n) => `Ich will direkt zwischen ${n[1]} und ${n[2]}.`,
   },
-  jokes: {
-    window: [
-      'Ich züchte Tomaten.',
-      'Ich will sehen, wer zu spät kommt.',
-      'Sonst weiß ich nie, ob Feierabend ist.',
-    ],
-    noWindow: [
-      'Die Taube und ich haben Streit.',
-      'Ich bin Lichtschutzfaktor 50.',
-      'Da sieht man, dass ich Solitär spiele.',
-    ],
-    corner: ['Da kommt niemand von hinten.', 'Ich telefoniere laut.', 'Mein Stuhl quietscht.'],
-    noCorner: [
-      'Da stand ich in der Schule genug.',
-      'Dort wird nie gesaugt.',
-      'Da vergisst man mich wieder.',
-    ],
-    wall: [
-      'Mein Kalender braucht einen Nagel.',
-      'Ich lehne mich gern an.',
-      'Mein Wandtattoo ist schon bestellt.',
-    ],
-    object: ['Fragt nicht.', 'Wir verstehen uns.', 'Das spart mir 400 Schritte am Tag.'],
-    noObject: [
-      'Es ist etwas vorgefallen.',
-      'Das hat mein Arzt gesagt.',
-      'Nicht nach letztem Dienstag.',
-    ],
-    count: [
-      'Das habe ich ausgerechnet.',
-      'Steht so in meinem Vertrag.',
-      'Alles andere stört meine Aura.',
-    ],
-    next: ['Da gibt es immer Kekse.', 'Wir teilen uns ein Ladekabel.', 'Einer muss ja aufpassen.'],
-    notNext: [
-      'Das Summen. Dieses Summen.',
-      'Mein Joghurt weiß, warum.',
-      'Wir waren mal zusammen im Escape Room.',
-    ],
-    row: ['Wir machen Gymnastik im Takt.', 'Für die Laola um 17 Uhr.', 'Wir rollen uns Post zu.'],
-    notRow: [
-      'Der Fisch in der Mikrowelle. Mehr sage ich nicht.',
-      'Das Parfüm zieht seitlich.',
-      'Ich schulde da noch fünf Euro.',
-    ],
-    column: ['Wegen der Papierflieger.', 'Wir verständigen uns per Spiegel.', 'Feng Shui.'],
-    leftOf: [
-      'Das ist meine Schokoladenseite.',
-      'Alphabetisch, von hinten.',
-      'Es geht ums Prinzip.',
-    ],
-    rightOf: ['Ich höre links schlecht.', 'So war das schon 1998.', 'Es geht ums Prinzip.'],
-    closer: ['Ich bin schließlich länger hier.', 'Wir haben gewettet.', 'Vitamin D.'],
-    between: [
-      'Ich bin der Puffer.',
-      'So bekomme ich allen Tratsch.',
-      'Sonst reden die nie miteinander.',
-    ],
-  },
+  jokes,
   week: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
   date: (d) => `${+d.slice(8)}.${+d.slice(5, 7)}.${d.slice(0, 4)}`,
   puzzleNumber: (n) => `Rätsel ${n}`,

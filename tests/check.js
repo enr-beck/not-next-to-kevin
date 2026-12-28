@@ -1,6 +1,6 @@
 /* Checks every puzzle of a year and all texts, without a browser. */
 import assert from 'node:assert/strict';
-import { languages } from '../src/lang/index.js';
+import { jokeOf, languages } from '../src/lang/index.js';
 import {
   FIRST_DAY,
   LEVELS,
@@ -15,7 +15,7 @@ import {
   weekday,
 } from '../src/puzzle.js';
 import { nextStep, openWish } from '../src/hints.js';
-import { OBJECTS, PEOPLE, TYPES, WEEK, fulfilled, involved } from '../src/rules.js';
+import { OBJECTS, PEOPLE, TYPES, WEEK, allWishes, fulfilled, involved } from '../src/rules.js';
 import { dayKey, save } from '../src/store.js';
 import { statistics } from '../src/calendar.js';
 import { difficulty, solutions } from '../src/solver.js';
@@ -163,6 +163,37 @@ const keys = (o, path = '') =>
   Object.entries(o).flatMap(([k, v]) =>
     v && typeof v === 'object' ? keys(v, `${path}${k}.`) : [`${path}${k}:${typeof v}`],
   );
+/* Everyone has jokes for every kind of wish, and none of them could be mistaken for a clue. */
+function checkJokes({ jokes, names, objects }, code) {
+  const about = TYPES.filter((type) =>
+    allWishes(PEOPLE, { cells: [] }).some((w) => w.type === type && w.other),
+  );
+  const groups = [
+    ['any', jokes.any, TYPES, 3],
+    ['aboutKevin', jokes.aboutKevin, about, 3],
+    ...PEOPLE.map((p) => [p, jokes.own[p], TYPES, p === 'kevin' ? 3 : 2]),
+  ];
+  assert.deepEqual(Object.keys(jokes.own).sort(), [...PEOPLE].sort());
+  const own = [];
+  for (const [group, lines, types, n] of groups) {
+    assert.deepEqual(Object.keys(lines).sort(), [...types].sort(), `${code} ${group}`);
+    for (const type of types) {
+      assert.equal(lines[type].length, n, `${code} ${group} ${type}`);
+      for (const line of lines[type]) {
+        assert.ok(line.length <= 70 && !/[<>&]/.test(line), `${code}: ${line}`);
+        const words = line.toLowerCase().split(/[^\p{L}]+/u);
+        for (const clue of Object.values({ ...names, ...objects }))
+          assert.ok(
+            (group === 'aboutKevin' && clue === names.kevin) || !words.includes(clue.toLowerCase()),
+            `${code}: ${line}`,
+          );
+      }
+      if (group !== 'any') own.push(...lines[type]);
+    }
+  }
+  assert.equal(new Set(own).size, own.length, `${code}: no joke twice`);
+}
+
 const all = Object.entries(languages);
 for (const [code, t] of all) {
   assert.deepEqual(keys(t).sort(), keys(languages.de).sort(), `${code} has the same texts`);
@@ -170,7 +201,7 @@ for (const [code, t] of all) {
   assert.deepEqual(Object.keys(t.objects).sort(), [...OBJECTS].sort());
   assert.deepEqual(Object.keys(t.levels), Object.keys(LEVELS));
   for (const p of PEOPLE) assert.ok(t.names[p] && t.jobs[p]);
-  for (const type of TYPES) assert.equal(t.jokes[type].length, 3, `${code} ${type}`);
+  checkJokes(t, code);
   for (let i = 0; i < DAYS; i++)
     for (const w of puzzleOf(addDays(FIRST_DAY, i)).wishes) {
       const text = t.wishes[w.type](
@@ -178,6 +209,7 @@ for (const [code, t] of all) {
         w,
       );
       assert.ok(!/undefined|NaN/.test(text), text);
+      assert.ok(jokeOf(t, w), `${code} ${w.who} ${w.type}`);
       for (const p of involved(w).slice(1)) assert.ok(text.includes(t.names[p]), text);
     }
 }

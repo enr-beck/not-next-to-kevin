@@ -53,7 +53,7 @@ npm run dev
 | `src/puzzle.js`                       | Computes the daily and free puzzles                        |
 | `src/solver.js`                       | Counts solutions and rates the difficulty                  |
 | `src/hints.js`                        | Finds the next step and the wishes that explain it         |
-| `src/lang/`                           | All texts, one file per language                           |
+| `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
 | `src/art.js`                          | All drawings                                               |
 | `src/calendar.js`                     | Calendar and statistics                                    |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
