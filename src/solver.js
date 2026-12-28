@@ -95,7 +95,8 @@ function deduce(options, room, wishes) {
   return true;
 }
 
-/* How hard is it without guessing? 1: step by step, 2: with "what if", 3: harder. */
+/* How hard is it without guessing? 1: step by step, 2: with "what if", 3: harder. If the wishes
+   contradict each other, 0 means that this shows step by step, and 2 that it takes a "what if". */
 export function difficulty(people, room, wishes) {
   const options = Object.fromEntries(people.map((p) => [p, desksOf(room)]));
   const done = () => people.every((p) => options[p].length === 1);
@@ -108,11 +109,43 @@ export function difficulty(people, room, wishes) {
         const trial = { ...options, [p]: [d] };
         if (deduce(trial, room, wishes)) continue;
         options[p] = options[p].filter((x) => x !== d);
-        deduce(options, room, wishes);
-        if (done()) return 2;
+        if (!options[p].length || !deduce(options, room, wishes) || done()) return 2;
         again = true;
         break;
       }
   }
   return 3;
+}
+
+/* All ways to pick `size` items. */
+export function* picks(list, size, from = 0) {
+  if (!size) yield [];
+  else
+    for (let i = from; i <= list.length - size; i++)
+      for (const rest of picks(list, size - 1, i + 1)) yield [list[i], ...rest];
+}
+
+/* Rates a puzzle with one open wish the way a person solves it: first find a few wishes that
+   contradict each other, then try which one of them is the open one.
+   conflict: how many wishes that takes at least. The fewer, the easier they are to spot. Undefined
+   if it takes more than `most`.
+   level: how hard the rest is, as in `difficulty`, for the worst of the wishes in question. */
+export function openDifficulty(people, room, wishes, most) {
+  for (let conflict = 1; conflict <= most; conflict++) {
+    const found = [...picks(wishes, conflict)].filter(
+      (list) => !solutions(people, room, list, 0, 1).length,
+    );
+    if (!found.length) continue;
+    /* The open wish is part of every contradiction. */
+    const suspects = wishes.filter((w) => found.every((list) => list.includes(w)));
+    const levels = suspects.map((w) =>
+      difficulty(
+        people,
+        room,
+        wishes.filter((x) => x !== w),
+      ),
+    );
+    return { conflict, level: Math.max(...levels) };
+  }
+  return {};
 }

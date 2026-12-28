@@ -48,9 +48,9 @@ The game can be installed as an app and then also runs offline:
 
 There is no server. The language is the preferred one of your browser, or English if there is no translation. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
 
-A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. It does not rate Wednesdays and Sundays yet.
+A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. On Wednesdays and Sundays it also looks at how many wishes you have to compare to find the open one: two or three on Wednesdays, three or four on Sundays.
 
-New kinds of wishes and rooms come in editions, each beginning on a certain day. Past days keep the edition they were published with, so saved games and shared links stay valid. The second edition begins on 1 January 2027, in free play right away. It adds the meeting room, rooms with four rows and three kinds of wishes.
+New kinds of wishes and rooms come in editions, each beginning on a certain day. Past days keep the edition they were published with, so saved games and shared links stay valid. The second edition begins on 1 January 2027, in free play right away. It adds the meeting room, rooms with four rows and three kinds of wishes. The third begins on 4 January 2027 and is the first to rate Wednesdays and Sundays.
 
 ## Development
 
