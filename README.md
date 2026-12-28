@@ -54,7 +54,7 @@ npm run dev
 | `src/solver.js`                       | Counts solutions and rates the difficulty                  |
 | `src/hints.js`                        | Finds the next step and the wishes that explain it         |
 | `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
-| `src/art.js`                          | All drawings                                               |
+| `src/art.js`, `src/belongings.js`     | All drawings, and what everyone has on their desk          |
 | `src/calendar.js`                     | Calendar and statistics                                    |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`       | The page and its interface                                 |
