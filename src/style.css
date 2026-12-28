@@ -620,6 +620,9 @@ dialog .samples button {
     linear-gradient(90deg, #c3cbc7 1px, transparent 0) 0 0 / 34px 17px,
     #ffffff;
 }
+.sample.fax {
+  background: repeating-linear-gradient(#1b1a1f1f 0 1px, transparent 0 4px), #fbfaf5;
+}
 .sample.stitch {
   color-scheme: light;
   background:
