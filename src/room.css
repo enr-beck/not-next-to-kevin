@@ -250,6 +250,29 @@
 #plan .object svg {
   filter: drop-shadow(2px 3px 2px #0004);
 }
+/* The row of a wish that was just tapped. It is drawn from left to right, behind the people, and
+   darkens the carpet so that the names stay readable. */
+#plan > .row {
+  position: absolute;
+  /* A little lower than the row itself, otherwise the line would run through the names. */
+  inset: calc(var(--row) * var(--row-height) + 4px) 5px auto;
+  height: calc(var(--row-height) - 1px);
+  background: #0003;
+  box-shadow: inset 0 0 0 3px #ffd45c;
+  pointer-events: none;
+  animation: draw-row 0.5s ease-out var(--delay) backwards;
+}
+#plan > .row::before {
+  content: none;
+}
+@keyframes draw-row {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 /* The red of other outlines would not stand out on every carpet. */
 #plan :focus-visible {
   outline-color: #fff;
@@ -262,7 +285,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #windows * {
+  #windows *,
+  #plan > .row {
     animation: none !important;
   }
 }

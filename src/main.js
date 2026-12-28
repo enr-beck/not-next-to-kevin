@@ -307,11 +307,60 @@ function renderStatus() {
   $('status').textContent = text;
 }
 
+/* --- Rows --- */
+
+const ROW_TIME = 2600;
+const ROW_DELAY = 350;
+let rowTimer = null;
+
+/* Which rows a wish is about and what to say about them. This only looks at who already has a desk,
+   never at the solution. While nobody in the wish has one, all rows show what a row is. */
+function rowsOf(w) {
+  const { cols, cells } = puzzle.room;
+  const count = cells.length / cols;
+  if (w.type === 'back') return { rows: [count - 1], text: t.backRow };
+  if (w.type !== 'row' && w.type !== 'notRow') return null;
+  const seated = [w.other, w.who].find((p) => game.seats[p] !== undefined);
+  if (!seated) return { rows: [...Array(count).keys()], text: t.allRows };
+  const row = Math.floor(game.seats[seated] / cols);
+  return { rows: [row], text: t.rowOf(name(seated), row + 1) };
+}
+
+function hideRows() {
+  clearTimeout(rowTimer);
+  for (const el of document.querySelectorAll('#plan .row')) el.remove();
+  $('status').style.minHeight = '';
+}
+
+function showRows(w) {
+  hideRows();
+  renderStatus();
+  const found = rowsOf(w);
+  if (!found) return;
+  /* The wishes below must not jump while the shorter text is there. */
+  $('status').style.minHeight = `${$('status').offsetHeight}px`;
+  $('status').textContent = found.text;
+  $('plan').insertAdjacentHTML(
+    'afterbegin',
+    found.rows
+      .map((r, i) => `<div class="row" style="--row: ${r}; --delay: ${i * ROW_DELAY}ms"></div>`)
+      .join(''),
+  );
+  rowTimer = setTimeout(
+    () => {
+      hideRows();
+      renderStatus();
+    },
+    ROW_TIME + (found.rows.length - 1) * ROW_DELAY,
+  );
+}
+
 /* The season is that of the puzzle, the time of day is always the real one. */
 const renderWindows = () =>
   drawWindows($('windows'), sceneOf(puzzle.day ?? today, puzzle.id, new Date()), puzzle.room.cols);
 
 function render() {
+  hideRows();
   /* Rebuilding the buttons would lose the keyboard focus. */
   const focus = document.activeElement?.dataset;
   const again = focus?.cell
@@ -565,6 +614,7 @@ $('wishes').addEventListener('change', (e) => {
   game.ticks = e.target.checked ? [...game.ticks, i] : game.ticks.filter((x) => x !== i);
   e.target.closest('label').classList.toggle('ticked', e.target.checked);
   persist();
+  showRows(puzzle.wishes[i]);
 });
 
 $('previous').onclick = () => step(-1);
