@@ -30,5 +30,12 @@ const serviceWorker = {
   },
 };
 
-/* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /not-next-to-kevin/). */
-export default defineConfig({ base: './', plugins: [serviceWorker] });
+export default defineConfig({
+  /* The page is src/index.html. The other folders are relative to this one. */
+  root: 'src',
+  publicDir: '../public',
+  build: { outDir: '../dist', emptyOutDir: true },
+  /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /not-next-to-kevin/). */
+  base: './',
+  plugins: [serviceWorker],
+});
