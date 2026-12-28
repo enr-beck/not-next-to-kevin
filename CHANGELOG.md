@@ -4,11 +4,11 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
-## [0.1.25] - 2026-12-28 21:56 UTC - What’s new?
+## [0.1.25] - 2026-12-28 21:57 UTC - What’s new?
 
 ### Added
 
-- The megaphone at the top opens “What’s new?” with all changes since the first version, sorted by day. A number shows how many versions you have not read yet. ([#28](https://github.com/enr-beck/not-next-to-kevin/pull/28))
+- The megaphone at the top opens “What’s new?” with all changes since the first version, sorted by day. A number shows how many versions you have not read yet. ([#29](https://github.com/enr-beck/not-next-to-kevin/pull/29))
 
 ## [0.1.24] - 2026-12-28 21:42 UTC - Cross-stitch style
 

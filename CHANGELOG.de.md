@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
-## [0.1.25] - 2026-12-28 21:56 UTC - Was ist neu?
+## [0.1.25] - 2026-12-28 21:57 UTC - Was ist neu?
 
 ### Neu
 
