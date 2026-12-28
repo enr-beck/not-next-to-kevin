@@ -159,6 +159,7 @@ export default {
   openFound: (name) => `Ein Wunsch von ${name} bleibt offen. Alle anderen lassen sich erfüllen.`,
   staysOpen: 'Bleibt offen.',
   markedDesk: 'markiert',
+  tooEarly: (date) => `Das Rätsel vom ${date} ist bei dir noch nicht dran. Hier ist das von heute.`,
   allRight: 'Alle sitzen richtig. Jetzt nur noch prüfen.',
   wrong: (n) => (n === 1 ? 'Ein Wunsch ist nicht erfüllt.' : `${n} Wünsche sind nicht erfüllt.`),
   wrongOpen: (n) => `${n} Wünsche sind nicht erfüllt, es darf nur einer sein.`,

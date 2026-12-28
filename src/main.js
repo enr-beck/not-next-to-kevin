@@ -11,6 +11,7 @@ import {
   addDays,
   freeId,
   freePuzzle,
+  isDay,
   localDay,
   parseFree,
   puzzleOf,
@@ -70,21 +71,41 @@ function open(id) {
   selected = null;
   message = '';
   broken = game.won ? unfulfilled() : [];
-  showAddress();
+  updateAddress();
   render();
 }
 
-/* The address names a free puzzle, so that it survives a reload and can be passed on. */
-function showAddress() {
-  const hash = puzzle.free ? `#${puzzle.id}` : '';
-  if (location.hash === hash) return;
-  try {
-    history.replaceState(null, '', hash || location.pathname + location.search);
-  } catch {
-    /* Not allowed inside some other pages. */
+/* --- Address --- */
+
+const page = () => location.href.split(/[?#]/)[0];
+
+/* A shared link ends with the day of its puzzle, such as #2026-12-28, or with a free one, such as
+   #free-easy-12. */
+function linkedDay() {
+  const day = location.hash.slice(1);
+  return /^\d{4}-\d\d-\d\d$/.test(day) && isDay(day) && day >= FIRST_DAY ? day : null;
+}
+
+/* Opens the free puzzle or the day of the link, or today without one. */
+function openLink() {
+  const id = location.hash.slice(1);
+  if (parseFree(id)) return open(id);
+  const day = linkedDay();
+  const early = day > today;
+  open(day && !early ? day : today < FIRST_DAY ? FIRST_DAY : today);
+  /* In another time zone the day of a friend may not have begun yet. */
+  if (early) {
+    message = t.tooEarly(t.date(day));
+    render();
   }
 }
-const linkedFree = () => (parseFree(location.hash.slice(1)) ? location.hash.slice(1) : null);
+
+/* A reload stays on a past day or a free puzzle. Today has no day in its address, so that a tab
+   or bookmark moves on with the days. */
+function updateAddress() {
+  const hash = puzzle.id === today ? '' : `#${puzzle.id}`;
+  if (location.hash !== hash) history.replaceState(null, '', page() + hash);
+}
 
 /* --- Free play --- */
 
@@ -435,8 +456,8 @@ function shareText() {
     game.hints,
   );
   /* Inside another page the address would be of no use to anyone. */
-  const address = location.href.split('#')[0] + (puzzle.free ? `#${puzzle.id}` : '');
-  const link = window.top === window && location.protocol === 'https:' ? [address] : [];
+  const link =
+    window.top === window && location.protocol === 'https:' ? [`${page()}#${puzzle.id}`] : [];
   return [head, ...faces.slice(-6), ...link].join('\n');
 }
 
@@ -545,13 +566,6 @@ $('free').onclick = (e) => {
   $('free').close();
   openFree(button.dataset.level, +button.dataset.number);
 };
-window.addEventListener('hashchange', () => {
-  const id = linkedFree();
-  if (!id || id === puzzle.id) return;
-  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  persist();
-  open(id);
-});
 $('help').onclick = showRules;
 $('language').onclick = () => {
   language = language === 'de' ? 'en' : 'de';
@@ -585,7 +599,10 @@ function checkDay() {
   const idle = game.won || !Object.keys(game.seats).length;
   today = now;
   if (wasToday && idle && !document.querySelector('dialog[open]')) open(today);
-  else render();
+  else {
+    updateAddress();
+    render();
+  }
   if ($('calendar').open) openCalendar();
 }
 document.addEventListener('visibilitychange', () => {
@@ -607,5 +624,10 @@ setInterval(() => {
   if (game.seconds % 5 === 0) persist();
 }, 1000);
 
-open(linkedFree() ?? (today < FIRST_DAY ? FIRST_DAY : today));
+/* A link can also arrive while the game is already open. */
+window.addEventListener('hashchange', () => {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  openLink();
+});
+openLink();
 if (!load('seenRules')) showRules();

@@ -12,6 +12,7 @@ This is an early prototype.
 
 - Tap someone and then a desk, or drag them there. Tapping two seated people swaps them.
 - Everyone gets the same puzzle each day. The arrows lead to past days, back to 1 December 2026.
+- The copied result links to the puzzle of its day, so friends get the same one.
 - Tapping the date opens a calendar with solved and open days, your best time and your longest streak.
 - It usually gets harder from Monday (6 people) to Saturday (9 people).
 - On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.

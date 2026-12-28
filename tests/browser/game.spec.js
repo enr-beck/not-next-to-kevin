@@ -233,3 +233,68 @@ test('a link opens a free puzzle, but leaves the own progress alone', async ({ p
   await page.locator('#open-calendar').click();
   await expect(page.locator('[data-level="hard"]')).toContainText('Rätsel 1');
 });
+
+test.describe('shared link', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('the copied result leads to the same puzzle', async ({ page, browser, baseURL }) => {
+    /* Links are only shared from https, so serve the build under such an address. */
+    const home = 'https://kevin.test/game/';
+    const visit = async (visitor, address, time) => {
+      await visitor.route(`${home}**`, async (route) => {
+        const url = route.request().url().replace(home, baseURL);
+        await route.fulfill({ response: await route.fetch({ url }) });
+      });
+      await visitor.clock.install({ time: new Date(time) });
+      await visitor.goto(address);
+      await visitor.locator('#rules button').click();
+    };
+    await visit(page, `${home}?from=chat`, '2026-12-28T10:00:00');
+    await solve(page, puzzleOf('2026-12-28'));
+    await page.locator('#check').click();
+    const link = (await page.locator('#result').inputValue()).split('\n').at(-1);
+    expect(link).toBe(`${home}#2026-12-28`);
+
+    await page.locator('#play-on').click();
+    await page.locator('[data-level="easy"]').click();
+    await solve(page, freePuzzle('easy', 1));
+    await page.locator('#check').click();
+    await expect(page.locator('#result')).toHaveValue(new RegExp(`${home}#free-easy-1$`));
+
+    /* The friend opens it two days later, in English. */
+    const context = await browser.newContext({ locale: 'en-GB', serviceWorkers: 'block' });
+    const friend = await context.newPage();
+    await visit(friend, link, '2026-12-30T10:00:00');
+    await expect(friend.locator('#weekday')).toHaveText('Monday, 28 Dec 2026');
+    await expect(friend.locator('.taken')).toHaveCount(0);
+    await context.close();
+  });
+
+  test('the address follows the day, and a link works in an open game', async ({ page }) => {
+    const errors = await start(page, '2026-12-28');
+    const weekday = page.locator('#weekday');
+    const follow = (hash) => page.evaluate((h) => (location.hash = h), hash);
+    await expect(page).toHaveURL('/');
+    await page.locator('#previous').click();
+    await expect(page).toHaveURL('/#2026-12-27');
+    await page.reload();
+    await expect(weekday).toHaveText('Sonntag, 27.12.2026');
+    await page.locator('#following').click();
+    await expect(page).toHaveURL('/');
+
+    await page.locator('#help').click();
+    await follow('#2026-12-24');
+    await expect(page.locator('#rules')).toBeHidden();
+    await expect(weekday).toHaveText('Donnerstag, 24.12.2026');
+
+    for (const hash of ['#2026-11-30', '#2026-12-32', '#nonsense']) {
+      await follow(hash);
+      await expect(weekday).toHaveText('Montag, 28.12.2026');
+      await expect(page).toHaveURL('/');
+    }
+    await follow('#2026-12-29');
+    await expect(weekday).toHaveText('Montag, 28.12.2026');
+    await expect(page.locator('#status')).toContainText('29.12.2026 ist bei dir noch nicht dran');
+    expect(errors).toEqual([]);
+  });
+});

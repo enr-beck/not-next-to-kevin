@@ -154,6 +154,8 @@ export default {
   openFound: (name) => `One wish from ${name} stays open. All the others can come true.`,
   staysOpen: 'Stays open.',
   markedDesk: 'marked',
+  tooEarly: (date) =>
+    `The puzzle of ${date} is not out yet where you are. Here is the one of today.`,
   allRight: 'Everyone is in the right place. All that is left is to check.',
   wrong: (n) => (n === 1 ? 'One wish has not come true.' : `${n} wishes have not come true.`),
   wrongOpen: (n) => `${n} wishes have not come true, only one may stay open.`,

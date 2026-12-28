@@ -7,6 +7,7 @@ import {
   addDays,
   freeId,
   freePuzzle,
+  isDay,
   localDay,
   numberOf,
   parseFree,
@@ -142,6 +143,9 @@ for (const id of ['', '2026-12-28', 'free-easy-0', 'free-easy-1x', 'free-nobody-
 assert.deepEqual([...used].sort(), [...TYPES].sort(), 'every kind of wish appears');
 assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
+for (const day of ['2026-12-28', '2028-02-29']) assert.ok(isDay(day), day);
+for (const day of ['2026-02-29', '2026-12-32', '2026-00-10', '2026-99-99', 'free'])
+  assert.ok(!isDay(day), day);
 assert.equal(numberOf('2027-01-01'), 32);
 assert.equal(localDay(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 
