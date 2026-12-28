@@ -155,6 +155,8 @@ export default {
   chooseLevel: 'Schwierigkeit wählen',
   chooseStyle: 'Stil wählen',
   styles: { classic: 'Klassisch', pen: 'Büromaterial', collage: 'Papier-Collage' },
+  theme: 'Helligkeit',
+  themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' },
   toToday: 'Zum Tagesrätsel',
   newVersion: 'Es gibt eine neue Version.',
   reload: 'Neu laden',

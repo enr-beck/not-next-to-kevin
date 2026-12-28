@@ -292,6 +292,11 @@
   .team path {
     vector-effect: none;
   }
+  .themes label:nth-of-type(n) span {
+    border: 0 solid transparent;
+    border-image: var(--frame-line);
+    border-radius: 0;
+  }
   .days button {
     border-radius: 0;
   }

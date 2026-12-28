@@ -159,6 +159,8 @@ export default {
   chooseLevel: 'Choose the difficulty',
   chooseStyle: 'Choose a style',
   styles: { classic: 'Classic', pen: 'Stationery', collage: 'Paper collage' },
+  theme: 'Brightness',
+  themes: { auto: 'Automatic', light: 'Light', dark: 'Dark' },
   toToday: "To today's puzzle",
   newVersion: 'There is a new version.',
   reload: 'Reload',

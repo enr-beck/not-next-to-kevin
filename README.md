@@ -19,7 +19,7 @@ This is an early prototype.
 - Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
 - After a solved puzzle, free play offers as many more as you like, in four difficulties. They do not count for the calendar or the streak.
 - Outside the windows it is as late as on your clock. The season follows the date, the weather is made up. Neither has anything to do with the wishes.
-- The palette at the top changes the art style: classic, stationery or paper collage. The choice is saved in the browser.
+- The palette at the top changes the art style: classic, stationery or paper collage. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
 - A hint first marks the wishes to look at. A second tap shows what follows from them.
 
 The game can be installed as an app and then also runs offline:

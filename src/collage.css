@@ -277,6 +277,13 @@
     border-radius: 2px;
     background: var(--grain), light-dark(#edb545, #1d4a48);
   }
+  .themes {
+    gap: 2px;
+  }
+  .themes label:nth-of-type(n) span {
+    clip-path: var(--cut);
+    border-radius: 0;
+  }
   .levels span {
     font-size: 17px;
   }
