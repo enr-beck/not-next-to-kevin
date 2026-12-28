@@ -40,7 +40,8 @@ const LOOKS = {
     hair: '#e3c077',
     shirt: '#2f6fae',
     cut: 'slick',
-    extra: 'tie',
+    extra: 'none',
+    outfit: 'tie',
   },
   aylin: {
     skin: '#dba877',
@@ -98,6 +99,78 @@ const LOOKS = {
     cut: 'fringe',
     extra: 'glasses',
   },
+  renate: {
+    skin: '#f6cdb0',
+    dark: '#e0a888',
+    hair: '#7a4a30',
+    shirt: '#eef1f3',
+    cut: 'toque',
+    extra: 'cheeks',
+    outfit: 'neckerchief',
+  },
+  juergen: {
+    skin: '#dd9a68',
+    dark: '#bf7b4b',
+    hair: '#eef1f3',
+    shirt: '#1f9e94',
+    cut: 'tufts',
+    extra: 'sunglasses',
+    outfit: 'hawaii',
+  },
+  priya: {
+    skin: '#b5764a',
+    dark: '#965c35',
+    hair: '#241a2a',
+    shirt: '#4b5a78',
+    cut: 'ponytail',
+    extra: 'none',
+    outfit: 'scarf',
+  },
+  torben: {
+    skin: '#f3c8a5',
+    dark: '#dca67d',
+    hair: '#8a5a32',
+    shirt: '#2b2d42',
+    cut: 'quiff',
+    extra: 'microphone',
+    outfit: 'turtleneck',
+  },
+  olaf: {
+    skin: '#efbd98',
+    dark: '#d59a72',
+    hair: '#5b2d14',
+    shirt: '#b9322a',
+    cut: 'bald',
+    extra: 'bushy',
+    outfit: 'waistcoat',
+  },
+  fatou: {
+    skin: '#7a4a2e',
+    dark: '#5f3721',
+    hair: '#1d1517',
+    shirt: '#e9b12c',
+    cut: 'topknot',
+    extra: 'none',
+    outfit: 'blazer',
+  },
+  leif: {
+    skin: '#f7d9c3',
+    dark: '#e3b799',
+    hair: '#e3c077',
+    shirt: '#6cb06a',
+    cut: 'beanie',
+    extra: 'none',
+    outfit: 'jumper',
+  },
+  beate: {
+    skin: '#e8b48a',
+    dark: '#cc9264',
+    hair: '#a5533f',
+    shirt: '#8fd0e6',
+    cut: 'spiky',
+    extra: 'headTorch',
+    outfit: 'stethoscope',
+  },
 };
 
 const back = {
@@ -107,6 +180,12 @@ const back = {
   bob: (h) => `<path d="M17 32c0-26 46-26 46 0v18c0 4-46 4-46 0z" fill="${h}"/>`,
   bun: (h) => `<circle cx="40" cy="9" r="8" fill="${h}"/>`,
   fringe: (h) => `<path d="M18 32c0-26 44-26 44 0v24H18z" fill="${h}"/>`,
+  toque: (h) =>
+    `<g fill="${h}"><circle cx="21" cy="33" r="7"/><circle cx="59" cy="33" r="7"/><circle cx="20" cy="43" r="6"/><circle cx="60" cy="43" r="6"/></g>`,
+  topknot: (h) => `<path d="M27 11C21-2 34 0 40 0s19-2 13 11l-4 6H31z" fill="${h}"/>`,
+  beanie: (h) =>
+    `<path d="M18 28h44l2 22q-5 5-9 2V34H25v18q-4 3-9-2z" fill="${h}"/><circle cx="40" cy="5" r="5" fill="#ffd45c"/>`,
+  ponytail: (h) => `<path d="M50 14c7-13 26-9 26 9 0 9-4 15-10 18 2-8 1-15-8-18z" fill="${h}"/>`,
 };
 const front = {
   mop: (h) =>
@@ -124,6 +203,20 @@ const front = {
   cap2: (h) =>
     `<path d="M20 36v-9h40v9l-3-6H23z" fill="${h}"/><path d="M19 27C19 9 61 9 61 27z" fill="#33507f"/><path d="M19 23h42v5H19z" fill="#253c62"/>`,
   fringe: (h) => `<path d="M20 31c-2-24 42-24 40 0-8 2-32 2-40 0z" fill="${h}"/>`,
+  toque: () =>
+    '<path d="M21 20C9 19 10 5 22 6c3-7 14-7 18-3 4-4 15-4 18 3 12-1 13 13 1 14z" fill="#fff"/><path d="M20 17h40v11H20z" fill="#dfe3e6"/>',
+  tufts: (h) =>
+    `<path d="M21 37c-8-3-7-14 0-17l3 9zM59 37c8-3 7-14 0-17l-3 9z" fill="${h}"/><path d="M34 19c-1-7 4-11 11-10-3 2-2 4 1 5-3 0-4 2-4 4z" fill="${h}"/>`,
+  topknot: (h) =>
+    `<path d="M20 33c-2-24 42-24 40 0-5-10-12-14-20-14s-15 4-20 14z" fill="${h}"/><path d="M29 11h22v4.500H29z" fill="#e8462f"/>`,
+  beanie: () =>
+    '<path d="M19 26C19 4 61 4 61 26z" fill="#8d5aa3"/><path d="M26 13l4 5 4-5 6 5 6-5 4 5 4-5" fill="none" stroke="#fff" stroke-width="2.200"/><path d="M17 22h46v9H17z" fill="#f3efe6"/>',
+  spiky: (h) =>
+    `<path d="M20 34l-6-6 6-2-4-8 8 1-1-9 8 5 4-9 6 8 7-7 2 9 8-3-2 9 7 1-4 6 3 5-4 1c-3-6-6-9-9-10H30c-4 1-7 5-10 9z" fill="${h}"/>`,
+  ponytail: (h) =>
+    `<path d="M20 34c-3-27 43-28 40 0-2-7-5-11-9-14-7 7-20 7-31 14z" fill="${h}"/><circle cx="55" cy="15" r="3.500" fill="#ffd45c"/>`,
+  quiff: (h) =>
+    `<path d="M21 32c-3-8-2-14 2-17C24 4 44-1 60 5c-3 1-4 2-4 4 5 5 5 14 3 23-2-7-3-10-6-12-9 3-18 3-26 0-3 2-4 6-6 12z" fill="${h}"/>`,
 };
 const extras = {
   none: () => '',
@@ -131,15 +224,49 @@ const extras = {
     `<g fill="${l.dark}"><circle cx="28" cy="42" r="1.2"/><circle cx="31" cy="44" r="1.2"/><circle cx="52" cy="42" r="1.2"/><circle cx="49" cy="44" r="1.2"/></g>`,
   glasses: () =>
     '<g fill="#ffffff55" stroke="#2b2328" stroke-width="2"><circle cx="32" cy="37" r="6"/><circle cx="48" cy="37" r="6"/><path d="M38 37h4" fill="none"/></g>',
-  beard: (l) =>
-    `<path d="M21 40c1 24 37 24 38 0-4 5-9 4-12 3-4-1-10-1-14 0-3 1-8 2-12-3z" fill="${l.hair}"/>`,
   moustache: (l) =>
     `<path d="M29 46c3-5 9-4 11-2 2-2 8-3 11 2-5 1-8 1-11-1-3 2-6 2-11 1z" fill="${l.hair}"/>`,
-  tie: () => '<path d="M37 62h6l3 18H34z" fill="#d8483b"/>',
+  cheeks: () =>
+    '<g fill="#f59ab0"><circle cx="27" cy="45" r="3"/><circle cx="53" cy="45" r="3"/></g>',
+  sunglasses: () =>
+    '<path d="M20 34h40" fill="none" stroke="#2b2328" stroke-width="2.4"/><path d="M23 33h15c1 9-3 12-8 12s-8-4-7-12zM42 33h15c1 8-2 12-7 12s-9-3-8-12z" fill="#2b2328"/><path d="M27 40l4-4M46 40l4-4" fill="none" stroke="#fff" stroke-width="1.6"/>',
+  bushy: () =>
+    '<path d="M46 52l12 5" fill="none" stroke="#2b2328" stroke-width="2.600"/><path d="M56 51h9v6c0 5-9 5-9 0z" fill="#7a4a22"/>',
+  headTorch: () =>
+    '<path d="M20 26q20-6 40 0v5q-20-6-40 0z" fill="#39424e"/><circle cx="40" cy="24" r="7.500" fill="#39424e"/><circle cx="40" cy="24" r="5" fill="#ffe08a"/>',
+  microphone: () =>
+    '<rect x="57" y="31" width="7" height="13" rx="3" fill="#2b2328"/><path d="M60 43q-2 9-11 10" fill="none" stroke="#2b2328" stroke-width="2"/><circle cx="48" cy="53" r="2.4" fill="#2b2328"/>',
   earrings: () =>
     '<g fill="#ffd45c"><circle cx="19" cy="45" r="3"/><circle cx="61" cy="45" r="3"/></g>',
   headset: () =>
     '<path d="M19 36C17 8 63 8 61 36" fill="none" stroke="#2b2328" stroke-width="3"/><rect x="15" y="32" width="7" height="12" rx="3" fill="#2b2328"/><path d="M19 43q2 10 14 9" fill="none" stroke="#2b2328" stroke-width="2"/>',
+};
+/* Below the hair and the mouth. The bushy one comes with a pipe, which is in `extras`. */
+const beards = {
+  beard: (h) =>
+    `<path d="M21 40c1 24 37 24 38 0-4 5-9 4-12 3-4-1-10-1-14 0-3 1-8 2-12-3z" fill="${h}"/>`,
+  bushy: (h) =>
+    `<path d="M19 36c-3 14 0 24 7 30l4-1 4 6 6-3 6 3 4-6 4 1c7-6 10-16 7-30-4 7-9 8-14 6-4-2-10-2-14 0-5 2-10 1-14-6z" fill="${h}"/>`,
+};
+/* On the chest and around the neck, behind the head */
+const outfits = {
+  tie: () => '<path d="M37 62h6l3 18H34z" fill="#d8483b"/>',
+  neckerchief: () =>
+    '<path d="M27 58q13 9 26 0l1 6q-14 9-28 0z" fill="#d8483b"/><path d="M38 65l-7 9 8-2 3-6zM42 65l7 8-8-1-2-6z" fill="#b9322a"/><g fill="#39424e"><circle cx="24" cy="74" r="1.800"/><circle cx="56" cy="74" r="1.800"/></g>',
+  hawaii: () =>
+    '<path d="M27 59l13 4-6 12zM53 59l-13 4 6 12z" fill="#fff"/><g fill="#ffd45c"><circle cx="17" cy="72" r="5"/><circle cx="63" cy="72" r="5"/><circle cx="28" cy="79" r="4"/><circle cx="53" cy="79" r="4"/></g><g fill="#e8462f"><circle cx="17" cy="72" r="2"/><circle cx="63" cy="72" r="2"/></g>',
+  scarf: () =>
+    '<path d="M48 62l12 1 3 17H49z" fill="#b8336a"/><path d="M13 58c0-10 12-13 27-13s27 3 27 13-12 14-27 14-27-4-27-14z" fill="#d6457f"/><path d="M15 62q25 11 50 0" fill="none" stroke="#ffd45c" stroke-width="3"/><path d="M50 75h13" stroke="#ffd45c" stroke-width="3"/>',
+  waistcoat: () =>
+    '<path d="M22 61l10 19H12l2-16zM58 61L48 80h20l-2-16z" fill="#39424e"/><circle cx="60" cy="72" r="3.500" fill="#ffd45c"/>',
+  blazer: () =>
+    '<path d="M30 58l10 22 10-22-10 5z" fill="#fff"/><path d="M30 57l-8 8 6 3-2 4 12 8h2zM50 57l8 8-6 3 2 4-12 8h-2z" fill="#d08c1c"/>',
+  jumper: () =>
+    '<path d="M29 58q11 8 22 0l1 5q-12 8-24 0z" fill="#f3efe6"/><path d="M12 74l6-5 6 5 6-5 5 5 5-5 5 5 5-5 6 5 6-5 6 5" fill="none" stroke="#f3efe6" stroke-width="2.400"/>',
+  stethoscope: () =>
+    '<path d="M32 58l8 9 8-9 4 2-12 14-12-14z" fill="#fff"/><path d="M29 59c-2 10 3 14 9 15M51 59c2 9 0 12-3 14" fill="none" stroke="#39424e" stroke-width="2.200"/><circle cx="47" cy="74" r="3.500" fill="#9aa3ad"/>',
+  turtleneck: () =>
+    '<path d="M27 53h26l2 11q-15 6-30 0z" fill="#454a66"/><path d="M27 58q13 5 26 0" fill="none" stroke="#2b2d42" stroke-width="1.600"/>',
 };
 const mouths = {
   calm: '<path d="M35 50h10" />',
@@ -164,22 +291,21 @@ const arms = (l) =>
 export function person(id, mood = 'calm') {
   const l = LOOKS[id];
   const beat = Object.keys(LOOKS).indexOf(id);
-  const tie = l.extra === 'tie';
-  const beard = l.extra === 'beard';
+  const beard = beards[l.extra];
   const brows = mood === 'sad' ? '<path d="M27 30l8 3M53 30l-8 3"/>' : '';
   return `<svg viewBox="0 0 80 80" aria-hidden="true" class="person" style="--beat: ${beat}">
     <g class="head">${back[l.cut]?.(l.hair) ?? ''}</g>
     <path d="M8 80c0-17 14-21 32-21s32 4 32 21z" fill="${l.shirt}"/>
     <path d="M52 60c13 2 20 7 20 20H56z" fill="#0002"/>
     <path d="M33 52h14v9q-7 7-14 0z" fill="${l.dark}"/>
-    ${tie ? extras.tie() : ''}${mood === 'cheer' ? arms(l) : ''}
+    ${outfits[l.outfit]?.() ?? ''}${mood === 'cheer' ? arms(l) : ''}
     <g class="head"><circle cx="20" cy="38" r="4" fill="${l.dark}"/><circle cx="60" cy="38" r="4" fill="${l.dark}"/>
     <path d="M21 32c0-20 38-20 38 0 0 16-7 26-19 26S21 48 21 32z" fill="${l.skin}"/>
-    ${beard ? extras.beard(l) : ''}${front[l.cut](l.hair)}
+    ${beard?.(l.hair) ?? ''}${front[l.cut](l.hair)}
     <g class="look"><g class="eyes" fill="#2b2328"><circle cx="32" cy="37" r="2.4"/><circle cx="48" cy="37" r="2.4"/></g>
     <g fill="none" stroke="${beard ? '#f6e3d3' : '#2b2328'}" stroke-width="2.4" stroke-linecap="round">${mouths[mood]}</g>
     <g fill="none" stroke="#2b2328" stroke-width="2.4" stroke-linecap="round">${brows}</g>
-    ${beard || tie ? '' : extras[l.extra](l)}</g></g></svg>`;
+    ${extras[l.extra]?.(l) ?? ''}</g></g></svg>`;
 }
 
 /* Tall belongings reach above the drawing. who: the person at the desk, or nobody */
