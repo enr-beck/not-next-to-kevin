@@ -4,11 +4,10 @@ Ideas that are not decided yet. Nothing here is promised.
 
 ## Art styles
 
-The game already has stationery, classic, paper collage, spreadsheet, fax machine and seventies. Further ideas, the most promising first:
+The game already has stationery, classic, paper collage, spreadsheet, fax machine, cross-stitch and seventies. Further ideas, the most promising first:
 
 | Style          | Idea                                                                          | Good to know                                                                                |
 | -------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Cross-stitch   | Everything is embroidered on fabric, like a picture in Gisela's living room.  | Small belongings get coarse.                                                                |
 | Pixel art      | An office on a computer of the nineties, every wish in a window of its own.   | There is a mockup. Faces have to be set by hand, belongings blur, the font is hard to read. |
 | Clay           | Round, shiny figures with fingerprints, like in a stop-motion film.           | Cute, but a lot of work. It may not be possible to make it from the drawings.               |
 | Technical plan | Thin white lines on blue, with dimension arrows and numbers on the furniture. | Quick to make, but close to stationery in dark mode.                                        |

@@ -165,6 +165,7 @@ export default {
     collage: 'Paper collage',
     spreadsheet: 'Spreadsheet',
     fax: 'Fax machine',
+    stitch: 'Cross-stitch',
     seventies: 'Seventies',
   },
   formulas: {

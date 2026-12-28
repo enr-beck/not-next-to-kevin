@@ -625,6 +625,12 @@ dialog .samples button {
 .sample.fax {
   background: repeating-linear-gradient(#1b1a1f1f 0 1px, transparent 0 4px), #fbfaf5;
 }
+.sample.stitch {
+  color-scheme: light;
+  background:
+    radial-gradient(circle, #cdbf9f 0.7px, transparent 1px) 0 0 / 5px 5px,
+    #f8f1e0;
+}
 .sample.seventies {
   background:
     radial-gradient(
@@ -643,7 +649,7 @@ dialog .samples button {
 }
 .sample svg + svg {
   width: min(88%, 122px);
-  margin-top: -28px;
+  margin-top: max(-20%, -28px);
 }
 /* Three choices side by side that look like one switch */
 .themes {

@@ -25,7 +25,7 @@ const seat = async (page, who) => {
 };
 const kevin = (page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
-for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'seventies'])
+for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies'])
   test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
     const errors = await start(page);
     await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
@@ -57,7 +57,7 @@ for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'seventies'])
 test('every style blinks, and moves do not restart the snow', async ({ page }) => {
   await start(page);
   await seat(page, staff[0]);
-  for (const style of ['pen', 'classic', 'collage', 'spreadsheet', 'fax', 'seventies']) {
+  for (const style of ['pen', 'classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies']) {
     await choose(page, style);
     const names = await page
       .locator('.taken')
@@ -113,6 +113,15 @@ const TEXTS = {
     jokes: ['#wishes li', 'var(--soft)', 'var(--paper)'],
     button: ['#tools', 'var(--on-accent)', 'var(--accent)'],
     bar: ['header', '#fff', 'var(--bar)'],
+  },
+  stitch: {
+    fabric: ['#plan', 'var(--ink)', 'var(--fabric)'],
+    wallpaper: ['body', 'var(--ink)', 'var(--stripe)'],
+    title: ['#title', 'var(--accent)', 'var(--stripe)'],
+    jokes: ['#wishes li', 'var(--soft)', 'var(--paper)'],
+    button: ['#tools', 'var(--on-accent)', 'var(--accent)'],
+    'frame of a chosen desk': ['#plan', 'var(--mark-edge)', 'var(--fabric)'],
+    'frame of a free desk': ['#plan', 'var(--yarn)', 'var(--fabric)'],
   },
   seventies: {
     carpet: ['#plan', '#fffaec', 'var(--carpet)'],
