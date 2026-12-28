@@ -150,6 +150,8 @@ export default {
   copied: 'Copied',
   look: 'Look at the plan',
   close: 'Got it',
+  newVersion: 'There is a new version.',
+  reload: 'Reload',
   shareText: (n, day, time, tries, hints) =>
     `Not Next to Kevin ${n} (${day})\n${time} min, ${tries === 1 ? '1 attempt' : `${tries} attempts`}, ${hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : 'no hints'}`,
   help: [

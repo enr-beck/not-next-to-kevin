@@ -15,6 +15,11 @@ This is an early prototype.
 - It usually gets harder from Monday (6 people) to Saturday (9 people).
 - On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
 
+The game can be installed as an app and then also runs offline:
+
+- **Android and computer (Chrome, Edge):** "Install app" or "Add to Home screen" in the browser menu
+- **iPhone and iPad:** in Safari "Share", then "Add to Home Screen". The app has its own save there, the one from Safari is not carried over.
+
 ## How it works
 
 There is no server. The puzzle is computed from the date, and progress stays in the browser.
@@ -35,16 +40,18 @@ npm run dev
 | `npm run build`        | Builds the game into `dist`                                                         |
 | `npm test`             | Checks all puzzles of a year (exactly one solution, right difficulty) and all texts |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size                |
+| `npm run icons`        | Draws the app icons again, for example after changing Kevin                         |
 | `npm run format`       | Formats the code                                                                    |
 
-| File            | Content                                                    |
-| --------------- | ---------------------------------------------------------- |
-| `src/rules.js`  | People, weekdays and all kinds of wishes, without any text |
-| `src/puzzle.js` | Computes the puzzle of a day                               |
-| `src/solver.js` | Counts solutions and rates the difficulty                  |
-| `src/lang/`     | All texts, one file per language                           |
-| `src/art.js`    | All drawings                                               |
-| `src/main.js`   | The interface                                              |
+| File                                  | Content                                                    |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `src/rules.js`                        | People, weekdays and all kinds of wishes, without any text |
+| `src/puzzle.js`                       | Computes the puzzle of a day                               |
+| `src/solver.js`                       | Counts solutions and rates the difficulty                  |
+| `src/lang/`                           | All texts, one file per language                           |
+| `src/art.js`                          | All drawings                                               |
+| `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
+| `src/main.js`                         | The interface                                              |
 
 Every push is checked. On `main`, the checked build is then published.
 

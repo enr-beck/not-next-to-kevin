@@ -369,6 +369,29 @@ dialog button.main {
   pointer-events: none;
   z-index: 9;
 }
+#update {
+  position: fixed;
+  inset: auto 16px 16px;
+  z-index: 3;
+  max-width: 440px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--wall);
+  font-weight: 600;
+}
+#update button {
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
 dialog {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

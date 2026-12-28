@@ -154,6 +154,8 @@ export default {
   copied: 'Kopiert',
   look: 'Plan ansehen',
   close: 'Verstanden',
+  newVersion: 'Es gibt eine neue Version.',
+  reload: 'Neu laden',
   shareText: (n, day, time, tries, hints) =>
     `Nicht neben Kevin ${n} (${day})\n${time} Min., ${tries === 1 ? '1 Versuch' : `${tries} Versuche`}, ${hints ? `${hints} ${hints === 1 ? 'Tipp' : 'Tipps'}` : 'ohne Tipp'}`,
   help: [

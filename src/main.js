@@ -6,10 +6,11 @@ import { desk, objects, person } from './art.js';
 import { languages } from './lang/index.js';
 import { FIRST_DAY, addDays, localDay, puzzleOf, weekday } from './puzzle.js';
 import { fulfilled, involved } from './rules.js';
+import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
 
 const $ = (id) => document.getElementById(id);
-const today = localDay();
+let today = localDay();
 
 let language = languages[load('language')]
   ? load('language')
@@ -155,6 +156,10 @@ function render() {
   document.documentElement.lang = language;
   document.title = t.title;
   $('title').textContent = t.title;
+  const manifest = `./manifest.${language}.webmanifest`;
+  if ($('manifest').getAttribute('href') !== manifest) $('manifest').href = manifest;
+  $('update').firstElementChild.textContent = t.newVersion;
+  $('reload').textContent = t.reload;
   $('help').textContent = t.rules;
   $('language').textContent =
     t === languages.de ? languages.en.languageName : languages.de.languageName;
@@ -383,8 +388,30 @@ $('reset').onclick = () =>
 $('hint').onclick = hint;
 $('check').onclick = () => (game.won ? showWon() : check());
 
+/* An installed app can stay open for days. A new day brings its puzzle, but never interrupts one. */
+function checkDay() {
+  const now = localDay();
+  if (now === today) return;
+  const wasToday = puzzle.day === today;
+  const idle = game.won || !Object.keys(game.seats).length;
+  today = now;
+  if (wasToday && idle && !document.querySelector('dialog[open]')) open(today);
+  else render();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+  else checkDay();
+});
+
+$('reload').onclick = () => {
+  persist();
+  location.reload();
+};
+startServiceWorker(() => ($('update').hidden = false));
+
 /* Time only runs while the page is visible and no dialog is open. */
 setInterval(() => {
+  if (!document.hidden) checkDay();
   if (game.won || document.hidden || document.querySelector('dialog[open]')) return;
   game.seconds++;
   if (game.seconds % 5 === 0) persist();
