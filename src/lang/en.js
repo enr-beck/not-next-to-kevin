@@ -150,6 +150,18 @@ export default {
   copied: 'Copied',
   look: 'Look at the plan',
   close: 'Got it',
+  month: (d) =>
+    `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
+  calendar: 'Calendar',
+  previousMonth: 'Previous month',
+  followingMonth: 'Next month',
+  dayStates: { solved: 'solved', started: 'started', unsolved: 'open' },
+  solvedDays: 'Solved',
+  best: 'Best time',
+  longest: 'Longest streak',
+  statisticsNote:
+    'The best time only counts without hints, the streak only puzzles solved on their own day.',
+  closeCalendar: 'Close',
   newVersion: 'There is a new version.',
   reload: 'Reload',
   shareText: (n, day, time, tries, hints) =>

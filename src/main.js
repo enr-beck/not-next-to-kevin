@@ -3,6 +3,7 @@ import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-700.css';
 import './style.css';
 import { desk, objects, person } from './art.js';
+import { clock, showCalendar } from './calendar.js';
 import { languages } from './lang/index.js';
 import { FIRST_DAY, addDays, localDay, puzzleOf, weekday } from './puzzle.js';
 import { fulfilled, involved } from './rules.js';
@@ -32,7 +33,6 @@ const persist = () => save(dayKey(puzzle.day), game);
 const at = (cell) => puzzle.staff.find((p) => game.seats[p] === cell);
 const waiting = () => puzzle.staff.filter((p) => game.seats[p] === undefined);
 const name = (p) => t.names[p];
-const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function open(day) {
   puzzle = puzzleOf(day);
@@ -168,6 +168,7 @@ function render() {
   $('about').innerHTML =
     `${t.puzzleNumber(puzzle.number)}<i role="img" aria-label="${t.stars(puzzle.stars)}">` +
     `${[1, 2, 3, 4, 5].map((n) => `<svg viewBox="0 0 12 12" class="${n <= puzzle.stars ? 'on' : ''}"><circle cx="6" cy="6" r="4.5"/></svg>`).join('')}</i>`;
+  $('calendar-icon').ariaLabel = t.calendar;
   $('previous').ariaLabel = t.previous;
   $('previous').disabled = puzzle.day <= FIRST_DAY;
   $('following').ariaLabel = t.following;
@@ -247,6 +248,8 @@ function showRules() {
   $('rules').showModal();
   save('seenRules', true);
 }
+
+const openCalendar = () => showCalendar({ t, today, current: puzzle.day, open });
 
 function streak() {
   const solved = (day) => load(dayKey(day))?.onTime;
@@ -364,6 +367,7 @@ $('wishes').addEventListener('change', (e) => {
 
 $('previous').onclick = () => open(addDays(puzzle.day, -1));
 $('following').onclick = () => open(addDays(puzzle.day, 1));
+$('open-calendar').onclick = openCalendar;
 $('help').onclick = showRules;
 $('language').onclick = () => {
   language = language === 'de' ? 'en' : 'de';
@@ -397,6 +401,7 @@ function checkDay() {
   today = now;
   if (wasToday && idle && !document.querySelector('dialog[open]')) open(today);
   else render();
+  if ($('calendar').open) openCalendar();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) persist();
