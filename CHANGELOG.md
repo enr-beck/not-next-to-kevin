@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.26] - 2026-12-28 21:58 UTC - Clay style
+
+### Added
+
+- A new style to choose: clay, with everything modelled in round shapes, in soft colours and with a few fingerprints. ([#28](https://github.com/enr-beck/not-next-to-kevin/pull/28))
+
 ## [0.1.25] - 2026-12-28 21:57 UTC - What’s new?
 
 ### Added
