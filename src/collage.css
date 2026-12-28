@@ -251,9 +251,6 @@
   #wishes i {
     font-style: normal;
   }
-  #wishes label b {
-    color: var(--accent);
-  }
   #wishes input {
     appearance: none;
     background: light-dark(#ffffff, #f3e6cc);

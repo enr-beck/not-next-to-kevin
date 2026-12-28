@@ -382,6 +382,10 @@ dialog button.main {
   margin: 0;
   accent-color: var(--accent);
 }
+/* The colleagues a wish is about */
+#wishes label b {
+  color: var(--accent);
+}
 #wishes i {
   color: var(--soft);
 }
@@ -389,6 +393,7 @@ dialog button.main {
   opacity: 0.55;
 }
 #wishes .clue {
+  --accent: light-dark(#b52a18, #ffc8ba);
   margin-inline: -8px;
   padding-inline: 8px;
   border-radius: 4px;
