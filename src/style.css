@@ -585,13 +585,15 @@ dd {
 /* Each sample keeps the look of its own style, whichever is chosen. */
 .samples {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 dialog .samples button {
-  padding: 6px 6px 10px;
+  padding: 5px 5px 8px;
   display: grid;
-  gap: 8px;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 6px;
   text-align: center;
 }
 .samples [aria-current] {
@@ -629,12 +631,25 @@ dialog .samples button {
     radial-gradient(circle, #cdbf9f 0.7px, transparent 1px) 0 0 / 5px 5px,
     #f8f1e0;
 }
+.sample.seventies {
+  background:
+    radial-gradient(
+        circle,
+        #a9441a 0 5px,
+        #693d23 5.5px 11px,
+        #7b4a2c 11.5px 16px,
+        #693d23 16.5px 21px,
+        transparent 21.5px
+      )
+      0 0 / 46px 46px,
+    #7b4a2c;
+}
 .sample svg {
   width: min(72%, 100px);
 }
 .sample svg + svg {
   width: min(88%, 122px);
-  margin-top: -28px;
+  margin-top: max(-20%, -28px);
 }
 /* Three choices side by side that look like one switch */
 .themes {
@@ -720,8 +735,11 @@ textarea {
   #tray span {
     display: none;
   }
+  .samples {
+    gap: 6px;
+  }
   .samples b {
-    font-size: 14px;
+    font-size: 13px;
   }
   nav {
     gap: 2px;

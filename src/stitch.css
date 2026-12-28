@@ -254,7 +254,8 @@
   .themes span {
     border: 1px solid var(--soft);
   }
-  dialog .days.days button:not(:focus-visible) {
+  /* Too small for a seam */
+  dialog :is(.days, .samples) button:not(.month button, :focus-visible) {
     outline: none;
   }
   .days button.solved {

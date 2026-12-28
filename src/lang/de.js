@@ -163,6 +163,7 @@ export default {
     spreadsheet: 'Tabellen\u00adkalkulation',
     fax: 'Faxgerät',
     stitch: 'Kreuzstich',
+    seventies: '70er-Büro',
   },
   /* In the bar above the plan, only in the style of a spreadsheet */
   formulas: {

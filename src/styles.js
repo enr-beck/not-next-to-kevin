@@ -12,6 +12,7 @@ const LOADERS = {
   spreadsheet: () => import('./spreadsheet.js'),
   fax: () => import('./fax.js'),
   stitch: () => import('./stitch.js'),
+  seventies: () => import('./seventies.js'),
 };
 /* The colour of the browser around the page, in light and dark mode */
 const COLORS = {
@@ -21,6 +22,7 @@ const COLORS = {
   spreadsheet: ['#17703f', '#10402a'],
   fax: ['#efede6', '#141417'],
   stitch: ['#d9e2d0', '#20292a'],
+  seventies: ['#f7e8c9', '#2a170f'],
 };
 export const STYLES = Object.keys(LOADERS);
 /* auto: as the device or the browser wants it */
