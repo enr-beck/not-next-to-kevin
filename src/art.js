@@ -1,4 +1,6 @@
 /* All drawings as SVG text. Light comes from the top left. */
+import { belongings } from './belongings.js';
+
 const LOOKS = {
   kevin: {
     skin: '#f2c49b',
@@ -163,11 +165,13 @@ export function person(id, mood = 'calm') {
     ${beard ? '' : extras[l.extra](l)}</svg>`;
 }
 
-export const desk = `<svg viewBox="0 0 100 40" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+/* Tall belongings reach above the drawing. who: the person at the desk, or nobody */
+export const desk = (
+  who,
+) => `<svg viewBox="0 0 100 40" overflow="visible" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
   <path d="M6 14h88v7H6z" fill="#e0a45c"/><path d="M6 21h88v4H6z" fill="#b67a38"/>
   <path d="M10 25h22v15H10zM84 25h6v15h-6z" fill="#c98b47"/><path d="M12 31h18v1.500H12z" fill="#8f5c27"/>
-  <path d="M70 2h20v11H70z" fill="#39424e"/><path d="M72 4h16v7H72z" fill="#a9dbe0"/><path d="M78 13h4v2h-4z" fill="#39424e"/>
-  <path d="M12 7h8v7h-8z" fill="#fff"/><path d="M20 8.500h3v3.500h-3" fill="none" stroke="#fff" stroke-width="1.5"/></svg>`;
+  ${belongings(who)}</svg>`;
 
 export const objects = {
   meeting: `<svg viewBox="0 0 160 80" aria-hidden="true"><path d="M4 6h152v68H4z" fill="#7a4a22"/><path d="M8 10h144v60H8z" fill="#cfe9ea"/><path d="M14 10h22L20 70H8V34z" fill="#fff8"/><path d="M52 16h56v24H52z" fill="#fff"/><path d="M57 34l12-8 10 4 22-11" fill="none" stroke="#e8462f" stroke-width="3"/><g fill="#39424e"><rect x="38" y="44" width="16" height="22" rx="5"/><rect x="72" y="44" width="16" height="22" rx="5"/><rect x="106" y="44" width="16" height="22" rx="5"/></g><path d="M28 52h104v8H28z" fill="#e0a45c"/><path d="M28 60h104v4H28z" fill="#b67a38"/><path d="M128 10h24v60h-24z" fill="#9b6230"/><circle cx="133" cy="42" r="2.500" fill="#ffd45c"/></svg>`,

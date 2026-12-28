@@ -78,6 +78,24 @@ test('a wrong plan shows the unhappy wishes, swapping two people fixes it', asyn
   await expect(page.locator('#result')).toHaveValue(/2 Versuche/);
 });
 
+test('belongings move with their owner, and all empty desks look the same', async ({ page }) => {
+  await start(page, '2026-12-28');
+  const who = puzzleOf('2026-12-28').staff[0];
+  const drawing = (el) => el.locator('svg').last().innerHTML();
+  const desks = page.locator('.desk');
+  const [first, second] = [desks.nth(0), desks.nth(1)];
+  const empty = await drawing(first);
+  for (const el of await desks.all()) expect(await drawing(el)).toBe(empty);
+  await tray(page, who).click();
+  await first.click();
+  const own = await drawing(first);
+  expect(own).not.toBe(empty);
+  await first.click();
+  await second.click();
+  expect(await drawing(second)).toBe(own);
+  expect(await drawing(first)).toBe(empty);
+});
+
 test('undo, clear and hints', async ({ page }) => {
   await start(page, '2027-01-02');
   const puzzle = puzzleOf('2027-01-02');

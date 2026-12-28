@@ -1,6 +1,7 @@
 /* Checks every puzzle of a year and all texts, without a browser. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { desk } from '../src/art.js';
 import { jokeOf, languages } from '../src/lang/index.js';
 import {
   FIRST_DAY,
@@ -248,6 +249,8 @@ function checkJokes({ jokes, names, objects }, code) {
   }
   assert.equal(new Set(own).size, own.length, `${code}: no joke twice`);
 }
+
+assert.equal(new Set([undefined, ...PEOPLE].map(desk)).size, PEOPLE.length + 1, 'own desks');
 
 const all = Object.entries(languages);
 for (const [code, t] of all) {
