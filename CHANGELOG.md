@@ -4,6 +4,16 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.27] - 2026-12-28 22:29 UTC - Eight new colleagues
+
+### Added
+
+- Renate, Jürgen, Priya, Torben, Olaf, Fatou, Leif and Beate join the office, each with their own job, desk and jokes. They are in the daily puzzles from 11 January 2027 and in free play right away. ([#31](https://github.com/enr-beck/not-next-to-kevin/pull/31))
+
+### Changed
+
+- Free play has new puzzles in all difficulties. Links to the old ones still work. ([#31](https://github.com/enr-beck/not-next-to-kevin/pull/31))
+
 ## [0.1.26] - 2026-12-28 21:58 UTC - Clay style
 
 ### Added

@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.27] - 2026-12-28 22:29 UTC - Acht neue Kollegen
+
+### Neu
+
+- Renate, Jürgen, Priya, Torben, Olaf, Fatou, Leif und Beate kommen ins Büro, alle mit eigenem Beruf, Schreibtisch und eigenen Sprüchen. In den Tagesrätseln sind sie ab dem 11. Januar 2027 dabei, im freien Spiel sofort.
+
+### Geändert
+
+- Im freien Spiel gibt es in allen Schwierigkeiten neue Rätsel. Links zu den alten funktionieren weiter.
+
 ## [0.1.26] - 2026-12-28 21:58 UTC - Stil Knete
 
 ### Neu

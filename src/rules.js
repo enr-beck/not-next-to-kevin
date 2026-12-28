@@ -1,6 +1,6 @@
 /* The wishes and when they are fulfilled. No text here, that is in src/lang. */
 
-export const PEOPLE = [
+const FIRST_PEOPLE = [
   'kevin',
   'gisela',
   'yusuf',
@@ -13,6 +13,18 @@ export const PEOPLE = [
   'svetlana',
   'horst',
   'mei',
+];
+/* Their order is part of every puzzle, so new people only go at the end. */
+export const PEOPLE = [
+  ...FIRST_PEOPLE,
+  'renate',
+  'juergen',
+  'priya',
+  'torben',
+  'olaf',
+  'fatou',
+  'leif',
+  'beate',
 ];
 /* The meeting room fills two cells next to each other in a row. */
 export const OBJECTS = ['printer', 'coffee', 'palm', 'boss', 'meeting'];
@@ -42,9 +54,9 @@ const RATED_WEEK = WEEK.map((plan) =>
 );
 
 /* What puzzles are made of. A day keeps the edition it was published with, and so does a free
-   puzzle, so an edition must never change once it is published. For new wishes or rooms add another
-   one that begins on a day in the future.
-   week: what each weekday is like, types: the wishes, small: the objects of one cell,
+   puzzle, so an edition must never change once it is published. For new people, wishes or rooms add
+   another one that begins on a day in the future.
+   week: what each weekday is like, people: who can be there, types: the wishes, small: the objects of one cell,
    rooms: with meeting rooms and deep rooms */
 const FIRST_TYPES = [
   'window',
@@ -68,12 +80,38 @@ const FIRST_TYPES = [
 const SECOND_TYPES = [...FIRST_TYPES, 'back', 'apart', 'diagonal'];
 const SMALL = ['printer', 'coffee', 'palm', 'boss'];
 export const EDITIONS = [
-  { number: 1, from: '2026-12-01', week: WEEK, types: FIRST_TYPES, small: SMALL, rooms: false },
-  { number: 2, from: '2027-01-01', week: WEEK, types: SECOND_TYPES, small: SMALL, rooms: true },
+  {
+    number: 1,
+    from: '2026-12-01',
+    week: WEEK,
+    people: FIRST_PEOPLE,
+    types: FIRST_TYPES,
+    small: SMALL,
+    rooms: false,
+  },
+  {
+    number: 2,
+    from: '2027-01-01',
+    week: WEEK,
+    people: FIRST_PEOPLE,
+    types: SECOND_TYPES,
+    small: SMALL,
+    rooms: true,
+  },
   {
     number: 3,
     from: '2027-01-04',
     week: RATED_WEEK,
+    people: FIRST_PEOPLE,
+    types: SECOND_TYPES,
+    small: SMALL,
+    rooms: true,
+  },
+  {
+    number: 4,
+    from: '2027-01-11',
+    week: RATED_WEEK,
+    people: PEOPLE,
     types: SECOND_TYPES,
     small: SMALL,
     rooms: true,

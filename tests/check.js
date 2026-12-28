@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { desk } from '../src/art.js';
+import { desk, person } from '../src/art.js';
 import { KINDS, entryHtml, newer, parseChangelog, unread } from '../src/changelog.js';
 import { jokeOf, languages, preferredLanguage } from '../src/lang/index.js';
 import {
@@ -36,6 +36,7 @@ const FINGERPRINTS = {
   1: 'cb43f62efc75c3a81ad4157a9af3cb4c03ae4c159ae4b4b915ee14d704af2f7f',
   2: '1354e1c307e3058ae9fd055ae27427b38cd739af230324b668564a39e98f1a3b',
   3: '7442545b9afd75ae809e88c7e8cc3d108564f25907e79a433a689fe92d1a5107',
+  4: 'a9bc49549a6364872bfa02f520c7864d4a1bb4944e62c9102fc73369e57d755f',
 };
 const hashes = EDITIONS.map(() => createHash('sha256'));
 
@@ -144,6 +145,7 @@ function checkPuzzle(p, plan, day) {
 function checkRoom({ room, wishes }, edition, day) {
   const { cols, cells } = room;
   const meeting = cells.flatMap((c, i) => (c === 'meeting' ? [i] : []));
+  for (const { who } of wishes) assert.ok(edition.people.includes(who), `${day}: ${who}`);
   for (const w of wishes) assert.ok(edition.types.includes(w.type), `${day}: ${w.type}`);
   if (!edition.rooms) assert.ok(!meeting.length && cells.length === 3 * cols, `${day}: old room`);
   if (!meeting.length) return;
@@ -154,23 +156,27 @@ function checkRoom({ room, wishes }, edition, day) {
 
 const used = EDITIONS.map(() => new Set());
 const rooms = new Set();
+const present = EDITIONS.map(() => new Set());
 const year = [];
 for (let i = 0; i < DAYS; i++) {
   const day = addDays(FIRST_DAY, i);
   const p = puzzleOf(day);
   year.push(p);
-  const edition = day < '2027-01-01' ? 0 : day < '2027-01-04' ? 1 : 2;
+  const edition = day < '2027-01-01' ? 0 : day < '2027-01-04' ? 1 : day < '2027-01-11' ? 2 : 3;
   assert.equal(p.number, i + 1);
   checkPuzzle(p, EDITIONS[edition].week[weekday(day)], day);
   checkRoom(p, EDITIONS[edition], day);
   hashes[edition].update(JSON.stringify(p));
-  /* The fingerprint of edition 2 is older than edition 3 and goes on to the end of the year. */
-  if (edition === 2) hashes[1].update(JSON.stringify(puzzleOf(day, EDITIONS[1])));
+  /* The fingerprints of editions 2 and 3 are older than the edition after them and go on to the end
+     of the year. */
+  for (const older of [1, 2])
+    if (older < edition) hashes[older].update(JSON.stringify(puzzleOf(day, EDITIONS[older])));
   rooms.add(`${p.room.cells.length / p.room.cols} rows`);
   if (p.room.cells.includes('meeting')) rooms.add('meeting');
   if (i < DAYS_WITH_HINTS) followHints(p, day);
   if (i < 14 && p.staff.length < 8) assert.equal(count(p), 1, `${day}: full search`);
   for (const w of p.wishes) used[edition].add(w.type);
+  for (const who of p.staff) present[edition].add(who);
 }
 assert.deepEqual([...rooms].sort(), ['3 rows', '4 rows', 'meeting'], 'every kind of room appears');
 for (const edition of EDITIONS)
@@ -185,7 +191,7 @@ for (const edition of EDITIONS)
       assert.deepEqual(parseFree(p.id), { level, number: n, edition: edition.number });
     }
 assert.equal(freeId('easy', 1, 1), 'free-easy-1', 'old links keep working');
-assert.equal(freePuzzle('easy', 1).id, 'free3-easy-1');
+assert.equal(freePuzzle('easy', 1).id, 'free4-easy-1');
 hashes.forEach((hash, i) =>
   assert.equal(hash.digest('hex'), FINGERPRINTS[i + 1], `puzzles of edition ${i + 1} changed`),
 );
@@ -201,7 +207,8 @@ for (const id of [
 ])
   assert.equal(parseFree(id), null, `${id} is no free puzzle`);
 
-assert.deepEqual([...used[2]].sort(), [...TYPES].sort(), 'every kind of wish appears');
+assert.deepEqual([...used.at(-1)].sort(), [...TYPES].sort(), 'every kind of wish appears');
+assert.deepEqual([...present.at(-1)].sort(), [...PEOPLE].sort(), 'everyone appears');
 assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
 for (const day of ['2026-12-28', '2028-02-29']) assert.ok(isDay(day), day);
@@ -281,6 +288,7 @@ function checkJokes({ jokes, names, objects }, code) {
 }
 
 assert.equal(new Set([undefined, ...PEOPLE].map(desk)).size, PEOPLE.length + 1, 'own desks');
+assert.equal(new Set(PEOPLE.map((who) => person(who))).size, PEOPLE.length, 'own faces');
 
 for (const [tags, code] of [
   [['de-AT', 'en'], 'de'],

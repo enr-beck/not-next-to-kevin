@@ -74,7 +74,7 @@ function attempt(rnd, plan, edition) {
   if (desks.some((d) => !neighbours(d, room))) return null;
 
   /* Kevin is always there, the game is named after him. */
-  const others = rnd.shuffle(PEOPLE.filter((p) => p !== 'kevin')).slice(0, plan.people - 1);
+  const others = rnd.shuffle(edition.people.filter((p) => p !== 'kevin')).slice(0, plan.people - 1);
   const people = rnd.shuffle(['kevin', ...others]);
   const seats = Object.fromEntries(people.map((p, i) => [p, desks[i]]));
   const all = rnd.shuffle(allWishes(people, room).filter((w) => edition.types.includes(w.type)));
@@ -146,7 +146,7 @@ const levelsOf = ({ week }) => ({ easy: week[0], medium: week[3], hard: week[5],
 export const LEVELS = levelsOf(LATEST);
 
 /* The id never looks like a date. It is also what a link to the puzzle ends with. It names the
-   edition, except for the first one: free-easy-12, free3-easy-12. */
+   edition, except for the first one: free-easy-12, free4-easy-12. */
 export const freeId = (level, number, edition = LATEST.number) =>
   `free${edition === 1 ? '' : edition}-${level}-${number}`;
 export function parseFree(id) {

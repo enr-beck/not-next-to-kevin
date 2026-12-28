@@ -756,5 +756,379 @@ export default {
         'So sieht auch ein Schrägstrich aus.',
       ],
     },
+    renate: {
+      window: [
+        'Ich will meinen Kräutern beim Wachsen zusehen.',
+        'Beschlagene Scheiben sind für mich Heimat.',
+      ],
+      noWindow: [
+        'Bei Zugluft fällt jedes Soufflé zusammen.',
+        'Sonst klopft der Lieferant wieder an die Scheibe.',
+      ],
+      corner: [
+        'Da stehen die Reste. Von wem, sage ich nicht.',
+        'In der Ecke hält sich die Wärme. Wie im Ofen.',
+      ],
+      noCorner: [
+        'Bei der Lasagne brennt die Ecke immer zuerst an.',
+        'Ich brauche Platz zum Rühren.',
+      ],
+      wall: ['Da hängen meine Kellen. Nach Größe.', 'Ein Regal für 40 Gewürze braucht Halt.'],
+      object: [
+        'Da probiert immer jemand, was ich mitbringe.',
+        'Das gehört für mich zur Grundausstattung.',
+      ],
+      noObject: [
+        'Daneben schmeckt alles nach nichts.',
+        'Hygienevorschrift. Fragt lieber nicht nach.',
+      ],
+      count: ['So viele Teller kann ich auf einmal tragen.', 'Für so viele reicht der Nachtisch.'],
+      next: [
+        'Von dort kommen die Teller immer leer zurück.',
+        'Dort gibt es ehrliches Lob. Und Nachschlag.',
+      ],
+      notNext: [
+        'Da wurde nachgesalzen. Ungekostet.',
+        '„Soll das so aussehen?“ Über meinen Auflauf!',
+      ],
+      row: ['So reiche ich die Schüsseln durch.', 'Anstehen will gelernt sein.'],
+      notRow: ['Da drängelt sich mittags jemand vor.', 'Dort kam Ketchup auf mein Risotto.'],
+      column: [
+        'Die Essensausgabe läuft immer geradeaus.',
+        'So landet das Brötchen genau in der Hand.',
+      ],
+      leftOf: ['Links steht die Suppe, und mit der fängt alles an.', 'Die Gabel liegt auch links.'],
+      rightOf: ['Rechts gibt es den Nachtisch.', 'Ich rühre immer rechtsherum.'],
+      closer: ['Mein Schnittlauch hat sich beschwert.', 'Dampf muss abziehen können.'],
+      between: ['Zwei Teller, eine Kelle.', 'Dann werden beide satt.'],
+      back: [
+        'Hinten im Kühlschrank stehen die besten Sachen.',
+        'Der Nachtisch kommt auch zum Schluss.',
+      ],
+      apart: [
+        'Bohneneintopf. Mehr muss ich nicht sagen.',
+        'Dort wird mein Essen fotografiert, bis es kalt ist.',
+      ],
+      diagonal: ['Karotten schneide ich auch schräg.', 'So zieht der Duft genau richtig vorbei.'],
+    },
+    juergen: {
+      window: ['Ich übe schon mal, aufs Meer zu schauen.', 'Vorbräunen. Für später.'],
+      noWindow: [
+        'Sonst sehe ich den ganzen Tag, was ich verpasse.',
+        'Sonnenbrand bekomme ich noch früh genug.',
+      ],
+      corner: [
+        'Da passt der Liegestuhl genau hinein.',
+        'Noch 212 Tage. So lange bleibe ich da sitzen.',
+      ],
+      noCorner: [
+        'Aus Ecken kommt man schlecht weg. Und ich will weg.',
+        'Da staubt man ein. Ich habe noch was vor.',
+      ],
+      wall: [
+        'Für meine Strichliste. Wie im Gefängnis.',
+        'Da hänge ich die Postkarten auf. Alle von mir.',
+      ],
+      object: [
+        'Das geht auch bald in Rente. So was verbindet.',
+        'Wir haben hier zusammen angefangen.',
+      ],
+      noObject: [
+        'Das fasse ich vor der Rente nicht mehr an.',
+        'Dafür müsste ich mich noch einarbeiten.',
+      ],
+      count: ['So viele Abschiedskarten genügen mir.', 'So viele passen in mein Boot.'],
+      next: ['Dort fragt niemand nach meinen Projekten.', 'Wir zählen zusammen rückwärts.'],
+      notNext: [
+        'Dort wollte man einen Fünfjahresplan von mir.',
+        '„Kannst du das noch übernehmen?“ Nein.',
+      ],
+      row: [
+        'Handtücher legt man auch in einer Reihe aus.',
+        'Für die Polonaise an meinem letzten Tag.',
+      ],
+      notRow: ['Da redet jemand von Überstunden.', 'Dort heißt es ständig „langfristig“.'],
+      column: [
+        'Der kürzeste Weg in den Feierabend ist gerade.',
+        'So reichen wir uns die Sonnencreme.',
+      ],
+      leftOf: ['Am Strand war links immer mehr Platz.', 'Ich mache hier alles nur noch mit links.'],
+      rightOf: ['Im Kalender liegt die Freiheit rechts.', 'Rechts ist die Ausfahrt.'],
+      closer: [
+        'Ich höre fast schon das Meer. Oder die Autobahn.',
+        'Als Erster am Buffet, als Erster im Licht.',
+      ],
+      between: [
+        'Wie eine Hängematte: zwei Pfosten, und ich hänge durch.',
+        'Zwei Vertretungen. Ich lerne sie schon an.',
+      ],
+      back: ['Von hinten schleicht es sich leichter in den Urlaub.', 'Ich lasse es ausklingen.'],
+      apart: [
+        'Dort macht man noch Karriere. Das ist ansteckend.',
+        'Mein Hemd ist dort zu laut. Heißt es.',
+      ],
+      diagonal: [
+        'Die beste Einstellung für jeden Liegestuhl.',
+        'Ich bin sowieso nur noch halb da.',
+      ],
+    },
+    priya: {
+      window: ['Ich behalte im Blick, wer hereinschaut.', 'Ich darf nicht sagen, warum.'],
+      noWindow: ['Da kann ja jeder mitlesen.', 'Die Taube hat keine Einwilligung unterschrieben.'],
+      corner: ['Da liest niemand über meine Schulter mit.', 'Den Grund habe ich geschwärzt.'],
+      noCorner: ['In der Ecke sucht man immer zuerst.', 'Mir fehlt da der zweite Fluchtweg.'],
+      wall: [
+        'Eine Seite ist dann schon mal geschützt.',
+        'Dahinter ist niemand. Ich habe geklopft.',
+      ],
+      object: ['Ich prüfe, was es über uns speichert.', 'Das ist der einzige Zeuge, der schweigt.'],
+      noObject: ['Das weiß schon zu viel.', 'Da liegt immer etwas Vertrauliches herum.'],
+      count: ['Mehr Angaben mache ich dazu nicht.', 'So viele Einwilligungen liegen mir vor.'],
+      next: [
+        'Dort liest man das Kleingedruckte. Freiwillig.',
+        'Wir haben eine Vereinbarung. Sie ist geheim.',
+      ],
+      notNext: ['Dort klickt man immer auf „Alle akzeptieren“.', '„Allen antworten.“ Mit Anhang.'],
+      row: ['Meine Geheimnisse bleiben in der Reihe.', 'Dann weiß ich, wer was weitersagt.'],
+      notRow: ['Da wird laut telefoniert. Mit Nachnamen.', 'Zwischen uns steht eine Datenpanne.'],
+      column: [
+        'Ich sehe nur Hinterköpfe. Das ist anonym genug.',
+        'Kurze Meldewege. Für alle Fälle.',
+      ],
+      leftOf: ['Links steht der Name, und den schwärze ich.', 'Das bleibt bitte unter uns.'],
+      rightOf: ['Rechts oben steht „vertraulich“.', 'Ich kenne meine Rechte.'],
+      closer: [
+        'Gegen das Licht sieht man, was ich geschwärzt habe.',
+        'Transparenz ist mir wichtig. Ausnahmsweise.',
+      ],
+      between: [
+        'Ich trenne Daten, die nicht zusammengehören.',
+        'Keiner erfährt von mir etwas über den anderen.',
+      ],
+      back: ['Da hat niemand Einblick.', 'Akten gehören nach ganz hinten.'],
+      apart: [
+        'Das ist der Mindestabstand zu meinem Bildschirm.',
+        'Von dort kam die Rundmail mit allen Geburtstagen.',
+      ],
+      diagonal: [
+        'Meine Blickschutzfolie wirkt nur schräg.',
+        'Über Eck liest es sich schlechter mit.',
+      ],
+    },
+    torben: {
+      window: ['Ich denke in Horizonten.', 'Helikopterblick. Den berechne ich extra.'],
+      noWindow: ['Visionen habe ich auch ohne Himmel.', 'Da sieht man mein Taxi warten.'],
+      corner: ['Eckpunkte sind mein Geschäft.', 'Von dort präsentiere ich in alle Richtungen.'],
+      noCorner: ['Ich sehe da keinen Hebel.', 'Ecken sind ineffizient. Siehe Folie 48.'],
+      wall: [
+        'Mein Flipchart braucht Halt. Meine These auch.',
+        'Ich brauche Platz für ein Organigramm ohne euch.',
+      ],
+      object: [
+        'So etwas nenne ich einen Quick Win.',
+        'Ich analysiere den Prozess. Seit vier Jahren.',
+      ],
+      noObject: [
+        'Das wollte ich eigentlich einsparen.',
+        'Kein Kerngeschäft. Das würde ich auslagern.',
+      ],
+      count: ['Das ist die ideale Führungsspanne.', 'Das hat der Benchmark ergeben.'],
+      next: [
+        'Ich hole die Leute gern da ab, wo sie sitzen.',
+        'Dort leiht man mir die Uhr, und ich sage, wie spät es ist.',
+      ],
+      notNext: [
+        'Dort hat jemand nach Ergebnissen gefragt.',
+        '„Und was machen Sie hier eigentlich?“ Frechheit.',
+      ],
+      row: ['Ich will alle auf eine Linie bringen.', 'Das nennt sich Wertschöpfungskette.'],
+      notRow: [
+        'Da sitzt der Widerstand gegen den Wandel.',
+        'Dort hat jemand mein Flipchart bekritzelt.',
+      ],
+      column: ['Das ist eine Säule meiner Strategie.', 'Ich denke in Silos. Aber agil.'],
+      leftOf: [
+        'Links steht der Ist-Zustand, und der bezahlt mich.',
+        'Ich setze am Anfang der Prozesskette an.',
+      ],
+      rightOf: ['Rechts steht der Soll-Zustand.', 'Alle Pfeile auf meinen Folien zeigen dorthin.'],
+      closer: ['Ich bin nur bis März hier. Seit vier Jahren.', 'Ich liefere die Außensicht.'],
+      between: [
+        'Ich sitze gern zwischen den Stühlen. Zum Tagessatz.',
+        'Das ergibt zwei Interviews und eine Folie.',
+      ],
+      back: [
+        'Von hinten sehen Folien am besten aus.',
+        'Da fällt nicht auf, dass ich noch hier bin.',
+      ],
+      apart: ['Distanz ist mein Produkt.', 'Dort hat jemand meinen Tagessatz ausgerechnet.'],
+      diagonal: ['Das ist eine Matrixorganisation.', 'Um die Ecke gedacht, direkt abgerechnet.'],
+    },
+    olaf: {
+      window: [
+        'Tageslicht am Arbeitsplatz. Steht in der Verordnung.',
+        'Ich will sehen, ob draußen jemand streikt.',
+      ],
+      noWindow: ['Blendung ist meldepflichtig.', 'Von dort hat mich die Gegenseite kommen sehen.'],
+      corner: ['Von dort lässt sich jede Sitzung aussitzen.', 'Eine Ecke ist auch ein Standpunkt.'],
+      noCorner: [
+        'In die Ecke drängen lasse ich mich nicht.',
+        'Da hört man meine Zwischenrufe schlechter.',
+      ],
+      wall: ['Da kommt das Schwarze Brett hin.', 'Da lehnen meine Transparente.'],
+      object: ['Das ist mitbestimmungspflichtig.', 'Das haben wir damals hart erkämpft.'],
+      noObject: [
+        'Dagegen habe ich Widerspruch eingelegt.',
+        'Dazu läuft noch ein Einigungsverfahren.',
+      ],
+      count: ['Damit sind wir beschlussfähig.', 'So steht es in Anlage 7.'],
+      next: ['Wir duzen uns seit dem großen Streik.', 'Dort wurde ich gewählt. Einstimmig.'],
+      notNext: [
+        'Dort wurde in der Pause gearbeitet. Freiwillig!',
+        'Wir verhandeln noch. Seit 2011.',
+      ],
+      row: ['Solidarität beginnt in der Reihe.', 'Für die Menschenkette.'],
+      notRow: [
+        'Dort hat man meinen Aushang abgehängt.',
+        'Das wäre eine Verschlechterung. Lehne ich ab.',
+      ],
+      column: [
+        'Ich stehe hinter der Belegschaft. Oder davor.',
+        'Klare Linie, auch in Tarifsachen.',
+      ],
+      leftOf: ['Ich sitze traditionell links.', 'Mein Herz schlägt da auch.'],
+      rightOf: [
+        'Wer von links kommt, muss auch mal ausgleichen.',
+        'Rechts halte ich den Ordner. Der wiegt sechs Kilo.',
+      ],
+      closer: ['Das regelt die Betriebszugehörigkeit.', 'Frischluft für die Pfeife. Sie ist leer.'],
+      between: ['Ich schlichte. Notfalls bis Mitternacht.', 'Zwei Parteien, ein Kompromiss.'],
+      back: ['Einer muss ja die Nachhut bilden.', 'Das letzte Wort habe ich gern.'],
+      apart: ['Abstand ist Arbeitsschutz.', 'Dort fiel das Wort „Überstunden“. Laut.'],
+      diagonal: ['Das ist der Kompromiss vom Kompromiss.', 'Paragrafen sind auch nicht gerade.'],
+    },
+    fatou: {
+      window: [
+        'Ich prüfe gern, was im Licht besteht.',
+        'Aussicht auf Erfolg. Das wollte ich immer mal sagen.',
+      ],
+      noWindow: ['Dort könnte man uns zusammen sehen.', 'Da gibt es zu viele Zeugen.'],
+      corner: ['Dort schließe ich alles aus. Auch die Haftung.', 'Das haben Sie nicht von mir.'],
+      noCorner: ['Ich lasse mich ungern festsetzen.', 'Von dort gibt es keinen Rechtsweg.'],
+      wall: ['Rückendeckung, schriftlich wäre mir lieber.', 'Eine Wand sagt nie gegen mich aus.'],
+      object: ['Das ist mein gutes Recht. Fast sicher.', 'Das ist Beweisstück A.'],
+      noObject: ['Dazu äußere ich mich nicht.', 'Da läuft ein Verfahren. Mehr darf ich nicht.'],
+      count: ['Siehe Vertrag, Seite 31, Fußnote 4.', 'Mehr Zeugen brauche ich nicht.'],
+      next: ['Wir haben einen Vergleich geschlossen.', 'Dort unterschreibt man, ohne zu fragen.'],
+      notNext: ['Ich bin befangen.', 'Dort sagt man „mündlich reicht doch“.'],
+      row: ['Gleiches Recht für alle in der Reihe.', 'Dann muss ich Akten nur weiterschieben.'],
+      notRow: ['Einspruch.', 'Die Gegenseite sitzt nicht neben mir.'],
+      column: ['Klare Verhältnisse, klare Linie.', 'So kann ich unauffällig nicken.'],
+      leftOf: [
+        'Links wird abgeheftet, rechts wird gestritten.',
+        'Von links liest sich jeder Vertrag besser.',
+      ],
+      rightOf: [
+        'Rechts. Der Name meiner Abteilung sagt alles.',
+        'Unterschrieben wird rechts unten.',
+      ],
+      closer: ['Ich hatte das zuerst beantragt.', 'Damit nichts im Dunkeln bleibt. Vorläufig.'],
+      between: ['Ich vertrete beide Seiten. Das ist heikel.', 'Vertraglich bin ich das „und“.'],
+      back: [
+        'Das Kleingedruckte steht immer hinten.',
+        'Von dort legt es sich leichter Berufung ein.',
+      ],
+      apart: [
+        'Es gibt eine Verfügung. Ich habe sie geschrieben.',
+        'Dort wird mitgeschrieben. Von mir gelernt.',
+      ],
+      diagonal: ['Ein Schlupfloch ist selten gerade.', 'Um die Ecke gedacht ist halb gewonnen.'],
+    },
+    leif: {
+      window: ['Dann spare ich das Deckenlicht.', 'Ich zähle Vögel. Für die Wissenschaft.'],
+      noWindow: ['Die Würmer mögen kein Licht.', 'Wegen der Dämmung. Mütze habe ich schon.'],
+      corner: ['Da stört niemand den Kompost.', 'In der Ecke passt mein Fahrrad.'],
+      noCorner: [
+        'Da steht die Luft. Die Würmer merken das.',
+        'Ich brauche einen Kreislauf, keine Ecke.',
+      ],
+      wall: ['Da ziehe ich ein Moosbeet hoch.', 'Dort hängt mein Rad am Haken.'],
+      object: ['Das ist gebraucht, das mag ich.', 'Ich messe, was das verbraucht.'],
+      noObject: ['Die Ökobilanz ist ein Trauerspiel.', 'Das brummt. Die Würmer brauchen Ruhe.'],
+      count: [
+        'So viele Leute heizen einen Platz von allein.',
+        'Der Kompost reicht genau für so viele.',
+      ],
+      next: ['Wir teilen uns eine Brotdose.', 'Dort bekomme ich die Apfelreste.'],
+      notNext: ['Dort trinkt man aus Pappbechern. Täglich.', 'Inlandsflug. Für ein Mittagessen.'],
+      row: ['Reihenpflanzung hat sich bewährt.', 'Wir bilden eine Fahrradkolonne.'],
+      notRow: ['Dort steht der Heizlüfter.', 'Mischkultur braucht Abstand.'],
+      column: ['Kurze Wege, wenig Emissionen.', 'Im Windschatten spart man 30 Prozent.'],
+      leftOf: [
+        'Links ist der Radweg. Bei mir zumindest.',
+        'Das Wurmfutter kommt immer nach links.',
+      ],
+      rightOf: [
+        'Rechts steigt man vom Rad schlechter ab. Ich übe.',
+        'Rechts vor links gilt auch für Würmer.',
+      ],
+      closer: ['Meine Kresse wächst in diese Richtung.', 'Solarenergie. Ich lade mich selbst auf.'],
+      between: [
+        'Drei Leute sind schon eine Fahrgemeinschaft.',
+        'Ich bin der Kompost. Aus zwei Resten wird etwas.',
+      ],
+      back: [
+        'Da ist es kühl und dunkel. Perfekt für die Kiste.',
+        'Hinten auf dem Tandem ist es am schönsten.',
+      ],
+      apart: [
+        'Der Geruch ist natürlich. Wirklich.',
+        'Ich wurde gebeten, die Kiste zu verschieben.',
+      ],
+      diagonal: ['Ein Zickzack schont den Boden.', 'So wächst auch der Efeu.'],
+    },
+    beate: {
+      window: ['Da sehe ich, wer blass ist.', 'Einmal in die Ferne schauen. Alle 20 Minuten.'],
+      noWindow: [
+        'Ich habe mein eigenes Licht. Am Kopf.',
+        'Zugluft. Und dann heißt es wieder: der Nacken.',
+      ],
+      corner: ['Der Ball rollt mir da nicht weg.', 'Dort kann man sich diskret frei machen.'],
+      noCorner: ['Da kann man die Arme nicht kreisen.', 'Der Ball prallt in Ecken so komisch ab.'],
+      wall: ['Für Liegestütze im Stehen. Zehn Stück. Jetzt.', 'Da kommt die Sehtafel hin.'],
+      object: ['Da kommen alle vorbei. Und keiner sitzt gerade.', 'Das sind 40 gesunde Schritte.'],
+      noObject: [
+        'Davon bekommen die Leute Rücken.',
+        'Da habe ich schon zweimal Erste Hilfe geleistet.',
+      ],
+      count: [
+        'So viele Rücken kann ich gleichzeitig retten.',
+        'Für mehr reichen die Pflaster nicht.',
+      ],
+      next: ['Diese Haltung muss ich im Auge behalten.', 'Dort macht man mit. Fast ohne Stöhnen.'],
+      notNext: [
+        'Dort atmet man falsch. Und zwar laut.',
+        'Dort hat jemand meinen Ball aufgestochen.',
+      ],
+      row: ['Alle zusammen, und strecken!', 'Reihenuntersuchung.'],
+      notRow: ['Dort niest man in die Hand.', 'Dort wird im Sitzen gesessen. Den ganzen Tag.'],
+      column: [
+        'Ich achte auf die Wirbelsäule. Von hinten geht das gut.',
+        'Schultern locker, Blick geradeaus.',
+      ],
+      leftOf: ['Links bitte einmal tief einatmen.', 'Links trage ich das Stethoskop.'],
+      rightOf: ['Rechts wird geimpft.', 'Mein Ball hat einen Rechtsdrall.'],
+      closer: ['Sie sitzen falsch. Alle.', 'Licht hebt die Stimmung. Ärztlich halbwegs belegt.'],
+      between: ['Zwei Patienten, zwei Hände.', 'Stabile Seitenlage, beidseitig.'],
+      back: [
+        'Von dort sehe ich jeden krummen Rücken.',
+        'Ich bin nur die Vertretung, ich halte mich zurück.',
+      ],
+      apart: [
+        'Das ist ansteckend. Ich sage nicht, was.',
+        'Beim Armkreisen brauche ich zwei Meter.',
+      ],
+      diagonal: ['Schräge Dehnung ist die beste.', 'So schaue ich in den Hals, ohne zu fragen.'],
+    },
   },
 };
