@@ -13,6 +13,7 @@
     "test": "node tests/check.js",
     "test:browser": "npm run build && playwright test",
     "icons": "node scripts/icons.js",
+    "screenshots": "node scripts/screenshots.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
