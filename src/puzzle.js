@@ -1,8 +1,8 @@
 /* Computes the puzzle of a day from its date, and those of the free play from their number. Past
    puzzles must stay as they are, so anything new belongs into a new edition, see rules.js. */
-import { EDITIONS, PEOPLE, WEEK, allWishes, fulfilled, involved, neighbours } from './rules.js';
+import { EDITIONS, PEOPLE, allWishes, fulfilled, involved, neighbours } from './rules.js';
 import { random } from './random.js';
-import { difficulty, solutions } from './solver.js';
+import { difficulty, openDifficulty, solutions } from './solver.js';
 
 export const FIRST_DAY = EDITIONS[0].from;
 const LATEST = EDITIONS.at(-1);
@@ -34,6 +34,15 @@ const topic = (w) => {
   const about = w.object ?? w.side ?? '';
   return `${kind[w.type] ?? w.type.replace('noO', 'o').replace('noC', 'c')}:${about}:${involved(w).sort()}`;
 };
+
+/* Is it as difficult as planned? Before edition 3, puzzles with an open wish were not rated. */
+function suits(plan, people, room, wishes) {
+  if (!plan.level) return true;
+  if (!plan.open) return difficulty(people, room, wishes) === plan.level;
+  const [least, most] = plan.conflict;
+  const { conflict, level } = openDifficulty(people, room, wishes, most);
+  return conflict >= least && level === plan.level;
+}
 
 /* Three objects and the desks, anywhere in the room. */
 function simpleRoom(rnd, plan, edition) {
@@ -102,7 +111,7 @@ function attempt(rnd, plan, edition) {
   if (solutions(people, room, wishes, allowed)[0].broken !== allowed) return null;
   /* `people` is in the order of the desks. Shown like that it would give the solution away. */
   const staff = PEOPLE.filter((p) => people.includes(p));
-  if (plan.level && difficulty(people, room, wishes) !== plan.level) return null;
+  if (!suits(plan, people, room, wishes)) return null;
   return {
     ...plan,
     room,
@@ -124,21 +133,20 @@ function generate(id, plan, edition) {
   throw new Error(`No puzzle for ${id}`);
 }
 
-export const puzzleOf = (day) => ({
+const editionOf = (day) => EDITIONS.findLast((e) => e.from <= day);
+/* Only the tests ask for another edition than that of the day. */
+export const puzzleOf = (day, edition = editionOf(day)) => ({
   day,
   number: numberOf(day),
-  ...generate(
-    day,
-    WEEK[weekday(day)],
-    EDITIONS.findLast((e) => e.from <= day),
-  ),
+  ...generate(day, edition.week[weekday(day)], edition),
 });
 
 /* Free play: any number of puzzles, each as difficult as those of one weekday. */
-export const LEVELS = { easy: WEEK[0], medium: WEEK[3], hard: WEEK[5], open: WEEK[6] };
+const levelsOf = ({ week }) => ({ easy: week[0], medium: week[3], hard: week[5], open: week[6] });
+export const LEVELS = levelsOf(LATEST);
 
 /* The id never looks like a date. It is also what a link to the puzzle ends with. It names the
-   edition, except for the first one: free-easy-12, free2-easy-12. */
+   edition, except for the first one: free-easy-12, free3-easy-12. */
 export const freeId = (level, number, edition = LATEST.number) =>
   `free${edition === 1 ? '' : edition}-${level}-${number}`;
 export function parseFree(id) {
@@ -150,5 +158,9 @@ export function parseFree(id) {
 export const freePuzzle = (level, number, edition = LATEST.number) => ({
   free: level,
   number,
-  ...generate(freeId(level, number, edition), LEVELS[level], EDITIONS[edition - 1]),
+  ...generate(
+    freeId(level, number, edition),
+    levelsOf(EDITIONS[edition - 1])[level],
+    EDITIONS[edition - 1],
+  ),
 });

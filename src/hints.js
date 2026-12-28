@@ -1,6 +1,7 @@
 /* Explains the next step: which wishes to look at, and what follows from them. This only reads a
    puzzle, so changes here never change past puzzles. */
 import { fulfilled, holds, involved } from './rules.js';
+import { picks } from './solver.js';
 
 /* More wishes than this at once are too many to think about. Ruling out some desks has to be easier
    than finding the only one. */
@@ -44,14 +45,6 @@ function possible(room, facts, wishes) {
       return fine && place(n + 1);
     });
   return place(0);
-}
-
-/* All ways to pick `size` items. */
-function* picks(list, size, from = 0) {
-  if (!size) yield [];
-  else
-    for (let i = from; i <= list.length - size; i++)
-      for (const rest of picks(list, size - 1, i + 1)) yield [list[i], ...rest];
 }
 
 /* Leaves out every item that is not needed for `enough` to stay true. */

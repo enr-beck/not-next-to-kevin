@@ -17,19 +17,10 @@ import {
   weekday,
 } from '../src/puzzle.js';
 import { nextStep, openWish } from '../src/hints.js';
-import {
-  EDITIONS,
-  OBJECTS,
-  PEOPLE,
-  TYPES,
-  WEEK,
-  allWishes,
-  fulfilled,
-  involved,
-} from '../src/rules.js';
+import { EDITIONS, OBJECTS, PEOPLE, TYPES, allWishes, fulfilled, involved } from '../src/rules.js';
 import { dayKey, save } from '../src/store.js';
 import { statistics } from '../src/calendar.js';
-import { difficulty, solutions } from '../src/solver.js';
+import { difficulty, openDifficulty, solutions } from '../src/solver.js';
 import { sceneOf } from '../src/windows.js';
 
 const DAYS = 366;
@@ -42,6 +33,7 @@ const FREE_PER_LEVEL = 50;
 const FINGERPRINTS = {
   1: 'cb43f62efc75c3a81ad4157a9af3cb4c03ae4c159ae4b4b915ee14d704af2f7f',
   2: '1354e1c307e3058ae9fd055ae27427b38cd739af230324b668564a39e98f1a3b',
+  3: '7442545b9afd75ae809e88c7e8cc3d108564f25907e79a433a689fe92d1a5107',
 };
 const hashes = EDITIONS.map(() => createHash('sha256'));
 
@@ -127,7 +119,13 @@ function checkPuzzle(p, plan, day) {
   assert.equal(found.length, 1, `${day}: exactly one solution`);
   assert.equal(found[0].broken, open, `${day}: open wishes`);
   assert.deepEqual({ ...found[0].seats }, p.seats, `${day}: the stored solution`);
-  if (plan.level) assert.equal(difficulty(p.staff, p.room, p.wishes), plan.level, day);
+  if (plan.level && !open) assert.equal(difficulty(p.staff, p.room, p.wishes), plan.level, day);
+  if (plan.level && open) {
+    const [least, most] = plan.conflict;
+    const { conflict, level } = openDifficulty(p.staff, p.room, p.wishes, most);
+    assert.ok(conflict >= least && conflict <= most, `${day}: finding the open wish`);
+    assert.equal(level, plan.level, `${day}: after finding the open wish`);
+  }
   for (const who of p.staff)
     assert.ok(
       p.wishes.some((w) => w.who === who),
@@ -154,15 +152,18 @@ function checkRoom({ room, wishes }, edition, day) {
 
 const used = EDITIONS.map(() => new Set());
 const rooms = new Set();
+const year = [];
 for (let i = 0; i < DAYS; i++) {
   const day = addDays(FIRST_DAY, i);
   const p = puzzleOf(day);
-  const plan = WEEK[weekday(day)];
+  year.push(p);
+  const edition = day < '2027-01-01' ? 0 : day < '2027-01-04' ? 1 : 2;
   assert.equal(p.number, i + 1);
-  checkPuzzle(p, plan, day);
-  const edition = day < '2027-01-01' ? 0 : 1;
+  checkPuzzle(p, EDITIONS[edition].week[weekday(day)], day);
   checkRoom(p, EDITIONS[edition], day);
   hashes[edition].update(JSON.stringify(p));
+  /* The fingerprint of edition 2 is older than edition 3 and goes on to the end of the year. */
+  if (edition === 2) hashes[1].update(JSON.stringify(puzzleOf(day, EDITIONS[1])));
   rooms.add(`${p.room.cells.length / p.room.cols} rows`);
   if (p.room.cells.includes('meeting')) rooms.add('meeting');
   if (i < DAYS_WITH_HINTS) followHints(p, day);
@@ -171,17 +172,18 @@ for (let i = 0; i < DAYS; i++) {
 }
 assert.deepEqual([...rooms].sort(), ['3 rows', '4 rows', 'meeting'], 'every kind of room appears');
 for (const edition of EDITIONS)
-  for (const [level, plan] of Object.entries(LEVELS))
+  for (const level of Object.keys(LEVELS))
     for (let n = 1; n <= FREE_PER_LEVEL; n++) {
       const p = freePuzzle(level, n, edition.number);
-      checkPuzzle(p, plan, p.id);
+      const day = { easy: 0, medium: 3, hard: 5, open: 6 }[level];
+      checkPuzzle(p, edition.week[day], p.id);
       checkRoom(p, edition, p.id);
       hashes[edition.number - 1].update(JSON.stringify(p));
       if (n <= 5) followHints(p, p.id);
       assert.deepEqual(parseFree(p.id), { level, number: n, edition: edition.number });
     }
 assert.equal(freeId('easy', 1, 1), 'free-easy-1', 'old links keep working');
-assert.equal(freePuzzle('easy', 1).id, 'free2-easy-1');
+assert.equal(freePuzzle('easy', 1).id, 'free3-easy-1');
 hashes.forEach((hash, i) =>
   assert.equal(hash.digest('hex'), FINGERPRINTS[i + 1], `puzzles of edition ${i + 1} changed`),
 );
@@ -197,7 +199,7 @@ for (const id of [
 ])
   assert.equal(parseFree(id), null, `${id} is no free puzzle`);
 
-assert.deepEqual([...used[1]].sort(), [...TYPES].sort(), 'every kind of wish appears');
+assert.deepEqual([...used[2]].sort(), [...TYPES].sort(), 'every kind of wish appears');
 assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
 for (const day of ['2026-12-28', '2028-02-29']) assert.ok(isDay(day), day);
@@ -295,8 +297,8 @@ for (const [code, t] of all) {
   assert.deepEqual(Object.keys(t.levels), Object.keys(LEVELS));
   for (const p of PEOPLE) assert.ok(t.names[p] && t.jobs[p]);
   checkJokes(t, code);
-  for (let i = 0; i < DAYS; i++)
-    for (const w of puzzleOf(addDays(FIRST_DAY, i)).wishes) {
+  for (const p of year)
+    for (const w of p.wishes) {
       const text = t.wishes[w.type](
         involved(w).map((p) => t.names[p]),
         w,

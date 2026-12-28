@@ -20,7 +20,3 @@ The game has four: stationery, classic, paper collage and spreadsheet. Further i
 A new style draws the shapes of the existing drawings again (`src/redraw.js`) and is added in
 `src/styles.js`. That should work for all of them except isometric, and perhaps clay. It has to work
 on a phone, in light and dark mode, and keep all movement.
-
-## Puzzles
-
-- **Rate the puzzles with one open wish:** On Wednesdays and Sundays, and in free play with an open wish, the difficulty is not checked, so a puzzle can be much easier or harder than its neighbours. The solver in `src/solver.js` that works like a person would have to handle that one wish is wrong. Puzzles of past days must stay the same, so this needs a new edition in `src/rules.js`.

@@ -292,7 +292,7 @@ test('free puzzles from before the new rooms stay as they were', async ({ page }
   await page.locator('#check').click();
   await expect(page.locator('#won')).toBeVisible();
   await page.locator('#play-on').click();
-  await expect(page).toHaveURL('/#free2-easy-2');
+  await expect(page).toHaveURL('/#free3-easy-2');
 });
 
 test('a link opens a free puzzle, but leaves the own progress alone', async ({ page }) => {
@@ -329,7 +329,7 @@ test.describe('shared link', () => {
     await page.locator('[data-level="easy"]').click();
     await solve(page, freePuzzle('easy', 1));
     await page.locator('#check').click();
-    await expect(page.locator('#result')).toHaveValue(new RegExp(`${home}#free2-easy-1$`));
+    await expect(page.locator('#result')).toHaveValue(new RegExp(`${home}#free3-easy-1$`));
 
     /* The friend opens it two days later, in English. */
     const context = await browser.newContext({ locale: 'en-GB', serviceWorkers: 'block' });

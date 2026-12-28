@@ -30,11 +30,22 @@ export const WEEK = [
   { stars: 5, cols: 4, people: 9, level: 2 },
   { stars: 5, cols: 4, people: 7, open: true },
 ];
+/* The same week, but the days with an open wish are rated as well.
+   conflict: at least and at most so many wishes are needed to see that they contradict each other,
+   which is how you find the open one. Its level is that of everything after that. */
+const RATED_WEEK = WEEK.map((plan) =>
+  !plan.open
+    ? plan
+    : plan.stars < 5
+      ? { ...plan, level: 1, conflict: [2, 3] }
+      : { ...plan, level: 2, conflict: [3, 4] },
+);
 
 /* What puzzles are made of. A day keeps the edition it was published with, and so does a free
    puzzle, so an edition must never change once it is published. For new wishes or rooms add another
    one that begins on a day in the future.
-   types: the wishes, small: the objects of one cell, rooms: with meeting rooms and deep rooms */
+   week: what each weekday is like, types: the wishes, small: the objects of one cell,
+   rooms: with meeting rooms and deep rooms */
 const FIRST_TYPES = [
   'window',
   'noWindow',
@@ -54,13 +65,16 @@ const FIRST_TYPES = [
   'closer',
   'between',
 ];
+const SECOND_TYPES = [...FIRST_TYPES, 'back', 'apart', 'diagonal'];
 const SMALL = ['printer', 'coffee', 'palm', 'boss'];
 export const EDITIONS = [
-  { number: 1, from: '2026-12-01', types: FIRST_TYPES, small: SMALL, rooms: false },
+  { number: 1, from: '2026-12-01', week: WEEK, types: FIRST_TYPES, small: SMALL, rooms: false },
+  { number: 2, from: '2027-01-01', week: WEEK, types: SECOND_TYPES, small: SMALL, rooms: true },
   {
-    number: 2,
-    from: '2027-01-01',
-    types: [...FIRST_TYPES, 'back', 'apart', 'diagonal'],
+    number: 3,
+    from: '2027-01-04',
+    week: RATED_WEEK,
+    types: SECOND_TYPES,
     small: SMALL,
     rooms: true,
   },
