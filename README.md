@@ -55,6 +55,7 @@ npm run dev
 | `src/hints.js`                        | Finds the next step and the wishes that explain it         |
 | `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
 | `src/art.js`                          | All drawings                                               |
+| `src/motion.js`, `src/motion.css`     | All movement, and the party after a solved puzzle          |
 | `src/calendar.js`                     | Calendar and statistics                                    |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`       | The page and its interface                                 |
