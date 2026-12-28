@@ -162,6 +162,7 @@ export default {
     collage: 'Papier-Collage',
     spreadsheet: 'Tabellen\u00adkalkulation',
     fax: 'Faxgerät',
+    seventies: '70er-Büro',
   },
   /* In the bar above the plan, only in the style of a spreadsheet */
   formulas: {

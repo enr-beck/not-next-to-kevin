@@ -33,9 +33,9 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 
 The game starts in stationery, and the palette at the top changes the style. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
 
-| Stationery                                                                         | Classic                                                         | Paper collage                                                | Spreadsheet                                                            | Fax machine                                                        |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) | ![The same office in the cells of a table](docs/style-spreadsheet.png) | ![The same office in black and white on a fax](docs/style-fax.png) |
+| Stationery                                                                         | Classic                                                         | Paper collage                                                | Spreadsheet                                                            | Fax machine                                                        | Seventies                                                                 |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) | ![The same office in the cells of a table](docs/style-spreadsheet.png) | ![The same office in black and white on a fax](docs/style-fax.png) | ![The same office in orange, brown and mustard](docs/style-seventies.png) |
 
 ### Installing
 
@@ -85,6 +85,7 @@ npm run dev
 | `src/collage.js`, `src/collage.css`         | Paper collage                                              |
 | `src/spreadsheet.js`, `src/spreadsheet.css` | Spreadsheet                                                |
 | `src/fax.js`, `src/fax.css`                 | Fax machine: hatchings instead of colours                  |
+| `src/seventies.js`, `src/seventies.css`     | Seventies: few inks and a coarse screen                    |
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.js`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
 | `src/calendar.js`                           | Calendar and statistics                                    |
@@ -101,4 +102,4 @@ New people, objects and belongings are only drawn once, in the classic style. Th
 
 [MIT](LICENSE): you may use, change and share everything here, including the characters and texts, as long as you keep the copyright notice.
 
-The fonts are not part of that. Barlow, Barlow Semi Condensed, Caveat Brush, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.
+The fonts are not part of that. Barlow, Barlow Semi Condensed, Caprasimo, Caveat Brush, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.

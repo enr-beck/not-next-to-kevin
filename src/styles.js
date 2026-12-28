@@ -11,6 +11,7 @@ const LOADERS = {
   collage: () => import('./collage.js'),
   spreadsheet: () => import('./spreadsheet.js'),
   fax: () => import('./fax.js'),
+  seventies: () => import('./seventies.js'),
 };
 /* The colour of the browser around the page, in light and dark mode */
 const COLORS = {
@@ -19,6 +20,7 @@ const COLORS = {
   collage: ['#f5b82e', '#12302f'],
   spreadsheet: ['#17703f', '#10402a'],
   fax: ['#efede6', '#141417'],
+  seventies: ['#f7e8c9', '#2a170f'],
 };
 export const STYLES = Object.keys(LOADERS);
 /* auto: as the device or the browser wants it */

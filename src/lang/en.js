@@ -165,6 +165,7 @@ export default {
     collage: 'Paper collage',
     spreadsheet: 'Spreadsheet',
     fax: 'Fax machine',
+    seventies: 'Seventies',
   },
   formulas: {
     all: '=NOT(NEXT_TO("Kevin"))',
