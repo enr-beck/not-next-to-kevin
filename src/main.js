@@ -5,6 +5,7 @@ import './style.css';
 import { desk, objects, person } from './art.js';
 import { languages } from './lang/index.js';
 import { FIRST_DAY, addDays, localDay, puzzleOf, weekday } from './puzzle.js';
+import { nextStep, openWish } from './hints.js';
 import { fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
@@ -20,6 +21,8 @@ let language = languages[load('language')]
 let t = languages[language];
 let puzzle;
 /* seats: { person: cell }, fixed: people placed by a hint, ticks: numbers of ticked wishes,
+   hints: how many were asked for, clue: the last one, a step from hints.js that is `solved` or not,
+   notes: { person: desks left after a hint }, openShown: the open wish is known from a hint,
    results: one list of true/false per check, one entry per wish */
 let game;
 let undo = [];
@@ -27,16 +30,30 @@ let selected = null;
 let broken = [];
 let message = '';
 
-const fresh = () => ({ seats: {}, fixed: [], ticks: [], results: [], seconds: 0, won: false });
+const fresh = () => ({
+  seats: {},
+  fixed: [],
+  ticks: [],
+  hints: 0,
+  clue: null,
+  notes: {},
+  openShown: false,
+  results: [],
+  seconds: 0,
+  won: false,
+});
 const persist = () => save(dayKey(puzzle.day), game);
 const at = (cell) => puzzle.staff.find((p) => game.seats[p] === cell);
+const right = (p) => game.seats[p] === puzzle.seats[p];
 const waiting = () => puzzle.staff.filter((p) => game.seats[p] === undefined);
 const name = (p) => t.names[p];
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function open(day) {
   puzzle = puzzleOf(day);
-  game = { ...fresh(), ...load(dayKey(day)) };
+  const saved = load(dayKey(day));
+  /* Older saves only know the people placed by hints. */
+  game = { ...fresh(), hints: saved?.fixed?.length ?? 0, ...saved };
   undo = [];
   selected = null;
   message = '';
@@ -55,6 +72,7 @@ function change(action) {
   action();
   if (JSON.stringify(game.seats) !== before) {
     undo.push(before);
+    if (game.clue?.solved) game.clue = null;
     broken = [];
     message = '';
   }
@@ -96,6 +114,7 @@ function check() {
   game.results.push(puzzle.wishes.map((w, i) => !broken.includes(i)));
   if (broken.length === (puzzle.open ? 1 : 0)) {
     game.won = true;
+    game.clue = null;
     game.onTime = puzzle.day === today;
     message = puzzle.open ? t.wonOpen(name(puzzle.wishes[broken[0]].who)) : t.won;
   } else {
@@ -107,18 +126,78 @@ function check() {
   if (game.won) showWon();
 }
 
+/* --- Hints --- */
+
+/* A hint first says which wishes to look at. It is over once the player has found the answer, and
+   pauses while somebody it builds on has left the right desk. */
+function clue() {
+  const c = game.clue;
+  if (!c || c.solved) return c;
+  if (c.who ? right(c.who) : game.openShown) return null;
+  return c.seated.every(right) ? c : null;
+}
+
 function hint() {
-  const who = puzzle.hints.find((p) => !game.fixed.includes(p));
-  if (game.won || !who) return;
-  change(() => {
-    seat(who, puzzle.seats[who]);
-    game.fixed.push(who);
-  });
-  /* Undo must not bring back a seating without the hint. */
-  undo = [];
-  message = t.hinted(name(who));
-  renderStatus();
-  $('undo').disabled = true;
+  if (game.won) return;
+  selected = null;
+  message = '';
+  if (clue() && !clue().solved) solveClue();
+  else {
+    const sure = puzzle.staff.filter(right);
+    /* Once everyone in the open wish sits right, the plan already shows that it is the open one. */
+    const open = puzzle.wishes[openWish(puzzle)];
+    if (open && involved(open).every(right)) game.openShown = true;
+    const step = nextStep(puzzle, sure, game.notes, game.openShown);
+    if (step) {
+      game.clue = step;
+      game.hints++;
+    } else message = t.allRight;
+  }
+  persist();
+  render();
+}
+
+/* The second tap on the same hint shows the answer. */
+function solveClue() {
+  const c = game.clue;
+  c.solved = true;
+  if (!c.who) game.openShown = true;
+  else if (c.desks.length > 1) game.notes[c.who] = c.desks;
+  else {
+    seat(c.who, c.desks[0]);
+    game.fixed.push(c.who);
+    broken = [];
+    /* Undo must not bring back a seating without the hint. */
+    undo = [];
+  }
+}
+
+function clueText() {
+  const c = clue();
+  const names = (people) => t.list(people.map(name));
+  const authors = names([...new Set(c.wishes.map((i) => puzzle.wishes[i].who))]);
+  if (c.solved) {
+    if (!c.who) return t.openFound(name(puzzle.wishes[openWish(puzzle)].who));
+    if (c.desks.length > 1) return t.narrowed(name(c.who), c.desks.length);
+    return t.hinted(name(c.who), c.wishes.length);
+  }
+  /* People placed by a hint are underlined, the player already knows that they sit right. */
+  const seated = c.seated.filter((p) => !game.fixed.includes(p));
+  return [
+    c.who ? t.where(name(c.who), authors, c.wishes.length) : t.conflict(authors, c.wishes.length),
+    seated.length && t.alreadyRight(names(seated), seated.length),
+    c.noted.length && t.remember(names(c.noted)),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/* Desks that are left for the selected person, or for the one the last hint was about. */
+function markedDesks() {
+  if (game.won) return [];
+  const c = clue();
+  const who = selected ?? (c?.solved && c.desks?.length > 1 ? c.who : null);
+  return game.notes[who] ?? [];
 }
 
 /* --- Drawing --- */
@@ -140,9 +219,11 @@ function renderStatus() {
     ? message
     : selected
       ? t.place(name(selected))
-      : waiting().length
-        ? t.pick
-        : t.allSeated;
+      : clue()
+        ? clueText()
+        : waiting().length
+          ? t.pick
+          : t.allSeated;
   $('status').textContent = text;
 }
 
@@ -174,6 +255,7 @@ function render() {
   $('following').disabled = puzzle.day >= today;
 
   const { cols, cells } = puzzle.room;
+  const marked = markedDesks();
   $('windows').innerHTML = Array(cols).fill('<span></span>').join('');
   $('windows').ariaLabel = t.window;
   $('plan').ariaLabel = t.plan;
@@ -192,9 +274,10 @@ function render() {
         p && 'taken',
         p && p === selected && 'selected',
         p && game.fixed.includes(p) && 'fixed',
+        marked.includes(i) && 'marked',
       ];
       return `<button type="button" class="${classes.filter(Boolean).join(' ')}" data-cell="${i}" ${p ? `data-drag="${p}"` : ''}
-        aria-label="${p ? t.takenDesk(name(p), r, c) : t.emptyDesk(r, c)}" aria-pressed="${!!p && p === selected}">
+        aria-label="${p ? t.takenDesk(name(p), r, c) : t.emptyDesk(r, c)}${marked.includes(i) ? `, ${t.markedDesk}` : ''}" aria-pressed="${!!p && p === selected}">
         ${p ? person(p, moodOf(p)) : ''}${desk}${p ? `<span>${name(p)}</span>` : ''}</button>`;
     })
     .join('');
@@ -210,9 +293,10 @@ function render() {
   renderStatus();
 
   for (const id of ['undo', 'reset', 'hint', 'check']) $(id).textContent = t[id];
+  if (clue() && !clue().solved) $('hint').textContent = t.solveHint;
   $('undo').disabled = game.won || !undo.length;
   $('reset').disabled = game.won || waiting().length === puzzle.staff.length - game.fixed.length;
-  $('hint').disabled = game.won || game.fixed.length === puzzle.staff.length;
+  $('hint').disabled = game.won;
   $('check').disabled = !game.won && waiting().length > 0;
   if (game.won) $('check').textContent = t.share;
 
@@ -229,9 +313,9 @@ function render() {
             ([
               w,
               i,
-            ]) => `<label class="${game.ticks.includes(i) ? 'ticked' : ''} ${broken.includes(i) ? 'broken' : ''}">
+            ]) => `<label class="${game.ticks.includes(i) ? 'ticked' : ''} ${broken.includes(i) ? 'broken' : ''} ${clue()?.wishes.includes(i) ? 'clue' : ''}">
           <input type="checkbox" id="wish-${i}" data-wish="${i}" aria-label="${t.tick}" ${game.ticks.includes(i) ? 'checked' : ''} />
-          <span>${wishText(w)} <i>${t.jokes[w.type][w.line]}</i></span></label>`,
+          <span>${wishText(w)} <i>${t.jokes[w.type][w.line]}</i>${game.openShown && i === openWish(puzzle) ? ` <em>${t.staysOpen}</em>` : ''}</span></label>`,
           )
           .join('')}</li>`;
     })
@@ -263,7 +347,7 @@ function shareText() {
     t.week[weekday(puzzle.day)],
     clock(game.seconds),
     game.results.length,
-    game.fixed.length,
+    game.hints,
   );
   /* Inside another page the address would be of no use to anyone. */
   const link =
@@ -275,7 +359,7 @@ function showWon() {
   const facts = [
     [t.time, clock(game.seconds)],
     [t.attempts, game.results.length],
-    [t.hints, game.fixed.length],
+    [t.hints, game.hints],
     [t.streak, streak()],
   ];
   $('won').innerHTML =
@@ -377,6 +461,7 @@ $('undo').onclick = () => {
   game.seats = JSON.parse(undo.pop());
   broken = [];
   message = '';
+  if (game.clue?.solved) game.clue = null;
   selected = null;
   persist();
   render();

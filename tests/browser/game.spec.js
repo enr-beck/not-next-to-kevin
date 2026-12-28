@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { nextStep } from '../../src/hints.js';
 import { puzzleOf } from '../../src/puzzle.js';
 
 const start = async (page, day) => {
@@ -59,17 +60,54 @@ test('undo, clear and hints', async ({ page }) => {
   await page.locator('#undo').click();
   await expect(tray(page, who)).toHaveCount(1);
   await page.locator('#hint').click();
-  await expect(page.locator('.fixed')).toHaveCount(1);
-  await tray(
-    page,
-    puzzle.staff.find((p) => p !== puzzle.hints[0]),
-  ).click();
-  await cell(page, puzzle.seats[puzzle.hints[1]]).click();
+  await expect(page.locator('.fixed')).toHaveCount(0);
+  expect(await page.locator('label.clue').count()).toBeGreaterThan(0);
+  await expect(page.locator('#hint')).toHaveText('Auflösen');
+  /* The first part of a hint survives a reload and still counts as one. */
+  await page.reload();
+  await expect(page.locator('#hint')).toHaveText('Auflösen');
+  let hints = 0;
+  for (; (await page.locator('.fixed').count()) < 2; hints++) {
+    if (hints) await page.locator('#hint').click();
+    await page.locator('#hint').click();
+    await expect(page.locator('#hint')).toHaveText('Tipp');
+  }
+  const free = page.locator('.desk:not(.taken)').first();
+  await page.locator('#tray button').first().click();
+  await free.click();
+  await expect(page.locator('.taken')).toHaveCount(3);
   await page.locator('#reset').click();
-  await expect(page.locator('.taken')).toHaveCount(1);
-  for (let i = 1; i < puzzle.staff.length; i++) await page.locator('#hint').click();
+  await expect(page.locator('.taken')).toHaveCount(2);
+  for (; (await page.locator('.fixed').count()) < puzzle.staff.length; hints++) {
+    await page.locator('#hint').click();
+    await page.locator('#hint').click();
+  }
+  await page.locator('#hint').click();
+  await expect(page.locator('#status')).toContainText('Alle sitzen richtig');
   await page.locator('#check').click();
-  await expect(page.locator('#result')).toHaveValue(/9 Tipps/);
+  await expect(page.locator('#result')).toHaveValue(new RegExp(` ${hints} Tipps`));
+});
+
+test('a hint is over when the player finds the answer', async ({ page }) => {
+  await start(page, '2026-12-28');
+  const puzzle = puzzleOf('2026-12-28');
+  const { who } = nextStep(puzzle, []);
+  await page.locator('#hint').click();
+  await expect(page.locator('#status')).toContainText('Schau dir');
+  await tray(page, who).click();
+  await cell(page, puzzle.seats[who]).click();
+  await expect(page.locator('label.clue')).toHaveCount(0);
+  await expect(page.locator('#hint')).toHaveText('Tipp');
+  await expect(page.locator('.fixed')).toHaveCount(0);
+});
+
+test('on a day with an open wish the first hint is about that wish', async ({ page }) => {
+  await start(page, '2027-01-03');
+  await page.locator('#hint').click();
+  await expect(page.locator('#status')).toContainText('passen nicht alle zusammen');
+  await page.locator('#hint').click();
+  await expect(page.locator('#wishes em')).toHaveText('Bleibt offen.');
+  await expect(page.locator('.taken')).toHaveCount(0);
 });
 
 test('drag someone to a desk and back off the plan', async ({ page }) => {

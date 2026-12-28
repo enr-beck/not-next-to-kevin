@@ -37,9 +37,8 @@ export function solutions(people, room, wishes, allowed = 0, limit = 2) {
   return found;
 }
 
-/* Rules out desks the way a person does, one wish at a time. Returns false on a contradiction.
-   `order` collects people in the order in which their desk becomes certain. */
-function deduce(options, room, wishes, order = []) {
+/* Rules out desks the way a person does, one wish at a time. Returns false on a contradiction. */
+function deduce(options, room, wishes) {
   const people = Object.keys(options);
   let changed = true;
   const keep = (p, list) => {
@@ -77,7 +76,6 @@ function deduce(options, room, wishes, order = []) {
     }
     for (const p of people) {
       if (options[p].length !== 1) continue;
-      if (!order.includes(p)) order.push(p);
       for (const q of people)
         if (
           q !== p &&
@@ -100,10 +98,9 @@ function deduce(options, room, wishes, order = []) {
 /* How hard is it without guessing? 1: step by step, 2: with "what if", 3: harder. */
 export function difficulty(people, room, wishes) {
   const options = Object.fromEntries(people.map((p) => [p, desksOf(room)]));
-  const order = [];
   const done = () => people.every((p) => options[p].length === 1);
-  if (!deduce(options, room, wishes, order)) return { level: 0, order };
-  if (done()) return { level: 1, order };
+  if (!deduce(options, room, wishes)) return 0;
+  if (done()) return 1;
   for (let again = true; again;) {
     again = false;
     for (const p of people)
@@ -111,11 +108,11 @@ export function difficulty(people, room, wishes) {
         const trial = { ...options, [p]: [d] };
         if (deduce(trial, room, wishes)) continue;
         options[p] = options[p].filter((x) => x !== d);
-        deduce(options, room, wishes, order);
-        if (done()) return { level: 2, order };
+        deduce(options, room, wishes);
+        if (done()) return 2;
         again = true;
         break;
       }
   }
-  return { level: 3, order };
+  return 3;
 }
