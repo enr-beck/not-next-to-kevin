@@ -31,11 +31,11 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 
 ### Three art styles
 
-The palette at the top changes the style. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
+The game starts in stationery, and the palette at the top changes the style. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
 
-| Classic                                                           | Stationery                                                                       | Paper collage                                                |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![The solved office in the classic style](docs/style-classic.png) | ![The same office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office made of cut paper](docs/style-collage.png) |
+| Stationery                                                                         | Classic                                                         | Paper collage                                                |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
+| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) |
 
 ### Installing
 
@@ -66,7 +66,7 @@ npm run dev
 | `npm run build`        | Builds the game into `dist`                                                         |
 | `npm test`             | Checks all puzzles of a year (exactly one solution, right difficulty) and all texts |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size                |
-| `npm run icons`        | Draws the app icons again, for example after changing Kevin                         |
+| `npm run icons`        | Draws the app icons again, for example after changing Kevin or the stationery style |
 | `npm run screenshots`  | Takes the pictures in this file again, after `npm run build`                        |
 | `npm run format`       | Formats the code                                                                    |
 
@@ -79,9 +79,9 @@ npm run dev
 | `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
 | `src/art.js`, `src/belongings.js`     | People, objects, and what everyone has on their desk       |
 | `src/windows.js`                      | View out of the windows: time of day, season and weather   |
-| `src/styles.js`                       | The art styles to choose from, loaded when needed          |
+| `src/styles.js`                       | The art styles to choose from, and the default one         |
 | `src/redraw.js`                       | Draws the finished drawings again in another style         |
-| `src/pen.js`, `src/pen.css`           | Stationery: ballpoint pen and highlighters                 |
+| `src/pen.js`, `src/pen.css`           | Stationery, the default: pen and highlighters              |
 | `src/collage.js`, `src/collage.css`   | Paper collage                                              |
 | `src/room.css`                        | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.js`, `src/motion.css`     | All movement, and the party after a solved puzzle          |

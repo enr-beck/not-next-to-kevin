@@ -24,7 +24,7 @@ import { calmly, throwParty } from './motion.js';
 import { adjacent, fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
-import { STYLES, THEMES, loadStyle, setTheme, wear } from './styles.js';
+import { DEFAULT, STYLES, THEMES, loadStyle, setTheme, wear } from './styles.js';
 import { drawWindows, sceneOf } from './windows.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@ let language = languages[load('language')]
 let t = languages[language];
 setTheme(load('theme'));
 /* The art style, see styles.js */
-let style = await loadStyle(load('style') ?? 'classic');
+let style = await loadStyle(load('style') ?? DEFAULT);
 let puzzle;
 /* seats: { person: cell }, fixed: people placed by a hint, ticks: numbers of ticked wishes,
    hints: how many were asked for, clue: the last one, a step from hints.js that is `solved` or not,

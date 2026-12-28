@@ -98,10 +98,10 @@ test('an art style can be chosen without a network', async ({ page, server }) =>
   await waitForWorker(page);
   server.online = false;
   await page.locator('#open-styles').click();
-  await page.locator('[data-style-id="pen"]').click();
+  await page.locator('[data-style-id="collage"]').click();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
-  expect(await page.evaluate(() => document.fonts.check('16px "Patrick Hand"'))).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'collage');
+  expect(await page.evaluate(() => document.fonts.check('16px "Londrina Solid"'))).toBe(true);
 });
 
 test('the manifest is complete and follows the language', async ({ page, server }) => {
