@@ -1,0 +1,322 @@
+/* Stationery: squared paper, ballpoint pen, sticky notes. In dark mode the paper is a blueprint. */
+
+:root[data-style='pen'] {
+  --wall: light-dark(#fdfdf8, #18265c);
+  --ink: light-dark(#1c2f86, #e4ebff);
+  --paper: light-dark(#ffffff, #23357a);
+  --paper-edge: transparent;
+  --soft: light-dark(#3b4fa3, #b9c6f5);
+  --frame: transparent;
+  --accent: light-dark(#c81f38, #ff9aa8);
+  --on-accent: light-dark(#ffffff, #18265c);
+  --display: 'Caveat Brush', 'Arial Narrow', sans-serif;
+  --grid: light-dark(#a9c6e480, #ffffff14);
+  --squares:
+    linear-gradient(var(--grid) 1px, transparent 0) 0 0 / 18px 18px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 0) 0 0 / 18px 18px, var(--wall);
+  /* A frame, drawn twice because the first try was crooked: values for border-image */
+  --box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%231c2f86' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 3Q60 1 119 3.500M117 1Q119 60 116.500 119M119 117Q60 119 1 116.500M3 119Q1 60 3 1M2 1.500Q60 4 118 1.500M118.500 2Q116 60 118.500 118M118 118.500Q60 116 2 118.500M1.500 118Q4 60 1.500 2'/%3E%3C/svg%3E")
+    12 / 12px stretch;
+  --light-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23e4ebff' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 3Q60 1 119 3.500M117 1Q119 60 116.500 119M119 117Q60 119 1 116.500M3 119Q1 60 3 1M2 1.500Q60 4 118 1.500M118.500 2Q116 60 118.500 118M118 118.500Q60 116 2 118.500M1.500 118Q4 60 1.500 2'/%3E%3C/svg%3E")
+    12 / 12px stretch;
+  --frame-line: var(--box);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style='pen']:not([data-theme='light']) {
+    --frame-line: var(--light-box);
+  }
+}
+:root[data-style='pen'][data-theme='dark'] {
+  --frame-line: var(--light-box);
+}
+
+[data-style='pen'] {
+  body {
+    background: var(--squares);
+    font-family: 'Patrick Hand', system-ui, sans-serif;
+    font-size: 18px;
+  }
+  button,
+  textarea {
+    font-family: 'Patrick Hand', system-ui, sans-serif;
+    font-size: 19px;
+    font-weight: 400;
+  }
+  /* The faces of the result need this size to fit in one line. */
+  textarea {
+    font-size: 16px;
+  }
+  h1,
+  h2,
+  #day b,
+  .face b,
+  .levels b,
+  dd {
+    font-weight: 400;
+  }
+  #title,
+  #wishes-title {
+    --marker: light-dark(#ffe94a, #5a6a00);
+    width: fit-content;
+    padding-inline: 6px;
+    margin-inline-start: -6px;
+    background: linear-gradient(transparent 42%, var(--marker) 0 88%, transparent 0) 0 0 / 100% 1lh;
+    border-radius: 8px 3px 6px 2px;
+  }
+  #wishes-title {
+    --marker: light-dark(#ffb1d0, #8a2f5c);
+  }
+  #day b {
+    font-size: 24px;
+  }
+
+  /* --- The room --- */
+
+  #desktop {
+    background: var(--squares);
+  }
+  #room {
+    box-shadow: none;
+    border-radius: 0;
+  }
+  #windows span {
+    --sky: #e3f3fc, #f6fbfe;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  #windows:is([data-weather='rain'], [data-weather='snow'], [data-weather='fog']) span {
+    --sky: #c3d3e4, #e6eef5;
+  }
+  #windows[data-light='dawn'] span {
+    --sky: #cfdcff, #ffd9b8;
+  }
+  #windows[data-light='dusk'] span {
+    --sky: #b9a5ea, #ffc7a0;
+  }
+  #windows[data-light='night'] span {
+    --sky: #22348c, #3f56b5;
+  }
+  #windows span::after {
+    inset: -2px -2px -4px;
+    width: auto;
+    background: linear-gradient(light-dark(#1c2f86, #e4ebff) 0 0) 50% 50% / 1.6px 100% no-repeat;
+    border: 0 solid transparent;
+    border-image: var(--frame-line);
+  }
+  /* On paper the houses stay bright, only the sky gets dark. */
+  #windows:not([data-light='day']) :is(.scenery, .cloud) {
+    filter: none;
+  }
+  #windows .panes {
+    fill: #b8c4dc;
+  }
+  #windows:not([data-light='day']) .panes {
+    fill: #ffd23c;
+  }
+  #windows .snow {
+    background-image:
+      radial-gradient(circle at 5px 8px, #fff 1.4px, #4a69b8 1.6px 2.1px, transparent 2.5px),
+      radial-gradient(circle at 16px 20px, #fff 1.1px, #4a69b8 1.3px 1.8px, transparent 2.2px),
+      radial-gradient(circle at 10px 34px, #fff 1.6px, #4a69b8 1.8px 2.3px, transparent 2.7px);
+  }
+  #windows .rain {
+    background-image:
+      linear-gradient(90deg, #3d5fc0 1px, transparent 0),
+      linear-gradient(90deg, #3d5fc090 1px, transparent 0),
+      linear-gradient(90deg, #3d5fc0 1px, transparent 0);
+  }
+
+  /* The colour of the weekday is a line of highlighter along the walls. */
+  #plan {
+    border-radius: 0;
+    background: light-dark(transparent, #4460b8);
+    box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--carpet) 38%, transparent);
+  }
+  #plan::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    height: auto;
+    border: 0 solid transparent;
+    border-image: var(--frame-line);
+    pointer-events: none;
+  }
+  #plan > :not(.gap)::before {
+    inset: auto 16% 15px;
+    height: 8px;
+    background: repeating-linear-gradient(
+      -45deg,
+      light-dark(#1c2f8680, #e4ebff70) 0 1px,
+      transparent 0 4px
+    );
+  }
+  #plan .object svg {
+    filter: none;
+  }
+  #plan span {
+    color: var(--ink);
+    font: 17px/18px var(--display);
+  }
+  .desk:not(.taken) {
+    opacity: 1;
+  }
+  .placing .desk:not(.taken),
+  .desk.over {
+    background: light-dark(#4fcdf040, #ffffff24);
+    box-shadow: inset 0 0 0 2px light-dark(#2f7fd0, #ffffffa0);
+  }
+  .desk.marked {
+    background: light-dark(#ffe94a90, #ffe94a38);
+    box-shadow: inset 0 0 0 2px light-dark(#c39a00, #ffe94a);
+  }
+  .desk.selected {
+    background: light-dark(#ffe94a, #ffe94a60);
+    box-shadow: inset 0 0 0 2px light-dark(#c39a00, #ffe94a);
+  }
+  #plan > .row {
+    background: light-dark(#ffe94a70, #ffe94a30);
+    box-shadow: inset 0 0 0 2px light-dark(#c39a00, #ffe94a);
+  }
+  #plan > .row::before {
+    content: none;
+  }
+  #plan :focus-visible {
+    outline-color: var(--accent);
+  }
+
+  /* --- Below and beside the plan --- */
+
+  #tray span {
+    font: 16px/18px var(--display);
+  }
+  #status {
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+  #tools button,
+  dialog button:not(.month button) {
+    background: var(--paper);
+    border: 0 solid transparent;
+    border-image: var(--frame-line);
+    border-radius: 0;
+  }
+  #tools #check,
+  dialog button.main.main {
+    background: light-dark(#a6f07a, #2f7a3a);
+    color: var(--ink);
+  }
+  #task.open {
+    font-weight: 400;
+    text-decoration: underline wavy var(--accent) 1px;
+    text-underline-offset: 4px;
+  }
+
+  /* Sticky notes only get a little darker at night, so their ink stays the same. */
+  #wishes {
+    gap: 14px;
+  }
+  #wishes li {
+    --note: light-dark(#fff389, #e6d65c);
+    --ink: #1b2a6e;
+    --soft: #34437f;
+    --accent: #b00e28;
+    background: linear-gradient(#0000000f, transparent 22%), var(--note);
+    color: var(--ink);
+    border-radius: 1px 1px 26px 2px / 1px 1px 8px 2px;
+    box-shadow:
+      0 1px 1px #0002,
+      2px 7px 9px -4px #0007;
+    line-height: 1.3;
+    rotate: -0.4deg;
+  }
+  #wishes li:nth-child(4n + 2) {
+    --note: light-dark(#ffb3cf, #e893b3);
+    rotate: 0.3deg;
+  }
+  #wishes li:nth-child(4n + 3) {
+    --note: light-dark(#b4f098, #93cf78);
+    rotate: -0.2deg;
+  }
+  #wishes li:nth-child(4n + 4) {
+    --note: light-dark(#a0e8fa, #7cc4d8);
+    rotate: 0.4deg;
+  }
+  .face b {
+    font-size: 25px;
+  }
+  .face span {
+    font-size: 18px;
+  }
+  #wishes i {
+    font-style: normal;
+  }
+  #wishes input {
+    appearance: none;
+    background: #ffffffa0;
+    border: 0 solid transparent;
+    border-image: var(--box);
+  }
+  #wishes input:checked {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c81f38' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12q3 3 5 8Q14 9 22 3'/%3E%3C/svg%3E"),
+      #ffffffa0;
+  }
+  .ticked span {
+    text-decoration: line-through;
+    text-decoration-color: #1b2a6e90;
+    opacity: 0.7;
+  }
+  #wishes .clue {
+    background: #ffffffb0;
+    box-shadow: inset 0 0 0 2px #1b2a6e;
+  }
+
+  /* --- Dialogs --- */
+
+  dialog {
+    --paper: light-dark(#ffffff, #23357a);
+    --soft: light-dark(#3b4fa3, #d0daff);
+    background: var(--squares);
+    border-color: light-dark(#1c2f86, #8fa3e6);
+    border-radius: 2px;
+  }
+  .team {
+    background: none;
+  }
+  /* These faces are tiny, so the lines shrink with them. */
+  .team path {
+    vector-effect: none;
+  }
+  .days button {
+    border-radius: 0;
+  }
+  .days button:disabled {
+    background: none;
+  }
+  .days button.solved {
+    background: light-dark(#a6f07a, #2f7a3a);
+    color: var(--ink);
+  }
+  #update {
+    border-radius: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  [data-style='pen'] #title {
+    font-size: 27px;
+  }
+  [data-style='pen'] #plan span {
+    font-size: 15px;
+  }
+}
+@media (min-width: 860px) {
+  /* Nothing scrolls below the plan here, and two grids would not line up. */
+  [data-style='pen'] #desktop {
+    background: none;
+  }
+  [data-style='pen'] #title {
+    font-size: 40px;
+  }
+}

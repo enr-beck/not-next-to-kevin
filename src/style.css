@@ -98,6 +98,18 @@ nav button {
   text-underline-offset: 4px;
 }
 
+#open-styles svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#open-styles path + path {
+  stroke-width: 3;
+}
+
 #day {
   display: flex;
   align-items: center;
@@ -565,6 +577,45 @@ dd {
 .levels [aria-current] {
   box-shadow: inset 0 0 0 3px var(--ink);
 }
+/* Each sample keeps the look of its own style, whichever is chosen. */
+.samples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+dialog .samples button {
+  padding: 6px 6px 10px;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+.samples [aria-current] {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.sample {
+  display: grid;
+  justify-items: center;
+  padding: 10px 6px 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #1d7a78;
+}
+.sample.pen {
+  background:
+    linear-gradient(#a9c6e480 1px, transparent 0) 0 0 / 14px 14px,
+    linear-gradient(90deg, #a9c6e480 1px, transparent 0) 0 0 / 14px 14px,
+    #fdfdf8;
+}
+.sample.collage {
+  background: repeating-conic-gradient(#4c52a3 0 25%, #454a97 0 50%) 0 0 / 44px 44px;
+}
+.sample svg {
+  width: 72%;
+}
+.sample svg + svg {
+  width: 88%;
+  margin-top: -20%;
+}
 .note {
   font-size: 14px;
 }
@@ -607,6 +658,15 @@ textarea {
 @media (max-width: 480px) {
   #tray span {
     display: none;
+  }
+  .samples b {
+    font-size: 14px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    padding-inline: 6px;
   }
 }
 @media (min-width: 860px) {

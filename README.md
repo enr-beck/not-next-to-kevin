@@ -19,6 +19,7 @@ This is an early prototype.
 - Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
 - After a solved puzzle, free play offers as many more as you like, in four difficulties. They do not count for the calendar or the streak.
 - Outside the windows it is as late as on your clock. The season follows the date, the weather is made up. Neither has anything to do with the wishes.
+- The palette at the top changes the art style: classic, stationery or paper collage. The choice is saved in the browser.
 - A hint first marks the wishes to look at. A second tap shows what follows from them.
 
 The game can be installed as an app and then also runs offline:
@@ -60,6 +61,10 @@ npm run dev
 | `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
 | `src/art.js`, `src/belongings.js`     | People, objects, and what everyone has on their desk       |
 | `src/windows.js`                      | View out of the windows: time of day, season and weather   |
+| `src/styles.js`                       | The art styles to choose from, loaded when needed          |
+| `src/redraw.js`                       | Draws the finished drawings again in another style         |
+| `src/pen.js`, `src/pen.css`           | Stationery: ballpoint pen and highlighters                 |
+| `src/collage.js`, `src/collage.css`   | Paper collage                                              |
 | `src/room.css`                        | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.js`, `src/motion.css`     | All movement, and the party after a solved puzzle          |
 | `src/calendar.js`                     | Calendar and statistics                                    |
@@ -67,5 +72,7 @@ npm run dev
 | `src/index.html`, `src/main.js`       | The page and its interface                                 |
 
 Every push is checked. On `main`, the checked build is then published.
+
+New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all three.
 
 **Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.

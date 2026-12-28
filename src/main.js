@@ -4,7 +4,7 @@ import '@fontsource/barlow-semi-condensed/latin-700.css';
 import './style.css';
 import './room.css';
 import './motion.css';
-import { desk, objects, person } from './art.js';
+import { desk, objects, person, punch } from './art.js';
 import { clock, showCalendar } from './calendar.js';
 import { jokeOf, languages } from './lang/index.js';
 import {
@@ -24,6 +24,7 @@ import { calmly, throwParty } from './motion.js';
 import { adjacent, fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
+import { STYLES, loadStyle, wear } from './styles.js';
 import { drawWindows, sceneOf } from './windows.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,6 +36,8 @@ let language = languages[load('language')]
     ? 'de'
     : 'en';
 let t = languages[language];
+/* The art style, see styles.js */
+let style = await loadStyle(load('style') ?? 'classic');
 let puzzle;
 /* seats: { person: cell }, fixed: people placed by a hint, ticks: numbers of ticked wishes,
    hints: how many were asked for, clue: the last one, a step from hints.js that is `solved` or not,
@@ -214,7 +217,7 @@ function check() {
 /* The office celebrates before the result covers it. */
 function celebrate() {
   if (calmly()) return;
-  endParty = throwParty($('room'), () => {
+  endParty = throwParty($('room'), style.draw(punch), () => {
     endParty = null;
     render();
     if (!document.querySelector('dialog[open]')) showWon();
@@ -397,7 +400,12 @@ function showRows(w) {
 
 /* The season is that of the puzzle, the time of day is always the real one. */
 const renderWindows = () =>
-  drawWindows($('windows'), sceneOf(puzzle.day ?? today, puzzle.id, new Date()), puzzle.room.cols);
+  drawWindows(
+    $('windows'),
+    sceneOf(puzzle.day ?? today, puzzle.id, new Date()),
+    puzzle.room.cols,
+    style,
+  );
 
 function render() {
   hideRows();
@@ -409,12 +417,14 @@ function render() {
 
   document.documentElement.lang = language;
   document.title = t.title;
-  $('title').textContent = t.title;
+  $('title').innerHTML = style.title(t.title);
+  $('title').ariaLabel = t.title;
   const manifest = `./manifest.${language}.webmanifest`;
   if ($('manifest').getAttribute('href') !== manifest) $('manifest').href = manifest;
   $('update').firstElementChild.textContent = t.newVersion;
   $('reload').textContent = t.reload;
   $('help').textContent = t.rules;
+  $('open-styles').ariaLabel = t.chooseStyle;
   $('language').textContent =
     t === languages.de ? languages.en.languageName : languages.de.languageName;
   $('language').lang = language === 'de' ? 'en' : 'de';
@@ -450,7 +460,7 @@ function render() {
       /* The meeting room is one object across two cells. */
       if (kind === 'meeting' && i % cols && cells[i - 1] === 'meeting') return '';
       if (kind !== 'desk')
-        return `<div class="object ${kind}">${objects[kind]}<span>${t.objects[kind]}</span></div>`;
+        return `<div class="object ${kind}">${style.draw(objects[kind])}<span>${t.objects[kind]}</span></div>`;
       const p = at(i);
       const r = Math.floor(i / cols) + 1;
       const c = (i % cols) + 1;
@@ -467,7 +477,7 @@ function render() {
       ];
       return `<button type="button" class="${classes.filter(Boolean).join(' ')}" data-cell="${i}" ${away ? `style="--dx: ${away[0]}; --dy: ${away[1]}"` : ''} ${p ? `data-drag="${p}"` : ''}
         aria-label="${p ? t.takenDesk(name(p), r, c) : t.emptyDesk(r, c)}${marked.includes(i) ? `, ${t.markedDesk}` : ''}" aria-pressed="${!!p && p === selected}">
-        ${p ? person(p, moodOf(p)) : ''}${desk(p)}${p ? `<span>${name(p)}</span>` : ''}</button>`;
+        ${p ? style.draw(person(p, moodOf(p))) : ''}${style.draw(desk(p))}${p ? `<span>${name(p)}</span>` : ''}</button>`;
     })
     .join('');
   shown = { ...game.seats };
@@ -475,7 +485,7 @@ function render() {
   $('tray').innerHTML = waiting()
     .map(
       (p) =>
-        `<button type="button" data-who="${p}" data-drag="${p}" class="${p === selected ? 'selected' : ''}" aria-pressed="${p === selected}">${person(p)}<span>${name(p)}</span></button>`,
+        `<button type="button" data-who="${p}" data-drag="${p}" class="${p === selected ? 'selected' : ''}" aria-pressed="${p === selected}">${style.draw(person(p))}<span>${name(p)}</span></button>`,
     )
     .join('');
   $('tray').hidden = !waiting().length;
@@ -502,7 +512,7 @@ function render() {
     .map((p) => {
       const mine = puzzle.wishes.flatMap((w, i) => (w.who === p ? [[w, i]] : []));
       return `<li class="${p === selected ? 'selected' : ''}">
-        <button type="button" class="face" data-who="${p}" aria-pressed="${p === selected}">${person(p, moodOf(p))}<span><b>${name(p)}</b>${t.jobs[p]}</span></button>
+        <button type="button" class="face" data-who="${p}" aria-pressed="${p === selected}">${style.draw(person(p, moodOf(p)))}<span><b>${name(p)}</b>${t.jobs[p]}</span></button>
         ${mine
           .map(
             ([
@@ -546,6 +556,31 @@ function showLevels() {
   if (!$('free').open) $('free').showModal();
 }
 
+/* Every style shows Kevin at his desk. */
+async function showStyles() {
+  const all = await Promise.all(STYLES.map(loadStyle));
+  const samples = STYLES.flatMap((id, i) => (all[i].id === id ? [all[i]] : []));
+  $('styles').innerHTML = `<h2 id="styles-title">${t.chooseStyle}</h2>
+    <div class="samples">${samples
+      .map(
+        ({ id, draw }) =>
+          `<button type="button" data-style-id="${id}" ${id === style.id ? 'aria-current="true"' : ''}>
+        <span class="sample ${id}">${draw(person('kevin', 'happy'))}${draw(desk('kevin'))}</span><b>${t.styles[id]}</b></button>`,
+      )
+      .join('')}</div>
+    <form method="dialog"><button>${t.closeCalendar}</button></form>`;
+  $('styles').onclick = (e) => {
+    const id = e.target.closest('[data-style-id]')?.dataset.styleId;
+    if (!id) return;
+    style = samples.find((sample) => sample.id === id);
+    save('style', id);
+    wear(style);
+    $('styles').close();
+    render();
+  };
+  if (!$('styles').open) $('styles').showModal();
+}
+
 function streak() {
   const solved = (day) => load(dayKey(day))?.onTime;
   let day = solved(today) ? today : addDays(today, -1);
@@ -578,7 +613,7 @@ function showWon() {
     ...(puzzle.free ? [] : [[t.streak, streak()]]),
   ];
   $('won').innerHTML =
-    `<div class="team">${puzzle.staff.map((p) => person(p, mood(p))).join('')}</div>
+    `<div class="team">${puzzle.staff.map((p) => style.draw(person(p, mood(p)))).join('')}</div>
     <h2>${t.wonTitle}</h2>
     <p>${wonText()}</p>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -617,7 +652,7 @@ document.addEventListener('pointermove', (e) => {
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
     drag.ghost = document.createElement('div');
     drag.ghost.id = 'ghost';
-    drag.ghost.innerHTML = person(drag.who);
+    drag.ghost.innerHTML = style.draw(person(drag.who));
     document.body.append(drag.ghost);
     dragged = true;
   }
@@ -677,6 +712,7 @@ $('free').onclick = (e) => {
   openFree(button.dataset.level, +button.dataset.number);
 };
 $('help').onclick = showRules;
+$('open-styles').onclick = showStyles;
 $('language').onclick = () => {
   language = language === 'de' ? 'en' : 'de';
   t = languages[language];
@@ -742,5 +778,6 @@ window.addEventListener('hashchange', () => {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   openLink();
 });
+wear(style);
 openLink();
 if (!load('seenRules')) showRules();

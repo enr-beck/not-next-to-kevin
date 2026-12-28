@@ -157,6 +157,8 @@ export default {
   previousFree: 'Previous puzzle',
   followingFree: 'Next puzzle',
   chooseLevel: 'Choose the difficulty',
+  chooseStyle: 'Choose a style',
+  styles: { classic: 'Classic', pen: 'Stationery', collage: 'Paper collage' },
   toToday: "To today's puzzle",
   newVersion: 'There is a new version.',
   reload: 'Reload',

@@ -153,6 +153,8 @@ export default {
   previousFree: 'Voriges Rätsel',
   followingFree: 'Nächstes Rätsel',
   chooseLevel: 'Schwierigkeit wählen',
+  chooseStyle: 'Stil wählen',
+  styles: { classic: 'Klassisch', pen: 'Büromaterial', collage: 'Papier-Collage' },
   toToday: 'Zum Tagesrätsel',
   newVersion: 'Es gibt eine neue Version.',
   reload: 'Neu laden',

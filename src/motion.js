@@ -1,5 +1,4 @@
 /* The party after a solved puzzle: a hole punch throws confetti. All other movement is in motion.css. */
-import { punch } from './art.js';
 
 const LENGTH = 2800;
 const PRESSES = [250, 900, 1550];
@@ -32,8 +31,8 @@ function throwDot(layer, delay) {
   );
 }
 
-/* Calls `done` at the end. The returned function ends the party early, without calling it. */
-export function throwParty(room, done) {
+/* punch: its drawing. Calls `done` at the end. The returned function ends the party early, without calling it. */
+export function throwParty(room, punch, done) {
   const layer = document.createElement('div');
   layer.id = 'confetti';
   layer.ariaHidden = 'true';
