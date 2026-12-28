@@ -30,6 +30,8 @@ There is no server. The puzzle is computed from the date, or in free play from d
 
 A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. It does not rate Wednesdays and Sundays yet.
 
+New kinds of wishes and rooms come in editions, each beginning on a certain day. Past days keep the edition they were published with, so saved games and shared links stay valid. The second edition begins on 1 January 2027, in free play right away. It adds the meeting room, rooms with four rows and three kinds of wishes.
+
 ## Development
 
 You need Node.js 22.13 or newer.
@@ -61,4 +63,4 @@ npm run dev
 
 Every push is checked. On `main`, the checked build is then published.
 
-**Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. Then raise `VERSION` in `src/puzzle.js`.
+**Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.

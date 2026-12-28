@@ -5,6 +5,7 @@ const into = {
   coffee: 'neben die Kaffeemaschine',
   palm: 'neben die Zimmerpalme',
   boss: 'neben das Chefbüro',
+  meeting: 'neben den Besprechungsraum',
 };
 const number = ['keinen', 'genau einen', 'genau zwei', 'genau drei'];
 const side = { left: 'links', right: 'rechts' };
@@ -40,7 +41,13 @@ export default {
     horst: 'Hausmeisterei',
     mei: 'Entwicklung',
   },
-  objects: { printer: 'Drucker', coffee: 'Kaffee', palm: 'Palme', boss: 'Chefbüro' },
+  objects: {
+    printer: 'Drucker',
+    coffee: 'Kaffee',
+    palm: 'Palme',
+    boss: 'Chefbüro',
+    meeting: 'Besprechung',
+  },
   /* The first part is the wish, the second is only a joke. n: names of the people in the wish. */
   wishes: {
     window: () => 'Ich will ans Fenster.',
@@ -60,6 +67,9 @@ export default {
     rightOf: (n) => `Ich will weiter rechts sitzen als ${n[1]}.`,
     closer: (n) => `Ich will näher am Fenster sitzen als ${n[1]}.`,
     between: (n) => `Ich will direkt zwischen ${n[1]} und ${n[2]}.`,
+    back: () => 'Ich will in die hinterste Reihe.',
+    apart: (n) => `Bitte nicht neben ${n[1]}, auch nicht schräg.`,
+    diagonal: (n) => `Ich will direkt schräg vor oder hinter ${n[1]}.`,
   },
   jokes,
   week: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
@@ -148,7 +158,9 @@ export default {
   help: [
     'Jeder bekommt einen Tisch, und alle haben Wünsche. Es gibt immer genau eine Lösung, du musst nie raten.',
     '<b>Neben</b> heißt links, rechts, davor oder dahinter. Schräg zählt nicht.',
-    'Die <b>Fensterreihe</b> ist oben. Eine <b>Ecke</b> ist eine der vier Ecken des ganzen Raums.',
+    '<b>Direkt schräg</b> heißt eine Reihe weiter und einen Platz zur Seite.',
+    'Der <b>Besprechungsraum</b> ist zwei Plätze breit. Neben ihm sitzt, wer neben einem der beiden sitzt.',
+    'Die <b>Fensterreihe</b> ist oben, die <b>hinterste Reihe</b> unten. Eine <b>Ecke</b> ist eine der vier Ecken des ganzen Raums.',
     'Eine <b>Reihe</b> geht von links nach rechts, auch über Drucker und Lücken hinweg.',
     'Wer „weiter links“ oder „näher am Fenster“ will, muss nicht in derselben Reihe sitzen.',
     'Hat jemand mehrere Wünsche, zählen <b>alle</b>. Nur mittwochs und sonntags bleibt im ganzen Büro <b>genau ein Wunsch</b> offen. Welcher, musst du herausfinden.',

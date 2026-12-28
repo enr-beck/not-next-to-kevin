@@ -1,5 +1,6 @@
 /* Checks every puzzle of a year and all texts, without a browser. */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { desk } from '../src/art.js';
 import { jokeOf, languages } from '../src/lang/index.js';
 import {
@@ -16,7 +17,16 @@ import {
   weekday,
 } from '../src/puzzle.js';
 import { nextStep, openWish } from '../src/hints.js';
-import { OBJECTS, PEOPLE, TYPES, WEEK, allWishes, fulfilled, involved } from '../src/rules.js';
+import {
+  EDITIONS,
+  OBJECTS,
+  PEOPLE,
+  TYPES,
+  WEEK,
+  allWishes,
+  fulfilled,
+  involved,
+} from '../src/rules.js';
 import { dayKey, save } from '../src/store.js';
 import { statistics } from '../src/calendar.js';
 import { difficulty, solutions } from '../src/solver.js';
@@ -24,6 +34,15 @@ import { difficulty, solutions } from '../src/solver.js';
 const DAYS = 366;
 const DAYS_WITH_HINTS = 56;
 const FREE_PER_LEVEL = 50;
+
+/* Fingerprints of all puzzles checked here, per edition. If one of them changes, players lose their
+   saved games and shared links lead to other puzzles. Never adapt the fingerprint of a published
+   edition, add a new edition in src/rules.js instead. */
+const FINGERPRINTS = {
+  1: 'cb43f62efc75c3a81ad4157a9af3cb4c03ae4c159ae4b4b915ee14d704af2f7f',
+  2: '1354e1c307e3058ae9fd055ae27427b38cd739af230324b668564a39e98f1a3b',
+};
+const hashes = EDITIONS.map(() => createHash('sha256'));
 
 /* Tries every seating without any shortcut, as an independent check of the solver. */
 function count(puzzle) {
@@ -120,28 +139,64 @@ function checkPuzzle(p, plan, day) {
   );
 }
 
-const used = new Set();
+/* Only the meeting room fills two cells, and those are side by side. */
+function checkRoom({ room, wishes }, edition, day) {
+  const { cols, cells } = room;
+  const meeting = cells.flatMap((c, i) => (c === 'meeting' ? [i] : []));
+  for (const w of wishes) assert.ok(edition.types.includes(w.type), `${day}: ${w.type}`);
+  if (!edition.rooms) assert.ok(!meeting.length && cells.length === 3 * cols, `${day}: old room`);
+  if (!meeting.length) return;
+  assert.equal(meeting.length, 2, `${day}: one meeting room`);
+  assert.equal(meeting[1], meeting[0] + 1, `${day}: side by side`);
+  assert.ok(meeting[1] % cols, `${day}: in one row`);
+}
+
+const used = EDITIONS.map(() => new Set());
+const rooms = new Set();
 for (let i = 0; i < DAYS; i++) {
   const day = addDays(FIRST_DAY, i);
   const p = puzzleOf(day);
   const plan = WEEK[weekday(day)];
   assert.equal(p.number, i + 1);
   checkPuzzle(p, plan, day);
+  const edition = day < '2027-01-01' ? 0 : 1;
+  checkRoom(p, EDITIONS[edition], day);
+  hashes[edition].update(JSON.stringify(p));
+  rooms.add(`${p.room.cells.length / p.room.cols} rows`);
+  if (p.room.cells.includes('meeting')) rooms.add('meeting');
   if (i < DAYS_WITH_HINTS) followHints(p, day);
   if (i < 14 && p.staff.length < 8) assert.equal(count(p), 1, `${day}: full search`);
-  for (const w of p.wishes) used.add(w.type);
+  for (const w of p.wishes) used[edition].add(w.type);
 }
-for (const [level, plan] of Object.entries(LEVELS))
-  for (let n = 1; n <= FREE_PER_LEVEL; n++) {
-    const p = freePuzzle(level, n);
-    checkPuzzle(p, plan, p.id);
-    if (n <= 5) followHints(p, p.id);
-    assert.deepEqual(parseFree(p.id), { level, number: n });
-  }
-for (const id of ['', '2026-12-28', 'free-easy-0', 'free-easy-1x', 'free-nobody-1', 'free-easy'])
+assert.deepEqual([...rooms].sort(), ['3 rows', '4 rows', 'meeting'], 'every kind of room appears');
+for (const edition of EDITIONS)
+  for (const [level, plan] of Object.entries(LEVELS))
+    for (let n = 1; n <= FREE_PER_LEVEL; n++) {
+      const p = freePuzzle(level, n, edition.number);
+      checkPuzzle(p, plan, p.id);
+      checkRoom(p, edition, p.id);
+      hashes[edition.number - 1].update(JSON.stringify(p));
+      if (n <= 5) followHints(p, p.id);
+      assert.deepEqual(parseFree(p.id), { level, number: n, edition: edition.number });
+    }
+assert.equal(freeId('easy', 1, 1), 'free-easy-1', 'old links keep working');
+assert.equal(freePuzzle('easy', 1).id, 'free2-easy-1');
+hashes.forEach((hash, i) =>
+  assert.equal(hash.digest('hex'), FINGERPRINTS[i + 1], `puzzles of edition ${i + 1} changed`),
+);
+for (const id of [
+  '',
+  '2026-12-28',
+  'free-easy-0',
+  'free-easy-1x',
+  'free-nobody-1',
+  'free-easy',
+  'free1-easy-1',
+  'free9-easy-1',
+])
   assert.equal(parseFree(id), null, `${id} is no free puzzle`);
 
-assert.deepEqual([...used].sort(), [...TYPES].sort(), 'every kind of wish appears');
+assert.deepEqual([...used[1]].sort(), [...TYPES].sort(), 'every kind of wish appears');
 assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
 for (const day of ['2026-12-28', '2028-02-29']) assert.ok(isDay(day), day);
