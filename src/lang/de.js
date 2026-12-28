@@ -185,6 +185,6 @@ export default {
     'Wer „weiter links“ oder „näher am Fenster“ will, muss nicht in derselben Reihe sitzen.',
     'Mittwochs und sonntags bleibt <b>genau ein Wunsch</b> offen. Welcher, musst du herausfinden.',
     'Von Montag bis Samstag wird es meist schwerer. Jeden Tag gibt es für alle dasselbe Rätsel.',
-    'Ein <b>Tipp</b> zeigt dir zuerst, welche Wünsche weiterhelfen. Tippst du auf „Auflösen“, siehst du, was daraus folgt.',
+    'Ein <b>Tipp</b> zeigt dir zuerst, welche Wünsche weiterhelfen. Tippst du auf „Auflösen“, siehst du, was daraus folgt. Bleiben für jemanden nur einige Tische übrig, sind sie beim Antippen der Person markiert.',
   ],
 };
