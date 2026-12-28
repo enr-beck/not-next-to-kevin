@@ -4,9 +4,9 @@
 
 The game shows `CHANGELOG.md` and `CHANGELOG.de.md` under “What’s new?”.
 
-- **Every pull request with visible changes** to the interface or the mechanics adds the next patch version at the top of both files (`0.1.25` → `0.1.26`). All others get no entry and no version: refactoring, tests, CI, build, dependencies, README, planning, license and this file.
+- **Every pull request with visible changes** to the interface or the mechanics adds the next patch version at the top of both files (`0.1.26` → `0.1.27`). All others get no entry and no version: refactoring, tests, CI, build, dependencies, README, planning, license and this file.
 - **A new minor version** only if Enrico asks for it.
-- **Heading:** `## [0.1.26] - 2026-12-28 14:05 UTC - Short title`, with the time in UTC (`date -u '+%F %H:%M'`). Below it, only as needed and in this order, `### Added`, `### Changed`, `### Fixed`, in German `### Neu`, `### Geändert`, `### Behoben`. Anything removed belongs to “Changed”.
+- **Heading:** `## [0.1.27] - 2026-12-28 14:05 UTC - Short title`, with the time in UTC (`date -u '+%F %H:%M'`). Below it, only as needed and in this order, `### Added`, `### Changed`, `### Fixed`, in German `### Neu`, `### Geändert`, `### Behoben`. Anything removed belongs to “Changed”.
 - **Both files** have the same versions, times and groups, and the same number of entries per group. Only the English entries end with the link to the pull request, which the game hides.
 - **Entries** are short and written for players, in the words of the game and without names of files or functions. They do not give away what players should discover themselves.
 - **Several open pull requests:** whoever is merged first keeps the number. The others fetch `main`, leave its entries unchanged and put their own on top with a new number and time.
