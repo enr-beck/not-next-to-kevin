@@ -137,10 +137,29 @@ export default {
   undo: 'Zurück',
   reset: 'Leeren',
   hint: 'Tipp',
+  solveHint: 'Auflösen',
   check: 'Prüfen',
   wishesTitle: 'Wünsche',
   tick: 'Wunsch abhaken',
-  hinted: (name) => `${name} sitzt jetzt sicher richtig.`,
+  list: (names) => names.join(', ').replace(/, ([^,]*)$/, ' und $1'),
+  /* n: number of marked wishes */
+  where: (name, authors, n) =>
+    n
+      ? `Wo kann ${name} sitzen? Schau dir ${n === 1 ? 'den markierten Wunsch' : 'die markierten Wünsche'} von ${authors} an.`
+      : `Für ${name} bleibt nur noch ein Tisch übrig. Welcher?`,
+  conflict: (authors, n) =>
+    n === 1
+      ? `Lässt sich der markierte Wunsch von ${authors} noch erfüllen?`
+      : `Die markierten Wünsche von ${authors} passen nicht alle zusammen. Welcher bleibt offen?`,
+  alreadyRight: (names, n) => `${names} ${n === 1 ? 'sitzt' : 'sitzen'} schon richtig.`,
+  remember: (names) => `Denk an die möglichen Tische von ${names}.`,
+  hinted: (name, n) =>
+    `${name} sitzt jetzt sicher richtig.${n ? ` ${n === 1 ? 'Der markierte Wunsch lässt' : 'Die markierten Wünsche lassen'} keinen anderen Tisch zu.` : ''}`,
+  narrowed: (name, n) => `Für ${name} kommen nur noch die ${n} markierten Tische infrage.`,
+  openFound: (name) => `Ein Wunsch von ${name} bleibt offen. Alle anderen lassen sich erfüllen.`,
+  staysOpen: 'Bleibt offen.',
+  markedDesk: 'markiert',
+  allRight: 'Alle sitzen richtig. Jetzt nur noch prüfen.',
   wrong: (n) => (n === 1 ? 'Ein Wunsch ist nicht erfüllt.' : `${n} Wünsche sind nicht erfüllt.`),
   wrongOpen: (n) => `${n} Wünsche sind nicht erfüllt, es darf nur einer sein.`,
   wonTitle: 'Alle sitzen richtig',
@@ -178,5 +197,6 @@ export default {
     'Wer „weiter links“ oder „näher am Fenster“ will, muss nicht in derselben Reihe sitzen.',
     'Mittwochs und sonntags bleibt <b>genau ein Wunsch</b> offen. Welcher, musst du herausfinden.',
     'Von Montag bis Samstag wird es meist schwerer. Jeden Tag gibt es für alle dasselbe Rätsel.',
+    'Ein <b>Tipp</b> zeigt dir zuerst, welche Wünsche weiterhelfen. Tippst du auf „Auflösen“, siehst du, was daraus folgt. Bleiben für jemanden nur einige Tische übrig, sind sie beim Antippen der Person markiert.',
   ],
 };

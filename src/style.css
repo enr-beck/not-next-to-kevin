@@ -241,6 +241,11 @@ nav button {
   box-shadow: inset 0 0 0 2px #ffffffa0;
   opacity: 1;
 }
+.desk.marked {
+  background: #ffffff38;
+  box-shadow: inset 0 0 0 3px #ffd45c;
+  opacity: 1;
+}
 .desk.selected {
   background: #ffd45c88;
   box-shadow: inset 0 0 0 3px #ffd45c;
@@ -367,6 +372,17 @@ dialog button.main {
 }
 .ticked span {
   opacity: 0.55;
+}
+#wishes .clue {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  background: light-dark(#ffe08a, #6b5512);
+}
+#wishes em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
 }
 .broken {
   color: var(--accent);
