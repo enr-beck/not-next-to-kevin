@@ -24,7 +24,7 @@ const seat = async (page, who) => {
 };
 const kevin = (page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
-for (const style of ['classic', 'collage', 'spreadsheet'])
+for (const style of ['classic', 'collage', 'spreadsheet', 'fax'])
   test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
     const errors = await start(page);
     await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
@@ -56,7 +56,7 @@ for (const style of ['classic', 'collage', 'spreadsheet'])
 test('every style blinks, and moves do not restart the snow', async ({ page }) => {
   await start(page);
   await seat(page, staff[0]);
-  for (const style of ['pen', 'classic', 'collage', 'spreadsheet']) {
+  for (const style of ['pen', 'classic', 'collage', 'spreadsheet', 'fax']) {
     await choose(page, style);
     const names = await page
       .locator('.taken')
@@ -144,12 +144,90 @@ for (const colorScheme of ['light', 'dark'])
     }
   });
 
+test('fax: ticked wishes get a stamp, and the line on top counts who has a desk', async ({
+  page,
+}) => {
+  await start(page);
+  await choose(page, 'fax');
+  const sender = page.locator('.sender');
+  await expect(sender).toContainText('28.12.2026');
+  await expect(sender).toContainText('An: alle');
+  await expect(sender).toContainText(`S. 0/${staff.length}`);
+  await seat(page, 'kevin');
+  await expect(sender).toContainText(`S. 1/${staff.length}`);
+  await page.locator('#wishes [data-who="kevin"]').click();
+  await expect(sender).toContainText('An: Kevin');
+
+  const stamp = () =>
+    page
+      .locator('#wishes label')
+      .first()
+      .evaluate((el) => {
+        const { content, opacity } = getComputedStyle(el, '::after');
+        return { text: content.includes('Erledigt'), visible: +opacity > 0.5 };
+      });
+  expect(await stamp()).toEqual({ text: true, visible: false });
+  await page.locator('#wishes input').first().check();
+  await expect.poll(stamp).toEqual({ text: true, visible: true });
+});
+
+for (const colorScheme of ['light', 'dark'])
+  test(`fax: the text is readable, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await start(page);
+    await choose(page, 'fax');
+    const contrasts = await page.evaluate(() => {
+      const canvas = document.createElement('canvas').getContext('2d');
+      const luminance = (el, name) => {
+        const probe = el.appendChild(document.createElement('i'));
+        probe.style.cssText = `color: var(${name}) !important; transition: none`;
+        canvas.fillStyle = getComputedStyle(probe).color;
+        probe.remove();
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
+          .map((v) => v / 255)
+          .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return ['#plan', '#wishes', '#styles'].flatMap((selector) =>
+        ['--ink', '--soft'].map((name) => {
+          const el = document.querySelector(selector);
+          const [a, b] = [name, '--paper'].map((color) => luminance(el, color));
+          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        }),
+      );
+    });
+    for (const contrast of contrasts) expect(contrast).toBeGreaterThanOrEqual(7);
+  });
+
+test('fax: nobody looks like anybody else, and there is no colour', async ({ page }) => {
+  await start(page);
+  await choose(page, 'fax');
+  /* How a head looks without its shirt: hair, skin and glasses */
+  const heads = await page
+    .locator('#wishes .face svg')
+    .evaluateAll((all) =>
+      all.map((svg) => [...svg.querySelectorAll('.head')].map((g) => g.innerHTML).join('')),
+    );
+  expect(new Set(heads).size).toBe(staff.length);
+  const colors = await page
+    .locator('#plan path, #wishes path, #windows path')
+    .evaluateAll((all) => [
+      ...new Set(
+        all
+          .flatMap((el) => [getComputedStyle(el).fill, getComputedStyle(el).stroke])
+          .filter((color) => color.startsWith('rgb')),
+      ),
+    ]);
+  expect(colors.sort()).toEqual(['rgb(251, 250, 245)', 'rgb(27, 26, 31)']);
+});
+
 test('an unknown style in the save becomes the default', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('not-next-to-kevin.style', '"comic"'));
   const errors = await start(page);
   await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
   await page.locator('#open-styles').click();
-  await expect(page.locator('.samples svg')).toHaveCount(8);
+  await expect(page.locator('.samples svg')).toHaveCount(10);
   expect(errors).toEqual([]);
 });
 

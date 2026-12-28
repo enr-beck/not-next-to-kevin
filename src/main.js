@@ -453,6 +453,12 @@ function render() {
     cell: game.seats[selected],
     formula: game.won ? t.formulas.won : selected ? t.formulas.who(name(selected)) : t.formulas.all,
     nowhere: t.formulas.nowhere,
+    fax: [
+      free ? t.puzzleNumber(number) : t.date(day),
+      t.fax.from,
+      game.won ? t.fax.sent : t.fax.to(selected && name(selected)),
+      t.fax.page(Object.keys(game.seats).length, puzzle.staff.length),
+    ],
   });
   $('windows').ariaLabel = t.window;
   $('plan').ariaLabel = t.plan;
@@ -513,6 +519,8 @@ function render() {
   $('wishes-title').textContent = t.wishesTitle;
   $('task').textContent = puzzle.open ? t.openTask : t.task;
   $('task').className = puzzle.open ? 'open' : '';
+  /* For a stamp on ticked wishes, if the style has one */
+  $('wishes').style.setProperty('--done', JSON.stringify(t.done));
   $('wishes').innerHTML = puzzle.staff
     .map((p) => {
       const mine = puzzle.wishes.flatMap((w, i) => (w.who === p ? [[w, i]] : []));
