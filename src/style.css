@@ -427,18 +427,22 @@ dialog button.main {
   background: var(--accent);
   color: var(--on-accent);
 }
+/* In dark mode a dialog is lighter than the page and has an edge, otherwise it blends in. */
 dialog {
+  --paper: light-dark(#fffaf0, #34706b);
+  --soft: light-dark(#6b5033, #e0ebe0);
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
-  border: 0;
+  border: 2px solid light-dark(transparent, #7fb5ab);
   border-radius: 8px;
   padding: 20px;
-  background: var(--wall);
+  background: light-dark(#f5b82e, #1d4a48);
+  background-clip: padding-box;
   color: var(--ink);
 }
 dialog::backdrop {
-  background: #0a201fb0;
+  background: light-dark(#0a201fb0, #000000b8);
 }
 dialog li {
   padding-block: 7px;
@@ -518,8 +522,8 @@ dd {
   background: none;
 }
 .days .solved {
-  background: var(--carpet);
-  color: #fff;
+  background: light-dark(#1d7a78, #f5b82e);
+  color: light-dark(#ffffff, #2a1c10);
 }
 .days .today {
   text-decoration: underline;
