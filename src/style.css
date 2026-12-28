@@ -176,15 +176,6 @@ nav button {
   gap: 6px;
   padding-inline: 4px;
 }
-#windows span {
-  height: 20px;
-  background:
-    radial-gradient(ellipse 22px 9px at 30% 100%, #ffffffd0 98%, transparent),
-    radial-gradient(ellipse 16px 13px at 45% 100%, #ffffffd0 98%, transparent),
-    linear-gradient(light-dark(#6cc3e8, #16254f), light-dark(#c4ecf5, #41568f));
-  border: 2px solid #7a4a22;
-  border-bottom-width: 4px;
-}
 #plan {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);

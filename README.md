@@ -17,6 +17,7 @@ This is an early prototype.
 - It usually gets harder from Monday (6 people) to Saturday (9 people).
 - On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
 - After a solved puzzle, free play offers as many more as you like, in four difficulties. They do not count for the calendar or the streak.
+- Outside the windows it is as late as on your clock. The season follows the date, the weather is made up. Neither has anything to do with the wishes.
 - A hint first marks the wishes to look at. A second tap shows what follows from them.
 
 The game can be installed as an app and then also runs offline:
@@ -54,7 +55,9 @@ npm run dev
 | `src/solver.js`                       | Counts solutions and rates the difficulty                  |
 | `src/hints.js`                        | Finds the next step and the wishes that explain it         |
 | `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
-| `src/art.js`                          | All drawings                                               |
+| `src/art.js`                          | People, desk and objects                                   |
+| `src/windows.js`                      | View out of the windows: time of day, season and weather   |
+| `src/room.css`                        | Colours of each weekday, windows, carpet and shadows       |
 | `src/calendar.js`                     | Calendar and statistics                                    |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`       | The page and its interface                                 |
