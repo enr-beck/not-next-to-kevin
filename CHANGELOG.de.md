@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.26] - 2026-12-28 21:58 UTC - Stil Knete
+
+### Neu
+
+- Ein neuer Stil zur Auswahl: Knete, mit allem in runden Formen geknetet, in weichen Farben und mit ein paar Fingerabdrücken.
+
 ## [0.1.25] - 2026-12-28 21:57 UTC - Was ist neu?
 
 ### Neu
