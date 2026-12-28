@@ -19,6 +19,8 @@ export const FIRST_DAY = '2026-12-01';
 /* Days are plain texts such as 2026-12-28 and always the local date of the player. */
 const utc = (day) => Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
 export const addDays = (day, n) => new Date(utc(day) + n * 864e5).toISOString().slice(0, 10);
+/* Not every text of digits is a day, 2026-02-30 is not. */
+export const isDay = (day) => !Number.isNaN(utc(day)) && addDays(day, 0) === day;
 export const numberOf = (day) => Math.round((utc(day) - utc(FIRST_DAY)) / 864e5) + 1;
 export const weekday = (day) => (new Date(utc(day)).getUTCDay() + 6) % 7;
 export const localDay = (d = new Date()) =>
