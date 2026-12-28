@@ -104,6 +104,24 @@ test('the manifest is complete and follows the language', async ({ page, server 
   expect((await manifest()).name).toBe('Not Next to Kevin');
 });
 
+/* An "id" in the manifest is resolved against the domain, not the folder. With "./" all games on
+   enr-beck.github.io would be the same app for the browser. */
+test('the app has an identity of its own next to other games on the domain', async ({
+  page,
+  server,
+}, testInfo) => {
+  server.root = testInfo.outputPath('domain');
+  await cp(DIST, path.join(server.root, 'not-next-to-kevin'), { recursive: true });
+  await page.goto(`${server.url}not-next-to-kevin/`);
+  await page.locator('#rules button').click();
+  const browser = await page.context().newCDPSession(page);
+  const id = async () => (await browser.send('Page.getAppId')).appId;
+  expect(await id()).toBe(`${server.url}not-next-to-kevin/`);
+  await page.locator('#language').click();
+  await expect(page.locator('#manifest')).toHaveAttribute('href', /en/);
+  expect(await id()).toBe(`${server.url}not-next-to-kevin/`);
+});
+
 test('the new day arrives by itself, but not in the middle of a puzzle', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-28T23:59:30') });
   await page.goto('/');
