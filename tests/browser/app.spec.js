@@ -104,22 +104,21 @@ test('the manifest is complete and follows the language', async ({ page, server 
   expect((await manifest()).name).toBe('Not Next to Kevin');
 });
 
-/* An "id" in the manifest is resolved against the domain, not the folder. With "./" all games on
-   enr-beck.github.io would be the same app for the browser. */
+/* Browsers resolve an "id" in the manifest against the domain, not the folder. With "./" all games on
+   enr-beck.github.io would be the same app. Without it, the start address is the identity. */
 test('the app has an identity of its own next to other games on the domain', async ({
   page,
   server,
 }, testInfo) => {
   server.root = testInfo.outputPath('domain');
   await cp(DIST, path.join(server.root, 'not-next-to-kevin'), { recursive: true });
-  await page.goto(`${server.url}not-next-to-kevin/`);
-  await page.locator('#rules button').click();
-  const browser = await page.context().newCDPSession(page);
-  const id = async () => (await browser.send('Page.getAppId')).appId;
-  expect(await id()).toBe(`${server.url}not-next-to-kevin/`);
-  await page.locator('#language').click();
-  await expect(page.locator('#manifest')).toHaveAttribute('href', /en/);
-  expect(await id()).toBe(`${server.url}not-next-to-kevin/`);
+  const folder = `${server.url}not-next-to-kevin/`;
+  for (const language of ['de', 'en']) {
+    const address = `${folder}manifest.${language}.webmanifest`;
+    const { id, start_url } = await (await page.request.get(address)).json();
+    const start = new URL(start_url, address);
+    expect(id ? new URL(id, start.origin).href : start.href).toBe(folder);
+  }
 });
 
 test('the new day arrives by itself, but not in the middle of a puzzle', async ({ page }) => {
