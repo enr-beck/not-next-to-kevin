@@ -4,7 +4,7 @@ import '@fontsource/barlow-semi-condensed/latin-700.css';
 import './style.css';
 import { desk, objects, person } from './art.js';
 import { clock, showCalendar } from './calendar.js';
-import { languages } from './lang/index.js';
+import { jokeOf, languages } from './lang/index.js';
 import { FIRST_DAY, addDays, localDay, puzzleOf, weekday } from './puzzle.js';
 import { nextStep, openWish } from './hints.js';
 import { fulfilled, involved } from './rules.js';
@@ -316,7 +316,7 @@ function render() {
               i,
             ]) => `<label class="${game.ticks.includes(i) ? 'ticked' : ''} ${broken.includes(i) ? 'broken' : ''} ${clue()?.wishes.includes(i) ? 'clue' : ''}">
           <input type="checkbox" id="wish-${i}" data-wish="${i}" aria-label="${t.tick}" ${game.ticks.includes(i) ? 'checked' : ''} />
-          <span>${wishText(w)} <i>${t.jokes[w.type][w.line]}</i>${game.openShown && i === openWish(puzzle) ? ` <em>${t.staysOpen}</em>` : ''}</span></label>`,
+          <span>${wishText(w)} <i>${jokeOf(t, w)}</i>${game.openShown && i === openWish(puzzle) ? ` <em>${t.staysOpen}</em>` : ''}</span></label>`,
           )
           .join('')}</li>`;
     })
