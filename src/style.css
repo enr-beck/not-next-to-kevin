@@ -382,6 +382,10 @@ dialog button.main {
   margin: 0;
   accent-color: var(--accent);
 }
+/* The colleagues a wish is about */
+#wishes label b {
+  color: var(--accent);
+}
 #wishes i {
   color: var(--soft);
 }
@@ -389,6 +393,7 @@ dialog button.main {
   opacity: 0.55;
 }
 #wishes .clue {
+  --accent: light-dark(#b52a18, #ffc8ba);
   margin-inline: -8px;
   padding-inline: 8px;
   border-radius: 4px;
@@ -615,6 +620,47 @@ dialog .samples button {
 .sample svg + svg {
   width: 88%;
   margin-top: -20%;
+}
+/* Three choices side by side that look like one switch */
+.themes {
+  display: flex;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.themes legend {
+  padding: 0 0 6px;
+}
+.themes label {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+.themes input {
+  position: absolute;
+  opacity: 0;
+}
+.themes span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  background: var(--paper);
+}
+.themes label:first-of-type span {
+  border-radius: 6px 0 0 6px;
+}
+.themes label:last-of-type span {
+  border-radius: 0 6px 6px 0;
+}
+.themes :checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.themes :focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  position: relative;
 }
 .note {
   font-size: 14px;

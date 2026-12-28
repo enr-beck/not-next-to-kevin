@@ -31,7 +31,7 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 
 ### Three art styles
 
-The palette at the top changes the style. The choice is saved in the browser, and each style also has a dark mode.
+The palette at the top changes the style. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
 
 | Classic                                                           | Stationery                                                                       | Paper collage                                                |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------ |

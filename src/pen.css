@@ -224,7 +224,7 @@
     --note: light-dark(#fff389, #e6d65c);
     --ink: #1b2a6e;
     --soft: #34437f;
-    --accent: #b00e28;
+    --accent: light-dark(#9c0b23, #7a081a);
     background: linear-gradient(#0000000f, transparent 22%), var(--note);
     color: var(--ink);
     border-radius: 1px 1px 26px 2px / 1px 1px 8px 2px;
@@ -272,6 +272,7 @@
     opacity: 0.7;
   }
   #wishes .clue {
+    --accent: #9c0b23;
     background: #ffffffb0;
     box-shadow: inset 0 0 0 2px #1b2a6e;
   }
@@ -291,6 +292,11 @@
   /* These faces are tiny, so the lines shrink with them. */
   .team path {
     vector-effect: none;
+  }
+  .themes label:nth-of-type(n) span {
+    border: 0 solid transparent;
+    border-image: var(--frame-line);
+    border-radius: 0;
   }
   .days button {
     border-radius: 0;

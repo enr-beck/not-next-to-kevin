@@ -24,7 +24,7 @@ import { calmly, throwParty } from './motion.js';
 import { adjacent, fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
-import { STYLES, loadStyle, wear } from './styles.js';
+import { STYLES, THEMES, loadStyle, setTheme, wear } from './styles.js';
 import { drawWindows, sceneOf } from './windows.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +36,7 @@ let language = languages[load('language')]
     ? 'de'
     : 'en';
 let t = languages[language];
+setTheme(load('theme'));
 /* The art style, see styles.js */
 let style = await loadStyle(load('style') ?? 'classic');
 let puzzle;
@@ -560,6 +561,7 @@ function showLevels() {
 async function showStyles() {
   const all = await Promise.all(STYLES.map(loadStyle));
   const samples = STYLES.flatMap((id, i) => (all[i].id === id ? [all[i]] : []));
+  const theme = document.documentElement.dataset.theme ?? 'auto';
   $('styles').innerHTML = `<h2 id="styles-title">${t.chooseStyle}</h2>
     <div class="samples">${samples
       .map(
@@ -568,7 +570,17 @@ async function showStyles() {
         <span class="sample ${id}">${draw(person('kevin', 'happy'))}${draw(desk('kevin'))}</span><b>${t.styles[id]}</b></button>`,
       )
       .join('')}</div>
+    <fieldset class="themes"><legend>${t.theme}</legend>${THEMES.map(
+      (id) =>
+        `<label><input type="radio" name="theme" value="${id}" ${id === theme ? 'checked' : ''} /><span>${t.themes[id]}</span></label>`,
+    ).join('')}</fieldset>
     <form method="dialog"><button>${t.closeCalendar}</button></form>`;
+  /* The dialog stays open, it already shows the difference. */
+  $('styles').onchange = (e) => {
+    save('theme', e.target.value);
+    setTheme(e.target.value);
+    wear(style);
+  };
   $('styles').onclick = (e) => {
     const id = e.target.closest('[data-style-id]')?.dataset.styleId;
     if (!id) return;

@@ -79,3 +79,35 @@ test('an unknown style in the save becomes the classic one', async ({ page }) =>
   await expect(page.locator('.samples svg')).toHaveCount(6);
   expect(errors).toEqual([]);
 });
+
+test('light and dark follow the device until one is chosen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await start(page);
+  const scheme = () =>
+    page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = 'light-dark(#fff, #000)';
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color === 'rgb(255, 255, 255)' ? 'light' : 'dark';
+    });
+  const colors = () =>
+    page.locator('meta[name=theme-color]').evaluateAll((all) => all.map((meta) => meta.content));
+  const switchTo = (name) => page.getByRole('radio', { name }).check({ force: true });
+  expect(await scheme()).toBe('dark');
+
+  await page.locator('#open-styles').click();
+  await expect(page.getByRole('radio', { name: 'Automatisch' })).toBeChecked();
+  await switchTo('Hell');
+  expect(await scheme()).toBe('light');
+  expect(new Set(await colors()).size).toBe(1);
+  await page.locator('[data-style-id="pen"]').click();
+  await page.reload();
+  expect(await scheme()).toBe('light');
+
+  await page.locator('#open-styles').click();
+  await expect(page.getByRole('radio', { name: 'Hell' })).toBeChecked();
+  await switchTo('Automatisch');
+  expect(await scheme()).toBe('dark');
+  expect(new Set(await colors()).size).toBe(2);
+});
