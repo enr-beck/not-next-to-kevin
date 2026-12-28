@@ -196,7 +196,7 @@ export default {
     'Die <b>Fensterreihe</b> ist oben. Eine <b>Ecke</b> ist eine der vier Ecken des ganzen Raums.',
     'Eine <b>Reihe</b> geht von links nach rechts, auch über Drucker und Lücken hinweg.',
     'Wer „weiter links“ oder „näher am Fenster“ will, muss nicht in derselben Reihe sitzen.',
-    'Mittwochs und sonntags bleibt <b>genau ein Wunsch</b> offen. Welcher, musst du herausfinden.',
+    'Hat jemand mehrere Wünsche, zählen <b>alle</b>. Nur mittwochs und sonntags bleibt im ganzen Büro <b>genau ein Wunsch</b> offen. Welcher, musst du herausfinden.',
     'Von Montag bis Samstag wird es meist schwerer. Jeden Tag gibt es für alle dasselbe Rätsel.',
     'Ein <b>Tipp</b> zeigt dir zuerst, welche Wünsche weiterhelfen. Tippst du auf „Auflösen“, siehst du, was daraus folgt. Bleiben für jemanden nur einige Tische übrig, sind sie beim Antippen der Person markiert.',
   ],
