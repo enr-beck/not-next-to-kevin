@@ -55,7 +55,7 @@ npm run dev
 | `src/solver.js`                       | Counts solutions and rates the difficulty                  |
 | `src/hints.js`                        | Finds the next step and the wishes that explain it         |
 | `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
-| `src/art.js`                          | People, desk and objects                                   |
+| `src/art.js`, `src/belongings.js`     | People, objects, and what everyone has on their desk       |
 | `src/windows.js`                      | View out of the windows: time of day, season and weather   |
 | `src/room.css`                        | Colours of each weekday, windows, carpet and shadows       |
 | `src/calendar.js`                     | Calendar and statistics                                    |
