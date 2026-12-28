@@ -170,9 +170,10 @@ function windowOf(scene, i, cols) {
 
 const PIGEON = `<svg class="pigeon" viewBox="0 0 30 24"><path d="M4 13l-4 5 9 0z" fill="#59636e"/><path d="M3 16c4-8 10-8 15-6 1 7-3 11-8 11-4 0-6-2-7-5z" fill="#8d99a5"/><path d="M6 15c4-4 7-3 9-2-1 4-5 5-9 2z" fill="#6c7783"/><path d="M10 20v4M13 20v4" stroke="#d9694f" stroke-width="1.300"/><g class="head"><path d="M14 13c0-6 1-10 5-10s5 4 3 7-4 5-8 3z" fill="#7a8794"/><path d="M14.500 11c2 1.500 5 1.500 7 0-1 2.500-3 4-7 3z" fill="#5fa08a"/><path d="M23 6l4 1.500-4 1z" fill="#e8b45a"/><circle cx="20.500" cy="6" r="1" fill="#e8572f"/></g></svg>`;
 
-/* Draws only when something has changed, otherwise every move would restart the snow. */
-export function drawWindows(element, scene, cols) {
-  const key = JSON.stringify([scene, cols]);
+/* Draws only when something has changed, otherwise every move would restart the snow.
+   style: the art style from styles.js */
+export function drawWindows(element, scene, cols, style) {
+  const key = JSON.stringify([scene, cols, style.id]);
   if (element.dataset.scene === key) return;
   element.dataset.scene = key;
   element.dataset.light = scene.light;
@@ -181,7 +182,7 @@ export function drawWindows(element, scene, cols) {
   const windows = Array.from({ length: cols }, (_, i) => windowOf(scene, i, cols));
   /* The pigeon sleeps at night. */
   const visitor = scene.light === 'night' ? '' : `<b>${PIGEON}</b>`;
-  element.innerHTML = windows.join('') + visitor;
+  element.innerHTML = style.draw(windows.join('') + visitor);
   const visit = element.querySelector('b');
   if (!visit) return;
   const land = () => visit.style.setProperty('--window', Math.floor(Math.random() * cols) + 1);

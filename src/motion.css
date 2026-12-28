@@ -55,13 +55,13 @@
   #desktop .eyes {
     animation: blink calc(4s + var(--beat) * 0.37s) calc(var(--clock) - var(--beat) * 1.3s) infinite;
   }
-  .steam path {
+  .steam > * {
     animation: steam 3.6s var(--clock) infinite ease-out;
   }
-  .steam path:nth-child(2) {
+  .steam > :nth-child(2) {
     animation-delay: calc(var(--clock) - 1.3s);
   }
-  .steam path:nth-child(3) {
+  .steam > :nth-child(3) {
     animation-delay: calc(var(--clock) - 2.4s);
   }
   .sheet {

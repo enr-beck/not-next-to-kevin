@@ -92,6 +92,18 @@ test('starts without a network and offers a new version', async ({ page, server 
   await expect(page.locator('#weekday')).toContainText('1.12.2026');
 });
 
+test('an art style can be chosen without a network', async ({ page, server }) => {
+  await page.goto(server.url);
+  await page.locator('#rules button').click();
+  await waitForWorker(page);
+  server.online = false;
+  await page.locator('#open-styles').click();
+  await page.locator('[data-style-id="pen"]').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
+  expect(await page.evaluate(() => document.fonts.check('16px "Patrick Hand"'))).toBe(true);
+});
+
 test('the manifest is complete and follows the language', async ({ page, server }) => {
   await page.goto(server.url);
   await page.locator('#rules button').click();

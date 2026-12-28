@@ -23,6 +23,14 @@
       <h1 id="title"></h1>
       <nav>
         <button id="help" type="button"></button>
+        <button id="open-styles" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 3a9 9 0 1 0 0 18c2 0 2.500-1.500 1.700-2.800-1-1.700 0-3.200 1.800-3.200H18a3 3 0 0 0 3-3c0-5-4-9-9-9z"
+            />
+            <path d="M7.500 12h.01M9.500 8h.01M14.500 8h.01" />
+          </svg>
+        </button>
         <button id="language" type="button"></button>
       </nav>
     </header>
@@ -76,6 +84,7 @@
     <dialog id="rules"></dialog>
     <dialog id="won"></dialog>
     <dialog id="free" aria-labelledby="free-title"></dialog>
+    <dialog id="styles" aria-labelledby="styles-title"></dialog>
     <dialog id="calendar" aria-labelledby="month"></dialog>
     <script type="module" src="./main.js"></script>
   </body>
