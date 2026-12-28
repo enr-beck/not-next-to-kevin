@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sitzordnung</title>
+    <meta
+      name="claude:search"
+      content="Tägliches Logikrätsel im Büro, auf Deutsch und Englisch (Seating Plan). Man verteilt Kollegen mit Wünschen auf Schreibtische, bis alles passt. Gezeichneter Büroplan mit Figuren auf blaugrünem Teppich vor gelbem Grund. Ähnlich einem Zebrarätsel oder Einsteinrätsel."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <header>
+      <h1 id="title"></h1>
+      <nav>
+        <button id="help" type="button"></button>
+        <button id="language" type="button"></button>
+      </nav>
+    </header>
+    <main>
+      <section id="office">
+        <div id="day">
+          <button id="previous" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <p><b id="weekday"></b><span id="about"></span></p>
+          <button id="following" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+        <div id="desktop">
+          <div id="room">
+            <div id="windows"></div>
+            <div id="plan" role="group"></div>
+          </div>
+          <div id="tray" role="group"></div>
+          <p id="status" role="status"></p>
+          <div id="tools">
+            <button id="undo" type="button"></button>
+            <button id="reset" type="button"></button>
+            <button id="hint" type="button"></button>
+            <button id="check" type="button"></button>
+          </div>
+        </div>
+      </section>
+      <section id="requests">
+        <h2 id="wishes-title"></h2>
+        <p id="task"></p>
+        <ul id="wishes"></ul>
+      </section>
+    </main>
+    <dialog id="rules"></dialog>
+    <dialog id="won"></dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

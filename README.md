@@ -1,0 +1,45 @@
+# Sitzordnung
+
+A daily logic puzzle about an office. Everyone gets a desk, everyone has wishes, and there is exactly one seating plan that works. In English the game is called _Seating Plan_, it starts in the preferred language of your browser.
+
+This is an early prototype.
+
+## Playing
+
+- Tap someone and then a desk, or drag them there. Tapping two seated people swaps them.
+- Everyone gets the same puzzle each day. The arrows lead to past days, back to 1 December 2026.
+- It usually gets harder from Monday (6 people) to Saturday (9 people).
+- On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
+
+## How it works
+
+There is no server. The puzzle is computed from the date, and progress stays in the browser.
+
+A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. It does not rate Wednesdays and Sundays yet.
+
+## Development
+
+You need Node.js 22.13 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command                | What it does                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `npm run build`        | Builds the game into `dist`                                                         |
+| `npm test`             | Checks all puzzles of a year (exactly one solution, right difficulty) and all texts |
+| `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size                |
+| `npm run format`       | Formats the code                                                                    |
+
+| File            | Content                                                    |
+| --------------- | ---------------------------------------------------------- |
+| `src/rules.js`  | People, weekdays and all kinds of wishes, without any text |
+| `src/puzzle.js` | Computes the puzzle of a day                               |
+| `src/solver.js` | Counts solutions and rates the difficulty                  |
+| `src/lang/`     | All texts, one file per language                           |
+| `src/art.js`    | All drawings                                               |
+| `src/main.js`   | The interface                                              |
+
+**Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. Then raise `VERSION` in `src/puzzle.js`.

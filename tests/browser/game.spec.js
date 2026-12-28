@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+import { puzzleOf } from '../../src/puzzle.js';
+
+const start = async (page, day) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.clock.install({ time: new Date(`${day}T10:00:00`) });
+  await page.goto('/');
+  await page.locator('#rules button').click();
+  return errors;
+};
+const tray = (page, who) => page.locator(`#tray [data-who="${who}"]`);
+const cell = (page, n) => page.locator(`[data-cell="${n}"]`);
+const solve = async (page, puzzle) => {
+  for (const who of puzzle.staff) {
+    await tray(page, who).click();
+    await cell(page, puzzle.seats[who]).click();
+  }
+};
+
+for (const day of ['2026-12-28', '2027-01-02', '2027-01-03'])
+  test(`solve ${day}, reload and keep the result`, async ({ page }) => {
+    const errors = await start(page, day);
+    const puzzle = puzzleOf(day);
+    await expect(page.locator('#check')).toBeDisabled();
+    await solve(page, puzzle);
+    await page.locator('#check').click();
+    await expect(page.locator('#won')).toBeVisible();
+    await expect(page.locator('#result')).toHaveValue(/1 Versuch, ohne Tipp/);
+    await page.reload();
+    await expect(page.locator('#won')).toBeHidden();
+    await expect(page.locator('#tray')).toBeHidden();
+    await expect(page.locator('#check')).toHaveText('Ergebnis kopieren');
+    expect(errors).toEqual([]);
+  });
+
+test('a wrong plan shows the unhappy wishes, swapping two people fixes it', async ({ page }) => {
+  await start(page, '2026-12-28');
+  const puzzle = puzzleOf('2026-12-28');
+  const [a, b] = puzzle.staff;
+  const swapped = { ...puzzle.seats, [a]: puzzle.seats[b], [b]: puzzle.seats[a] };
+  await solve(page, { ...puzzle, seats: swapped });
+  await page.locator('#check').click();
+  await expect(page.locator('#status')).toContainText('nicht erfüllt');
+  expect(await page.locator('label.broken').count()).toBeGreaterThan(0);
+  await cell(page, swapped[a]).click();
+  await cell(page, swapped[b]).click();
+  await page.locator('#check').click();
+  await expect(page.locator('#result')).toHaveValue(/2 Versuche/);
+});
+
+test('undo, clear and hints', async ({ page }) => {
+  await start(page, '2027-01-02');
+  const puzzle = puzzleOf('2027-01-02');
+  const who = puzzle.staff[0];
+  await tray(page, who).click();
+  await cell(page, puzzle.seats[puzzle.staff[1]]).click();
+  await expect(tray(page, who)).toHaveCount(0);
+  await page.locator('#undo').click();
+  await expect(tray(page, who)).toHaveCount(1);
+  await page.locator('#hint').click();
+  await expect(page.locator('.fixed')).toHaveCount(1);
+  await tray(
+    page,
+    puzzle.staff.find((p) => p !== puzzle.hints[0]),
+  ).click();
+  await cell(page, puzzle.seats[puzzle.hints[1]]).click();
+  await page.locator('#reset').click();
+  await expect(page.locator('.taken')).toHaveCount(1);
+  for (let i = 1; i < puzzle.staff.length; i++) await page.locator('#hint').click();
+  await page.locator('#check').click();
+  await expect(page.locator('#result')).toHaveValue(/9 Tipps/);
+});
+
+test('drag someone to a desk and back off the plan', async ({ page }) => {
+  await start(page, '2026-12-28');
+  const puzzle = puzzleOf('2026-12-28');
+  const who = puzzle.staff[2];
+  const target = cell(page, puzzle.seats[who]);
+  const move = async (from, x, y) => {
+    const box = await from.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 5 });
+    await page.mouse.up();
+  };
+  const box = await target.boundingBox();
+  await move(tray(page, who), box.x + box.width / 2, box.y + box.height / 2);
+  await expect(target).toHaveClass(/taken/);
+  await expect(page.locator('#ghost')).toHaveCount(0);
+  const status = await page.locator('#status').boundingBox();
+  await move(target, status.x + 20, status.y + 10);
+  await expect(tray(page, who)).toHaveCount(1);
+});
+
+test('language, other days, ticks, and nothing is wider than the screen', async ({ page }) => {
+  await start(page, '2027-01-02');
+  await page.locator('#language').click();
+  await expect(page.locator('h1')).toHaveText('Seating Plan');
+  await page.locator('[data-wish="0"]').check();
+  await page.locator('#previous').click();
+  await expect(page.locator('#weekday')).toContainText('Friday');
+  await page.locator('#following').click();
+  await expect(page.locator('#following')).toBeDisabled();
+  await expect(page.locator('[data-wish="0"]')).toBeChecked();
+  const tops = await page
+    .locator('#tray button')
+    .evaluateAll((all) => new Set(all.map((b) => b.offsetTop)).size);
+  expect(tops, 'the tray is one row').toBe(1);
+  const wider = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  expect(wider).toBe(false);
+});
