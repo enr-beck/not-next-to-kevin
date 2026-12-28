@@ -293,6 +293,11 @@
   .team path {
     vector-effect: none;
   }
+  #versions details {
+    border: 0 solid transparent;
+    border-image: var(--frame-line);
+    border-radius: 0;
+  }
   .themes label:nth-of-type(n) span {
     border: 0 solid transparent;
     border-image: var(--frame-line);

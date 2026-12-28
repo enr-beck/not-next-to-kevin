@@ -40,6 +40,7 @@
 
   header {
     --accent: #ffffff;
+    --on-accent: var(--bar);
     padding-block: 4px;
     background: var(--bar);
     box-shadow: 0 0 0 100vmax var(--bar);
@@ -319,6 +320,10 @@
       color-mix(in srgb, var(--carpet) 16%, var(--cells)),
       color-mix(in srgb, var(--carpet) 34%, var(--cells))
     );
+  }
+  #versions details {
+    border: 1px solid var(--line);
+    border-radius: 0;
   }
   .days button {
     border-radius: 0;

@@ -1,11 +1,15 @@
 /* Takes the pictures for the README: npm run screenshots. Needs the browser of Playwright. */
+import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { addDays, puzzleOf } from '../src/puzzle.js';
+import { parseChangelog } from '../src/changelog.js';
 import en from '../src/lang/en.js';
 
 /* A past day, so that no picture gives away a puzzle that is still to come. */
 const DAY = '2026-12-18';
+/* So that no picture points out unread versions */
+const NEWEST = parseChangelog(readFileSync('CHANGELOG.md', 'utf8'))[0].version;
 const DESKTOP = { width: 1160, height: 800 };
 const PHONE = { width: 390, height: 780 };
 
@@ -24,6 +28,7 @@ function saves(seated, style) {
       days[addDays(DAY, -n)] = { ...game({}, true), seconds: 180 + ((n * 67) % 240) };
   return {
     seenRules: true,
+    seenVersion: NEWEST,
     language: 'en',
     style,
     ...Object.fromEntries(Object.entries(days).map(([day, save]) => [`v1.${day}`, save])),

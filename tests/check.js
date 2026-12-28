@@ -1,7 +1,9 @@
 /* Checks every puzzle of a year and all texts, without a browser. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { desk } from '../src/art.js';
+import { KINDS, entryHtml, newer, parseChangelog, unread } from '../src/changelog.js';
 import { jokeOf, languages, preferredLanguage } from '../src/lang/index.js';
 import {
   FIRST_DAY,
@@ -308,4 +310,75 @@ for (const [code, t] of all) {
       for (const p of involved(w).slice(1)) assert.ok(text.includes(t.names[p]), text);
     }
 }
+/* The changelogs, which the game shows. Every line has to be one that the game understands. */
+const readChangelog = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+function checkChangelog(file, names) {
+  const text = readChangelog(file);
+  const lines = text.slice(text.indexOf('\n## ')).split('\n').filter(Boolean);
+  for (const line of lines) {
+    if (line.startsWith('## '))
+      assert.match(
+        line,
+        /^## \[\d+\.\d+\.\d+\] - \d{4}-\d\d-\d\d \d\d:\d\d UTC - \S.*$/,
+        `${file}: a heading looks like "## [0.1.3] - 2026-12-28 14:05 UTC - Title"`,
+      );
+    else assert.ok(names.includes(line.slice(4)) || /^- \S/.test(line), `${file}: ${line}`);
+  }
+  const versions = parseChangelog(text);
+  assert.equal(versions.length, text.match(/^## /gm).length, file);
+  assert.equal(versions.at(-1).version, '0.1.0', file);
+  /* A little tolerance for clocks. Whoever writes local time instead of UTC is noticed here. */
+  let later = Date.now() + 5 * 60_000;
+  versions.forEach(({ version, time, groups }, i) => {
+    const at = Date.parse(time);
+    assert.ok(at <= later, `${file}: ${version} is later than the version above it, or than now`);
+    later = at;
+    const order = groups.map(({ kind }) => names.findIndex((name) => KINDS[name] === kind));
+    assert.ok(order.length && order.every((n, j) => !j || n > order[j - 1]), `${file}: ${version}`);
+    assert.ok(
+      groups.every(({ entries }) => entries.length),
+      `${file}: ${version} has an empty group`,
+    );
+    if (!versions[i + 1]) return;
+    const [major, minor, patch] = versions[i + 1].version.split('.').map(Number);
+    const next = [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
+    assert.ok(
+      next.includes(version),
+      `${file}: ${version} does not follow ${versions[i + 1].version}`,
+    );
+  });
+  return versions;
+}
+/* One line per version, so that a difference is easy to find */
+const outline = (versions) =>
+  versions.map(
+    ({ version, time, groups }) =>
+      `${version} ${time} ${groups.map((g) => `${g.kind}: ${g.entries.length}`).join(', ')}`,
+  );
+const versions = checkChangelog('CHANGELOG.md', ['Added', 'Changed', 'Fixed']);
+assert.deepEqual(
+  outline(checkChangelog('CHANGELOG.de.md', ['Neu', 'Geändert', 'Behoben'])),
+  outline(versions),
+  'both changelogs have the same versions, times, groups and numbers of entries',
+);
+assert.ok(!/\(\[#\d/.test(readChangelog('CHANGELOG.de.md')), 'links only in the English changelog');
+
+const [sample] = parseChangelog(
+  '# Changelog\n\n## [0.1.1] - 2026-12-24 09:30 UTC - A & <i>b</i>\n\n### Fixed\n\n' +
+    '- **New** <img src=x onerror="alert(1)"> `code` [link](javascript:alert(1)). ([#1](https://example.org/1))\n',
+);
+assert.equal(sample.time, '2026-12-24T09:30Z');
+assert.equal(entryHtml(sample.title), 'A &amp; &lt;i&gt;b&lt;/i&gt;');
+assert.ok(!sample.groups[0].entries[0].includes('#1'), 'no link to the pull request');
+const html = entryHtml(sample.groups[0].entries[0]);
+assert.deepEqual(html.match(/<[^>]*>/g), ['<b>', '</b>'], html);
+assert.ok(!html.includes('javascript'), html);
+
+assert.ok(newer('0.1.10', '0.1.9') && newer('0.2.0', '0.1.99') && newer('1.0.0', '0.9.9'));
+assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
+save('seenVersion', '0.1.0');
+assert.equal(unread(versions).length, versions.length - 1);
+save('seenVersion', versions[0].version);
+assert.equal(unread(versions).length, 0);
+
 console.log(`${DAYS} puzzles and ${all.length} languages are fine.`);

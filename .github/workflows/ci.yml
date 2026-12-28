@@ -1,14 +1,15 @@
 name: CI
 
-# Checks every push, except those that only change Markdown files. On main, exactly the build that was
-# checked is then published at https://enr-beck.github.io/not-next-to-kevin/
+# Checks every push, except those that only change Markdown files other than the changelogs. On main,
+# exactly the build that was checked is then published at https://enr-beck.github.io/not-next-to-kevin/
 on:
   push:
     branches: ['**']
-    paths: ['**', '!**/*.md']
+    # The two changelogs count, because the game shows them. The last pattern that matches wins.
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
   # Only for PRs from forks (see "if"): for our own branches the push already checks the same state.
   pull_request:
-    paths: ['**', '!**/*.md']
+    paths: ['**', '!**/*.md', 'CHANGELOG.md', 'CHANGELOG.de.md']
   workflow_dispatch:
 
 permissions:

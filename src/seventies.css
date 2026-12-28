@@ -249,6 +249,9 @@
       linear-gradient(var(--stripes)) 0 100% / 100% 12px no-repeat,
       var(--carpet);
   }
+  #versions details {
+    border-radius: 12px;
+  }
   .samples button,
   .levels button,
   .days button {

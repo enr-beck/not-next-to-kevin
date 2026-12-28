@@ -1,0 +1,201 @@
+# Changelog auf Deutsch
+
+Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
+
+## [0.1.25] - 2026-12-28 21:57 UTC - Was ist neu?
+
+### Neu
+
+- Das Megafon oben öffnet „Was ist neu?“ mit allen Änderungen seit der ersten Version, nach Tagen sortiert. Eine Zahl zeigt, wie viele Versionen du noch nicht gelesen hast.
+
+## [0.1.24] - 2026-12-28 21:42 UTC - Stil Kreuzstich
+
+### Neu
+
+- Ein neuer Stil zur Auswahl: Kreuzstich, mit dem Büro auf Stoff gestickt und in einem Holzrahmen.
+
+### Behoben
+
+- Auf dem Handy verdeckt der Tisch in der Stilauswahl nicht mehr Kevins Mund.
+
+## [0.1.23] - 2026-12-28 21:37 UTC - Stil 70er-Büro
+
+### Neu
+
+- Ein neuer Stil zur Auswahl: das 70er-Büro in Orange, Braun und Senfgelb, mit Tapete, Holzfurnier und einem Teppich voller Kreise.
+
+### Geändert
+
+- Die Stilauswahl zeigt drei Stile nebeneinander, damit alle auf ein Handy passen.
+
+## [0.1.22] - 2026-12-28 21:30 UTC - Stil Faxgerät
+
+### Neu
+
+- Ein neuer Stil zur Auswahl: das Faxgerät, mit dem Büro in Schwarz-Weiß, Schraffuren statt Farben und Wünschen auf Formularen.
+
+## [0.1.21] - 2026-12-28 21:13 UTC - Fairere Rätsel mit offenem Wunsch
+
+### Geändert
+
+- Rätsel mit einem offenen Wunsch sind jetzt so schwer wie geplant und nicht mehr mal ganz leicht, mal sehr schwer. Sonntags ist es schwerer als mittwochs. Das gilt für die Tagesrätsel ab dem 4. Januar 2027 und im freien Spiel sofort.
+- Im freien Spiel gibt es in allen Schwierigkeiten neue Rätsel. Links zu den alten funktionieren weiter.
+
+## [0.1.20] - 2026-12-28 20:43 UTC - Stil Tabellenkalkulation
+
+### Neu
+
+- Ein neuer Stil zur Auswahl: die Tabellenkalkulation, mit dem Büro in Zellen und einer Formelzeile darüber. Von Weitem sieht es nach Arbeit aus.
+
+## [0.1.19] - 2026-12-28 20:42 UTC - Alle deine Sprachen zählen
+
+### Geändert
+
+- Beim ersten Besuch beachtet das Spiel jetzt alle Sprachen deines Browsers, nicht nur die erste. Wer Französisch vor Deutsch eingestellt hat, bekommt nun Deutsch statt Englisch.
+
+## [0.1.18] - 2026-12-28 20:23 UTC - Büromaterial für alle
+
+### Geändert
+
+- Das Spiel startet jetzt im Stil Büromaterial. Hast du schon einen Stil gewählt, behältst du ihn.
+- Das App-Symbol zeigt Kevin auf einer gelben Haftnotiz. Installierte Apps behalten das alte Symbol vielleicht noch eine Weile.
+
+## [0.1.17] - 2026-12-28 20:11 UTC - Hell oder dunkel wählen
+
+### Neu
+
+- Bei den Stilen kannst du jetzt zwischen Hell und Dunkel wechseln. „Automatisch“ richtet sich wie bisher nach deinem Gerät.
+
+### Geändert
+
+- Die Namen in den Wünschen sind in jedem Stil farbig.
+
+## [0.1.16] - 2026-12-28 20:00 UTC - Karos auf der Blaupause
+
+### Behoben
+
+- Die Karos im Stil Büromaterial sind jetzt auch im Dunkelmodus zu sehen, auch im Plan.
+
+## [0.1.15] - 2026-12-28 19:05 UTC - Drei Stile
+
+### Neu
+
+- Über die Palette oben wählst du, wie das Spiel aussieht. Neben dem klassischen Stil gibt es Büromaterial, mit Kugelschreiber und Textmarkern gezeichnet, und Papier-Collage.
+
+## [0.1.14] - 2026-12-28 18:22 UTC - Reihen leuchten auf
+
+### Neu
+
+- Hakst du einen Wunsch zu einer Reihe ab, leuchtet sie im Plan kurz auf. Das richtet sich danach, wer schon sitzt, und verrät nichts.
+
+## [0.1.13] - 2026-12-28 18:21 UTC - Leben im Büro
+
+### Neu
+
+- Im Büro bewegt sich etwas: Die Leute blinzeln und lassen sich auf den Stuhl fallen, die Kaffeemaschine dampft, und der Drucker druckt.
+- Nach dem Prüfen schütteln alle den Kopf, deren Wunsch nicht erfüllt ist.
+- Ein gelöstes Rätsel wird erst gefeiert, dann kommt das Ergebnis.
+- Ist auf deinem Gerät „Bewegung reduzieren“ eingestellt, bleibt alles ruhig.
+
+## [0.1.12] - 2026-12-28 18:12 UTC - Ausblick aus den Fenstern
+
+### Neu
+
+- Vor den Fenstern liegt jetzt eine kleine Stadt. Dort ist es so spät wie auf deiner Uhr, Jahreszeit und Wetter richten sich nach dem Datum des Rätsels.
+
+### Geändert
+
+- Teppich und Wände haben an jedem Wochentag eine andere Farbe, und durch die Fenster fällt Licht.
+
+## [0.1.11] - 2026-12-28 18:10 UTC - Besprechungsraum und neue Wünsche
+
+### Neu
+
+- Der Besprechungsraum ist zwei Plätze breit. In den Tagesrätseln gibt es ihn ab dem 1. Januar 2027, im freien Spiel sofort.
+- Manche Räume haben jetzt vier Reihen, ab demselben Tag.
+- Drei neue Arten von Wünschen: in die hinterste Reihe, direkt schräg zu jemandem und nicht neben jemanden, auch nicht schräg.
+
+### Geändert
+
+- Im freien Spiel gibt es in allen Schwierigkeiten neue Rätsel. Links zu den alten funktionieren weiter.
+
+## [0.1.10] - 2026-12-28 18:09 UTC - Ein eigener Schreibtisch
+
+### Neu
+
+- Alle haben ihre eigenen Sachen auf, unter und neben dem Tisch und nehmen sie beim Umziehen mit. Mit der Lösung haben sie nichts zu tun.
+
+## [0.1.9] - 2026-12-28 17:53 UTC - Fenster im Dunkelmodus
+
+### Behoben
+
+- Im Dunkelmodus heben sich Kalender, Regeln und andere Fenster jetzt deutlich von der Seite dahinter ab.
+- Gelöste Tage sind im dunklen Kalender besser zu erkennen.
+
+## [0.1.8] - 2026-12-28 17:49 UTC - Sprüche für alle
+
+### Neu
+
+- Alle haben jetzt eigene Begründungen für ihre Wünsche, passend zu ihrem Beruf. Es gibt rund 500 Sprüche statt 51.
+
+## [0.1.7] - 2026-12-28 17:47 UTC - Freies Spiel
+
+### Neu
+
+- „Weiterspielen“ führt nach einem gelösten Rätsel ins freie Spiel, mit so vielen weiteren Rätseln, wie du willst, in vier Schwierigkeiten: leicht, mittel, schwer und ein Wunsch offen.
+- Unter derselben Nummer bekommen alle dasselbe Rätsel, und auch freie Rätsel kannst du teilen. Für Kalender und Serie zählen sie nicht.
+
+## [0.1.6] - 2026-12-28 17:44 UTC - Klarere Regeln
+
+### Geändert
+
+- In den Regeln steht jetzt, dass alle Wünsche zählen, wenn jemand mehrere hat.
+
+## [0.1.5] - 2026-12-28 17:44 UTC - Links zum richtigen Rätsel
+
+### Geändert
+
+- Der Link im kopierten Ergebnis öffnet jetzt das Rätsel von diesem Tag, auch wenn deine Freunde ihn erst später antippen.
+- Lädst du die Seite neu, bleibt das Spiel bei dem vergangenen Tag, den du gerade spielst.
+
+## [0.1.4] - 2026-12-28 17:39 UTC - Kalender mit Statistik
+
+### Neu
+
+- Tipp auf das Datum, und ein Kalender zeigt alle gelösten, angefangenen und offenen Tage. Tipp auf einen Tag, um sein Rätsel zu spielen.
+- Darunter stehen die Zahl der gelösten Tage, deine Bestzeit ohne Tipps und deine längste Serie.
+
+## [0.1.3] - 2026-12-28 17:33 UTC - Tipps, die erklären
+
+### Geändert
+
+- Ein Tipp setzt nicht mehr sofort jemanden hin. Er markiert zuerst die Wünsche, die weiterhelfen, und „Auflösen“ zeigt dann, was daraus folgt. Beides zusammen zählt als ein Tipp.
+- Lässt ein Tipp für jemanden mehrere Tische übrig, sind sie beim Antippen der Person markiert.
+- Mittwochs und sonntags helfen Tipps auch dabei, den offenen Wunsch zu finden.
+
+## [0.1.2] - 2026-12-28 08:32 UTC - Installieren und offline spielen
+
+### Neu
+
+- Du kannst das Spiel als App installieren, mit Kevin als Symbol. Sie ist eine eigene App neben anderen Spielen von derselben Adresse.
+- Das Spiel läuft auch ohne Netz.
+- Gibt es eine neue Version, kannst du sie über einen Hinweis gleich laden.
+- Bleibt das Spiel über Mitternacht offen, kommt das neue Rätsel von selbst, aber nie mitten in einem angefangenen.
+
+## [0.1.1] - 2026-12-28 08:13 UTC - Nicht neben Kevin
+
+### Geändert
+
+- Das Spiel heißt jetzt „Nicht neben Kevin“ statt „Sitzordnung“.
+- Kevin ist jetzt in jedem Rätsel dabei. Dadurch sind alle Rätsel neu, und der bisherige Spielstand ist weg.
+
+## [0.1.0] - 2026-12-28 08:03 UTC - Das Büro öffnet
+
+### Neu
+
+- Jeden Tag ein neues Logikrätsel, für alle dasselbe: Gib jedem einen Tisch, damit die Wünsche in Erfüllung gehen. Es gibt immer genau eine Lösung.
+- Von Montag bis Samstag wird es meist schwerer. Mittwochs und sonntags bleibt genau ein Wunsch offen, und du findest heraus, welcher.
+- Setz alle per Tippen oder Ziehen an ihre Tische, hak Wünsche ab, nimm Züge zurück und hol dir einen Tipp, wenn du nicht weiterkommst.
+- Die Pfeile führen zu vergangenen Tagen, zurück bis zum 1. Dezember 2026. Dein Spielstand bleibt im Browser gespeichert.
+- Nach dem Lösen siehst du Zeit, Versuche, Tipps und Tage in Folge und kannst das Ergebnis zum Teilen kopieren.
+- Auf Deutsch und Englisch, für Handy und Computer, in Hell und Dunkel.

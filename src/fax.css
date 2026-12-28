@@ -372,6 +372,10 @@
   .days button {
     border-radius: 0;
   }
+  #versions details {
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+  }
   dialog .days button:disabled {
     background: none;
     border-color: transparent;

@@ -23,6 +23,15 @@
       <h1 id="title"></h1>
       <nav>
         <button id="help" type="button"></button>
+        <button id="open-changelog" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 9.500v5h3.500L17 19V5L7.500 9.500zM8 15l1.500 5h3L11 16.500M20 9.500q1.500 2.500 0 5"
+            />
+          </svg>
+          <span></span>
+          <b hidden></b>
+        </button>
         <button id="open-styles" type="button" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -87,6 +96,7 @@
     <dialog id="won"></dialog>
     <dialog id="free" aria-labelledby="free-title"></dialog>
     <dialog id="styles" aria-labelledby="styles-title"></dialog>
+    <dialog id="changelog" aria-labelledby="changelog-title"></dialog>
     <dialog id="calendar" aria-labelledby="month"></dialog>
     <script type="module" src="./main.js"></script>
   </body>
