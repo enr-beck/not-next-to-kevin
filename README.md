@@ -76,3 +76,9 @@ Every push is checked. On `main`, the checked build is then published.
 New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all three.
 
 **Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.
+
+## License
+
+[MIT](LICENSE): you may use, change and share everything here, including the characters and texts, as long as you keep the copyright notice.
+
+The fonts are not part of that. Barlow, Barlow Semi Condensed, Caveat Brush, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.

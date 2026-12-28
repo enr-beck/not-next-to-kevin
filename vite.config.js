@@ -3,6 +3,27 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 
+/* Puts licenses.txt into the build: our own license and those of all dependencies, which are the fonts.
+   They may only be passed on together with their copyright and license. */
+const licenses = {
+  name: 'licenses',
+  apply: 'build',
+  generateBundle() {
+    const read = (file) => readFileSync(path.join(import.meta.dirname, file), 'utf8').trim();
+    /* Fonts under the same license share its text, only the copyright at the top differs */
+    const groups = new Map();
+    for (const name of Object.keys(JSON.parse(read('package.json')).dependencies)) {
+      const [copyright, ...rest] = read(`node_modules/${name}/LICENSE`).split('\n\n');
+      const text = rest.join('\n\n');
+      groups.set(text, [...(groups.get(text) ?? []), `${name}\n${copyright}`]);
+    }
+    const line = `\n\n${'='.repeat(80)}\n\n`;
+    const parts = [...groups].map(([text, names]) => [...names, text].join('\n\n'));
+    const source = [`Not Next to Kevin\n\n${read('LICENSE')}`, ...parts].join(line) + '\n';
+    this.emitFile({ type: 'asset', fileName: 'licenses.txt', source });
+  },
+};
+
 /* Puts the service worker into the build, with the list of all files and a version made from their content.
    The same version is in the page, so that it notices when it is outdated (src/pwa.js). */
 const serviceWorker = {
@@ -37,5 +58,5 @@ export default defineConfig({
   build: { outDir: '../dist', emptyOutDir: true },
   /* Relative paths, so that the build also runs in a subfolder (GitHub Pages: /not-next-to-kevin/). */
   base: './',
-  plugins: [serviceWorker],
+  plugins: [licenses, serviceWorker],
 });
