@@ -177,13 +177,15 @@ nav button {
   padding-inline: 4px;
 }
 #plan {
+  --row-height: clamp(222px / var(--rows), 34.5vh / var(--rows), 128px);
+  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   background: repeating-conic-gradient(var(--carpet) 0 25%, var(--carpet-2) 0 50%) 0 0 / 28px 28px;
 }
 #plan > * {
   position: relative;
-  height: clamp(222px / var(--rows), 34.5vh / var(--rows), 128px);
+  height: var(--row-height);
   border-radius: 8px;
 }
 #plan .object {
@@ -618,8 +620,8 @@ textarea {
     position: sticky;
     top: 8px;
   }
-  #plan > * {
-    height: clamp(270px / var(--rows), 49.5vh / var(--rows), 150px);
+  #plan {
+    --row-height: clamp(270px / var(--rows), 49.5vh / var(--rows), 150px);
   }
   #requests {
     padding-top: 6px;
