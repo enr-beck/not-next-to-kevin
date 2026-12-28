@@ -46,7 +46,7 @@ The game can be installed as an app and then also runs offline:
 
 ## How it works
 
-There is no server. The language is the preferred one of your browser, or English if there is no translation. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
+There is no server. The language is the first one in your browser's list that has a translation, or else English. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
 
 A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. It does not rate Wednesdays and Sundays yet.
 
