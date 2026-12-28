@@ -16,6 +16,7 @@ This is an early prototype.
 - Tapping the date opens a calendar with solved and open days, your best time and your longest streak.
 - It usually gets harder from Monday (6 people) to Saturday (9 people).
 - On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
+- After a solved puzzle, free play offers as many more as you like, in four difficulties. They do not count for the calendar or the streak.
 - A hint first marks the wishes to look at. A second tap shows what follows from them.
 
 The game can be installed as an app and then also runs offline:
@@ -25,7 +26,7 @@ The game can be installed as an app and then also runs offline:
 
 ## How it works
 
-There is no server. The puzzle is computed from the date, and progress stays in the browser.
+There is no server. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
 
 A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. It does not rate Wednesdays and Sundays yet.
 
@@ -49,7 +50,7 @@ npm run dev
 | File                                  | Content                                                    |
 | ------------------------------------- | ---------------------------------------------------------- |
 | `src/rules.js`                        | People, weekdays and all kinds of wishes, without any text |
-| `src/puzzle.js`                       | Computes the puzzle of a day                               |
+| `src/puzzle.js`                       | Computes the daily and free puzzles                        |
 | `src/solver.js`                       | Counts solutions and rates the difficulty                  |
 | `src/hints.js`                        | Finds the next step and the wishes that explain it         |
 | `src/lang/`                           | All texts, one file per language                           |
