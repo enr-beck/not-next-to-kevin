@@ -448,6 +448,12 @@ function render() {
   /* Free puzzles have no weekday, there the colours change with the number. */
   document.documentElement.dataset.weekday = free ? number % 7 : weekday(day);
   renderWindows();
+  $('edges').innerHTML = style.edges(puzzle.room, {
+    selected,
+    cell: game.seats[selected],
+    formula: game.won ? t.formulas.won : selected ? t.formulas.who(name(selected)) : t.formulas.all,
+    nowhere: t.formulas.nowhere,
+  });
   $('windows').ariaLabel = t.window;
   $('plan').ariaLabel = t.plan;
   $('plan').style.setProperty('--cols', cols);

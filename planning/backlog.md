@@ -4,11 +4,10 @@ Ideas that are not decided yet. Nothing here is promised.
 
 ## Art styles
 
-The game has three: stationery, classic and paper collage. Further ideas, the most promising first:
+The game has four: stationery, classic, paper collage and spreadsheet. Further ideas, the most promising first:
 
 | Style          | Idea                                                                                                                                        | Good to know                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Spreadsheet    | The office lies in a sheet with column letters, row numbers and a formula bar. People are made of coloured cells, wishes are cell comments. | Looks like work from a distance. Rows are easier to see than in any other style.            |
 | Fax machine    | Black and white on thermal paper with a coarse screen, stripes and a fax header. Wishes are forms and get a stamp once they are ticked off. | Without colours, people have to be told apart by hair and belongings.                       |
 | Cross-stitch   | Everything is embroidered on fabric, like a picture in Gisela's living room.                                                                | Small belongings get coarse.                                                                |
 | Pixel art      | An office on a computer of the nineties, every wish in a window of its own.                                                                 | There is a mockup. Faces have to be set by hand, belongings blur, the font is hard to read. |

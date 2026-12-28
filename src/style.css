@@ -585,7 +585,7 @@ dd {
 /* Each sample keeps the look of its own style, whichever is chosen. */
 .samples {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 dialog .samples button {
@@ -614,12 +614,18 @@ dialog .samples button {
 .sample.collage {
   background: repeating-conic-gradient(#4c52a3 0 25%, #454a97 0 50%) 0 0 / 44px 44px;
 }
+.sample.spreadsheet {
+  background:
+    linear-gradient(#c3cbc7 1px, transparent 0) 0 0 / 34px 17px,
+    linear-gradient(90deg, #c3cbc7 1px, transparent 0) 0 0 / 34px 17px,
+    #ffffff;
+}
 .sample svg {
-  width: 72%;
+  width: min(72%, 100px);
 }
 .sample svg + svg {
-  width: 88%;
-  margin-top: -20%;
+  width: min(88%, 122px);
+  margin-top: -28px;
 }
 /* Three choices side by side that look like one switch */
 .themes {

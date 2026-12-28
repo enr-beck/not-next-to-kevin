@@ -154,7 +154,19 @@ export default {
   followingFree: 'Nächstes Rätsel',
   chooseLevel: 'Schwierigkeit wählen',
   chooseStyle: 'Stil wählen',
-  styles: { pen: 'Büromaterial', classic: 'Klassisch', collage: 'Papier-Collage' },
+  styles: {
+    pen: 'Büromaterial',
+    classic: 'Klassisch',
+    collage: 'Papier-Collage',
+    spreadsheet: 'Tabellen\u00adkalkulation',
+  },
+  /* In the bar above the plan, only in the style of a spreadsheet */
+  formulas: {
+    all: '=NICHT(NEBEN("Kevin"))',
+    who: (name) => `=PLATZ("${name}")`,
+    nowhere: '#NV',
+    won: '=FEIERABEND()',
+  },
   theme: 'Helligkeit',
   themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' },
   toToday: 'Zum Tagesrätsel',
