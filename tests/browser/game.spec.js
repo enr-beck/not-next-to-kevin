@@ -177,6 +177,19 @@ test('drag someone to a desk and back off the plan', async ({ page }) => {
   await expect(tray(page, who)).toHaveCount(1);
 });
 
+test('the first translated language of the browser counts until another is chosen', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'languages', { get: () => ['fr-FR', 'de-DE', 'en'] }),
+  );
+  await start(page, '2027-01-02');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.locator('#language').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
 test('language, other days, ticks, and nothing is wider than the screen', async ({ page }) => {
   await start(page, '2027-01-02');
   await page.locator('#language').click();

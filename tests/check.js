@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { desk } from '../src/art.js';
-import { jokeOf, languages } from '../src/lang/index.js';
+import { jokeOf, languages, preferredLanguage } from '../src/lang/index.js';
 import {
   FIRST_DAY,
   LEVELS,
@@ -279,6 +279,15 @@ function checkJokes({ jokes, names, objects }, code) {
 }
 
 assert.equal(new Set([undefined, ...PEOPLE].map(desk)).size, PEOPLE.length + 1, 'own desks');
+
+for (const [tags, code] of [
+  [['de-AT', 'en'], 'de'],
+  [['en-GB', 'de'], 'en'],
+  [['fr-FR', 'fr', 'de-DE', 'en'], 'de'],
+  [['fr', 'it'], 'en'],
+  [[], 'en'],
+])
+  assert.equal(preferredLanguage(tags), code, `language for ${tags}`);
 
 const all = Object.entries(languages);
 for (const [code, t] of all) {

@@ -21,7 +21,3 @@ The game has three: stationery, classic and paper collage. Further ideas, the mo
 A new style draws the shapes of the existing drawings again (`src/redraw.js`) and is added in
 `src/styles.js`. That should work for all of them except isometric, and perhaps clay. It has to work
 on a phone, in light and dark mode, and keep all movement.
-
-## Language
-
-- **Use all preferred languages of the browser:** On the first visit `src/main.js` only looks at the first one (`navigator.language`). Someone with French before German gets English. With `navigator.languages`, the first one that has a translation would win.
