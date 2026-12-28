@@ -96,7 +96,7 @@ test('drag someone to a desk and back off the plan', async ({ page }) => {
 test('language, other days, ticks, and nothing is wider than the screen', async ({ page }) => {
   await start(page, '2027-01-02');
   await page.locator('#language').click();
-  await expect(page.locator('h1')).toHaveText('Seating Plan');
+  await expect(page.locator('h1')).toHaveText('Not Next to Kevin');
   await page.locator('[data-wish="0"]').check();
   await page.locator('#previous').click();
   await expect(page.locator('#weekday')).toContainText('Friday');

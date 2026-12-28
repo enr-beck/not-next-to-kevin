@@ -36,6 +36,7 @@ for (let i = 0; i < DAYS; i++) {
   const open = plan.open ? 1 : 0;
   assert.equal(p.number, i + 1);
   assert.equal(p.staff.length, plan.people);
+  assert.ok(p.staff.includes('kevin'), `${day}: Kevin is there`);
   const found = solutions(p.staff, p.room, p.wishes, open);
   assert.equal(found.length, 1, `${day}: exactly one solution`);
   assert.equal(found[0].broken, open, `${day}: open wishes`);

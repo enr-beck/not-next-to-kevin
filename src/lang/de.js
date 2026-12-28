@@ -8,7 +8,7 @@ const number = ['keinen', 'genau einen', 'genau zwei', 'genau drei'];
 const side = { left: 'links', right: 'rechts' };
 
 export default {
-  title: 'Sitzordnung',
+  title: 'Nicht neben Kevin',
   languageName: 'Deutsch',
   names: {
     kevin: 'Kevin',
@@ -155,7 +155,7 @@ export default {
   look: 'Plan ansehen',
   close: 'Verstanden',
   shareText: (n, day, time, tries, hints) =>
-    `Sitzordnung ${n} (${day})\n${time} Min., ${tries === 1 ? '1 Versuch' : `${tries} Versuche`}, ${hints ? `${hints} ${hints === 1 ? 'Tipp' : 'Tipps'}` : 'ohne Tipp'}`,
+    `Nicht neben Kevin ${n} (${day})\n${time} Min., ${tries === 1 ? '1 Versuch' : `${tries} Versuche`}, ${hints ? `${hints} ${hints === 1 ? 'Tipp' : 'Tipps'}` : 'ohne Tipp'}`,
   help: [
     'Jeder bekommt einen Tisch, und alle haben Wünsche. Es gibt immer genau eine Lösung, du musst nie raten.',
     '<b>Neben</b> heißt links, rechts, davor oder dahinter. Schräg zählt nicht.',

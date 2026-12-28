@@ -1,6 +1,6 @@
-# Sitzordnung
+# Not Next to Kevin
 
-A daily logic puzzle about an office. Everyone gets a desk, everyone has wishes, and there is exactly one seating plan that works. In English the game is called _Seating Plan_, it starts in the preferred language of your browser.
+A daily logic puzzle about an office. Everyone gets a desk, everyone has wishes, and there is exactly one seating plan that works. It is available in English and German (_Nicht neben Kevin_) and starts in the preferred language of your browser, or in English if there is no translation.
 
 This is an early prototype.
 

@@ -42,7 +42,9 @@ function attempt(rnd, plan) {
   const desks = room.cells.flatMap((c, i) => (c === 'desk' ? [i] : []));
   if (desks.some((d) => !neighbours(d, room))) return null;
 
-  const people = rnd.shuffle(PEOPLE).slice(0, plan.people);
+  /* Kevin is always there, the game is named after him. */
+  const others = rnd.shuffle(PEOPLE.filter((p) => p !== 'kevin')).slice(0, plan.people - 1);
+  const people = rnd.shuffle(['kevin', ...others]);
   const seats = Object.fromEntries(people.map((p, i) => [p, desks[i]]));
   const all = rnd.shuffle(allWishes(people, room));
   const wishes = [];
@@ -96,7 +98,7 @@ function attempt(rnd, plan) {
 export function puzzleOf(day) {
   const plan = WEEK[weekday(day)];
   for (let n = 0; n < 2000; n++) {
-    const found = attempt(random(`sitzordnung/${VERSION}/${day}/${n}`), plan);
+    const found = attempt(random(`not-next-to-kevin/${VERSION}/${day}/${n}`), plan);
     if (found) return { day, number: numberOf(day), tries: n + 1, ...found };
   }
   throw new Error(`No puzzle for ${day}`);

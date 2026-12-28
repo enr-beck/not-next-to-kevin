@@ -12,7 +12,7 @@ const number = [
 ];
 
 export default {
-  title: 'Seating Plan',
+  title: 'Not Next to Kevin',
   languageName: 'English',
   names: {
     kevin: 'Kevin',
@@ -151,7 +151,7 @@ export default {
   look: 'Look at the plan',
   close: 'Got it',
   shareText: (n, day, time, tries, hints) =>
-    `Seating Plan ${n} (${day})\n${time} min, ${tries === 1 ? '1 attempt' : `${tries} attempts`}, ${hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : 'no hints'}`,
+    `Not Next to Kevin ${n} (${day})\n${time} min, ${tries === 1 ? '1 attempt' : `${tries} attempts`}, ${hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : 'no hints'}`,
   help: [
     'Everyone gets a desk, and everyone has wishes. There is always exactly one solution, so you never have to guess.',
     '<b>Next to</b> means left, right, in front or behind. Diagonal does not count.',

@@ -1,7 +1,7 @@
 /* Saves in this browser. Without storage the game still runs, it only forgets. */
 import { VERSION } from './puzzle.js';
 
-const PREFIX = 'sitzordnung.';
+const PREFIX = 'not-next-to-kevin.';
 const memory = {};
 
 export function load(key) {
