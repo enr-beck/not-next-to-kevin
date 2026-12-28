@@ -71,11 +71,5 @@ export const draw = redrawer((shape) => {
   return shape.stroke ? { ...area, svg: area.svg + lined(shape) } : area;
 });
 
-/* The title: one scrap per letter. The whole words stay words when they are read aloud. */
-export const title = (text) =>
-  text
-    .split(' ')
-    .map(
-      (word) => `<span aria-hidden="true">${[...word].map((c) => `<i>${c}</i>`).join('')}</span>`,
-    )
-    .join(' ');
+/* One scrap per letter */
+export { letters as title } from './redraw.js';

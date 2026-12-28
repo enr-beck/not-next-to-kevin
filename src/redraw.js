@@ -221,3 +221,13 @@ export function redrawer(shape) {
     return box.innerHTML;
   };
 }
+
+/* A title of single letters, for styles in which each looks different. The whole words stay words when
+   they are read aloud. */
+export const letters = (text) =>
+  text
+    .split(' ')
+    .map(
+      (word) => `<span aria-hidden="true">${[...word].map((c) => `<i>${c}</i>`).join('')}</span>`,
+    )
+    .join(' ');

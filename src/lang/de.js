@@ -164,6 +164,7 @@ export default {
     fax: 'Faxgerät',
     stitch: 'Kreuzstich',
     seventies: '70er-Büro',
+    clay: 'Knete',
   },
   /* In the bar above the plan, only in the style of a spreadsheet */
   formulas: {
