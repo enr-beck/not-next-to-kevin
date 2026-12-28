@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { languages } from '../src/lang/index.js';
 import { FIRST_DAY, addDays, localDay, numberOf, puzzleOf, weekday } from '../src/puzzle.js';
+import { nextStep, openWish } from '../src/hints.js';
 import { OBJECTS, PEOPLE, TYPES, WEEK, fulfilled, involved } from '../src/rules.js';
 import { difficulty, solutions } from '../src/solver.js';
 
 const DAYS = 366;
+const DAYS_WITH_HINTS = 56;
 
 /* Tries every seating without any shortcut, as an independent check of the solver. */
 function count(puzzle) {
@@ -28,6 +30,58 @@ function count(puzzle) {
   return n;
 }
 
+/* Every seating of a room, without any wish. */
+function seatings(people, desks) {
+  if (!people.length) return [{}];
+  const [who, ...rest] = people;
+  return desks.flatMap((d) =>
+    seatings(
+      rest,
+      desks.filter((x) => x !== d),
+    ).map((s) => ({ ...s, [who]: d })),
+  );
+}
+
+/* Follows the hints from an empty plan to the end. In smaller rooms it also tries every seating, to
+   see that each step really follows from exactly what the hint says. */
+function followHints(p, day) {
+  const sure = [];
+  const notes = {};
+  let openShown = false;
+  const desks = p.room.cells.flatMap((c, i) => (c === 'desk' ? [i] : []));
+  const every = p.staff.length < 8 ? seatings(p.staff, desks) : [];
+  for (let n = 0; ; n++) {
+    assert.ok(n < 30, `${day}: hints come to an end`);
+    const step = nextStep(p, sure, notes, openShown);
+    if (!step) break;
+    const { who, wishes, seated, noted } = step;
+    const agree = every.filter(
+      (s) =>
+        wishes.every((i) => fulfilled(p.wishes[i], s, p.room)) &&
+        seated.every((x) => s[x] === p.seats[x]) &&
+        noted.every((x) => notes[x].includes(s[x])),
+    );
+    if (!who) {
+      assert.ok(p.open && !openShown && wishes.includes(openWish(p)), `${day}: open wish`);
+      assert.equal(agree.length, 0, `${day}: the wishes contradict each other`);
+      openShown = true;
+      continue;
+    }
+    assert.ok(!wishes.includes(openWish(p)), `${day}: the open wish proves nothing`);
+    assert.ok(step.desks.includes(p.seats[who]), `${day}: ${who} can sit at the right desk`);
+    assert.ok(
+      agree.every((s) => step.desks.includes(s[who])),
+      `${day}: no other desk for ${who}`,
+    );
+    if (step.desks.length === 1) sure.push(who);
+    else {
+      assert.ok(!notes[who] || step.desks.length < notes[who].length, `${day}: something new`);
+      notes[who] = step.desks;
+    }
+  }
+  assert.deepEqual([...sure].sort(), [...p.staff].sort(), `${day}: hints solve the puzzle`);
+}
+
 const used = new Set();
 for (let i = 0; i < DAYS; i++) {
   const day = addDays(FIRST_DAY, i);
@@ -40,19 +94,19 @@ for (let i = 0; i < DAYS; i++) {
   const found = solutions(p.staff, p.room, p.wishes, open);
   assert.equal(found.length, 1, `${day}: exactly one solution`);
   assert.equal(found[0].broken, open, `${day}: open wishes`);
-  assert.deepEqual({ ...found[0].seats }, p.seats, `${day}: the solution that hints use`);
-  if (plan.level) assert.equal(difficulty(p.staff, p.room, p.wishes).level, plan.level, day);
+  assert.deepEqual({ ...found[0].seats }, p.seats, `${day}: the stored solution`);
+  if (plan.level) assert.equal(difficulty(p.staff, p.room, p.wishes), plan.level, day);
   for (const who of p.staff)
     assert.ok(
       p.wishes.some((w) => w.who === who),
       `${day}: ${who} has a wish`,
     );
-  assert.deepEqual([...p.hints].sort(), [...p.staff].sort());
   assert.deepEqual(
     p.staff,
     PEOPLE.filter((x) => p.staff.includes(x)),
     `${day}: order gives nothing away`,
   );
+  if (i < DAYS_WITH_HINTS) followHints(p, day);
   if (i < 14 && p.staff.length < 8) assert.equal(count(p), 1, `${day}: full search`);
   for (const w of p.wishes) used.add(w.type);
 }

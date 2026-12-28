@@ -133,10 +133,28 @@ export default {
   undo: 'Undo',
   reset: 'Clear',
   hint: 'Hint',
+  solveHint: 'Reveal',
   check: 'Check',
   wishesTitle: 'Wishes',
   tick: 'Tick off wish',
-  hinted: (name) => `${name} is now definitely in the right place.`,
+  list: (names) => names.join(', ').replace(/, ([^,]*)$/, ' and $1'),
+  where: (name, authors, n) =>
+    n
+      ? `Where can ${name} sit? Look at the marked ${n === 1 ? 'wish' : 'wishes'} from ${authors}.`
+      : `There is only one desk left for ${name}. Which one?`,
+  conflict: (authors, n) =>
+    n === 1
+      ? `Can the marked wish from ${authors} still come true?`
+      : `The marked wishes from ${authors} cannot all come true. Which one stays open?`,
+  alreadyRight: (names, n) => `${names} ${n === 1 ? 'is' : 'are'} already in the right place.`,
+  remember: (names) => `Remember the possible desks for ${names}.`,
+  hinted: (name, n) =>
+    `${name} is now definitely in the right place.${n ? ` The marked ${n === 1 ? 'wish leaves' : 'wishes leave'} no other desk.` : ''}`,
+  narrowed: (name, n) => `Only the ${n} marked desks are left for ${name}.`,
+  openFound: (name) => `One wish from ${name} stays open. All the others can come true.`,
+  staysOpen: 'Stays open.',
+  markedDesk: 'marked',
+  allRight: 'Everyone is in the right place. All that is left is to check.',
   wrong: (n) => (n === 1 ? 'One wish has not come true.' : `${n} wishes have not come true.`),
   wrongOpen: (n) => `${n} wishes have not come true, only one may stay open.`,
   wonTitle: 'Everyone is in the right place',
@@ -162,5 +180,6 @@ export default {
     'Somebody who wants to be “further left” or “closer to the window” need not be in the same row.',
     'On Wednesdays and Sundays <b>exactly one wish</b> stays open. You have to find out which.',
     'It usually gets harder from Monday to Saturday. Everyone gets the same puzzle each day.',
+    'A <b>hint</b> first shows you which wishes help. Tap “Reveal” to see what follows from them. If only some desks are left for somebody, they are marked when you tap that person.',
   ],
 };

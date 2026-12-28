@@ -80,15 +80,12 @@ function attempt(rnd, plan) {
   if (solutions(people, room, wishes, allowed)[0].broken !== allowed) return null;
   /* `people` is in the order of the desks. Shown like that it would give the solution away. */
   const staff = PEOPLE.filter((p) => people.includes(p));
-  const { level, order } = difficulty(people, room, wishes);
-  if (plan.level && level !== plan.level) return null;
-  const hints = [...order, ...staff].filter((p, i, a) => a.indexOf(p) === i);
+  if (plan.level && difficulty(people, room, wishes) !== plan.level) return null;
   return {
     ...plan,
     room,
     staff,
     seats,
-    hints: plan.open ? staff : hints,
     wishes: staff
       .flatMap((p) => wishes.filter((w) => w.who === p))
       .map((w) => ({ ...w, line: rnd.int(3) })),

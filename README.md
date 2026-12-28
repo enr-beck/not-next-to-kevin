@@ -14,6 +14,7 @@ This is an early prototype.
 - Everyone gets the same puzzle each day. The arrows lead to past days, back to 1 December 2026.
 - It usually gets harder from Monday (6 people) to Saturday (9 people).
 - On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
+- A hint first marks the wishes to look at. A second tap shows what follows from them.
 
 The game can be installed as an app and then also runs offline:
 
@@ -48,6 +49,7 @@ npm run dev
 | `src/rules.js`                        | People, weekdays and all kinds of wishes, without any text |
 | `src/puzzle.js`                       | Computes the puzzle of a day                               |
 | `src/solver.js`                       | Counts solutions and rates the difficulty                  |
+| `src/hints.js`                        | Finds the next step and the wishes that explain it         |
 | `src/lang/`                           | All texts, one file per language                           |
 | `src/art.js`                          | All drawings                                               |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
