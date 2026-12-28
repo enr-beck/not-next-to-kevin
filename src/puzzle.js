@@ -1,20 +1,11 @@
-/* Computes the puzzle of a day from its date, and those of the free play from their number. Changing anything here, in rules.js or in random.js
-   changes past puzzles too. Then raise VERSION, so that saved games of the old ones are dropped. */
-import {
-  OBJECTS,
-  PEOPLE,
-  ROWS,
-  WEEK,
-  allWishes,
-  fulfilled,
-  involved,
-  neighbours,
-} from './rules.js';
+/* Computes the puzzle of a day from its date, and those of the free play from their number. Past
+   puzzles must stay as they are, so anything new belongs into a new edition, see rules.js. */
+import { EDITIONS, PEOPLE, WEEK, allWishes, fulfilled, involved, neighbours } from './rules.js';
 import { random } from './random.js';
 import { difficulty, solutions } from './solver.js';
 
-export const VERSION = 1;
-export const FIRST_DAY = '2026-12-01';
+export const FIRST_DAY = EDITIONS[0].from;
+const LATEST = EDITIONS.at(-1);
 
 /* Days are plain texts such as 2026-12-28 and always the local date of the player. */
 const utc = (day) => Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
@@ -26,21 +17,50 @@ export const weekday = (day) => (new Date(utc(day)).getUTCDay() + 6) % 7;
 export const localDay = (d = new Date()) =>
   [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 
+const ROWS = 3;
 const MOST_PER_TYPE = 2;
 const MOST_PER_PERSON = 3;
 /* Two wishes about the same thing between the same people say (almost) the same. */
 const topic = (w) => {
-  const kind = { notNext: 'next', notRow: 'row', rightOf: 'leftOf', noWindow: 'window' };
+  const kind = {
+    notNext: 'next',
+    apart: 'next',
+    diagonal: 'next',
+    notRow: 'row',
+    rightOf: 'leftOf',
+    noWindow: 'window',
+    back: 'window',
+  };
   const about = w.object ?? w.side ?? '';
   return `${kind[w.type] ?? w.type.replace('noO', 'o').replace('noC', 'c')}:${about}:${involved(w).sort()}`;
 };
 
-function attempt(rnd, plan) {
-  const cells = ROWS * plan.cols;
-  const objects = rnd.shuffle(OBJECTS).slice(0, 3);
+/* Three objects and the desks, anywhere in the room. */
+function simpleRoom(rnd, plan, edition) {
+  const objects = rnd.shuffle(edition.small).slice(0, 3);
   const kinds = [...objects, ...Array(plan.people).fill('desk')];
-  while (kinds.length < cells) kinds.push('gap');
-  const room = { cols: plan.cols, cells: rnd.shuffle(kinds) };
+  while (kinds.length < ROWS * plan.cols) kinds.push('gap');
+  return { cols: plan.cols, cells: rnd.shuffle(kinds) };
+}
+
+/* Every third wide room is turned into a deep one with four rows, and every second room has a
+   meeting room. */
+function variedRoom(rnd, plan, edition) {
+  const size = ROWS * plan.cols;
+  const cols = plan.cols > ROWS && rnd.int(3) === 0 ? ROWS : plan.cols;
+  if (rnd.int(2)) return { ...simpleRoom(rnd, plan, edition), cols };
+  const left = rnd.int(size / cols) * cols + rnd.int(cols - 1);
+  const others = size - 2;
+  const objects = rnd.shuffle(edition.small).slice(0, Math.min(2, others - plan.people));
+  const kinds = [...objects, ...Array(plan.people).fill('desk')];
+  while (kinds.length < others) kinds.push('gap');
+  const cells = rnd.shuffle(kinds);
+  cells.splice(left, 0, 'meeting', 'meeting');
+  return { cols, cells };
+}
+
+function attempt(rnd, plan, edition) {
+  const room = (edition.rooms ? variedRoom : simpleRoom)(rnd, plan, edition);
   const desks = room.cells.flatMap((c, i) => (c === 'desk' ? [i] : []));
   if (desks.some((d) => !neighbours(d, room))) return null;
 
@@ -48,7 +68,7 @@ function attempt(rnd, plan) {
   const others = rnd.shuffle(PEOPLE.filter((p) => p !== 'kevin')).slice(0, plan.people - 1);
   const people = rnd.shuffle(['kevin', ...others]);
   const seats = Object.fromEntries(people.map((p, i) => [p, desks[i]]));
-  const all = rnd.shuffle(allWishes(people, room));
+  const all = rnd.shuffle(allWishes(people, room).filter((w) => edition.types.includes(w.type)));
   const wishes = [];
   const allowed = plan.open ? 1 : 0;
   const fits = (w) =>
@@ -96,9 +116,9 @@ function attempt(rnd, plan) {
 
 /* id: the date or the id of a free puzzle. It is the start of the random sequence, and the game is
    saved under it. */
-function generate(id, plan) {
+function generate(id, plan, edition) {
   for (let n = 0; n < 2000; n++) {
-    const found = attempt(random(`not-next-to-kevin/${VERSION}/${id}/${n}`), plan);
+    const found = attempt(random(`not-next-to-kevin/${edition.number}/${id}/${n}`), plan, edition);
     if (found) return { id, tries: n + 1, ...found };
   }
   throw new Error(`No puzzle for ${id}`);
@@ -107,20 +127,28 @@ function generate(id, plan) {
 export const puzzleOf = (day) => ({
   day,
   number: numberOf(day),
-  ...generate(day, WEEK[weekday(day)]),
+  ...generate(
+    day,
+    WEEK[weekday(day)],
+    EDITIONS.findLast((e) => e.from <= day),
+  ),
 });
 
 /* Free play: any number of puzzles, each as difficult as those of one weekday. */
 export const LEVELS = { easy: WEEK[0], medium: WEEK[3], hard: WEEK[5], open: WEEK[6] };
 
-/* The id never looks like a date. It is also what a link to the puzzle ends with. */
-export const freeId = (level, number) => `free-${level}-${number}`;
+/* The id never looks like a date. It is also what a link to the puzzle ends with. It names the
+   edition, except for the first one: free-easy-12, free2-easy-12. */
+export const freeId = (level, number, edition = LATEST.number) =>
+  `free${edition === 1 ? '' : edition}-${level}-${number}`;
 export function parseFree(id) {
-  const [, level, number] = /^free-([a-z]+)-([1-9]\d{0,5})$/.exec(id) ?? [];
-  return Object.hasOwn(LEVELS, level) ? { level, number: +number } : null;
+  const [, name, level, number] = /^free([2-9]?)-([a-z]+)-([1-9]\d{0,5})$/.exec(id) ?? [];
+  const edition = +name || 1;
+  if (!Object.hasOwn(LEVELS, level) || !EDITIONS[edition - 1]) return null;
+  return { level, number: +number, edition };
 }
-export const freePuzzle = (level, number) => ({
+export const freePuzzle = (level, number, edition = LATEST.number) => ({
   free: level,
   number,
-  ...generate(freeId(level, number), LEVELS[level]),
+  ...generate(freeId(level, number, edition), LEVELS[level], EDITIONS[edition - 1]),
 });

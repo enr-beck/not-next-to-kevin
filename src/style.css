@@ -192,7 +192,7 @@ nav button {
 }
 #plan > * {
   position: relative;
-  height: clamp(74px, 11.5vh, 128px);
+  height: clamp(222px / var(--rows), 34.5vh / var(--rows), 128px);
   border-radius: 8px;
 }
 #plan .object {
@@ -200,8 +200,11 @@ nav button {
   place-items: center;
   align-content: center;
 }
+#plan .meeting {
+  grid-column: span 2;
+}
 #plan .object svg {
-  height: calc(100% - 20px);
+  height: max(100% - 20px, 38px);
   width: 100%;
   max-height: 84px;
   filter: drop-shadow(3px 3px 0 #0003);
@@ -625,7 +628,7 @@ textarea {
     top: 8px;
   }
   #plan > * {
-    height: clamp(90px, 16.5vh, 150px);
+    height: clamp(270px / var(--rows), 49.5vh / var(--rows), 150px);
   }
   #requests {
     padding-top: 6px;
