@@ -274,6 +274,11 @@
     border-radius: 2px;
     background: var(--grain), light-dark(#edb545, #1d4a48);
   }
+  #versions details {
+    border-radius: 0;
+    background: var(--grain), var(--card);
+    clip-path: var(--cut);
+  }
   .themes {
     gap: 2px;
   }
@@ -288,11 +293,11 @@
 
 @media (max-width: 480px) {
   [data-style='collage'] #title {
-    font-size: 21px;
-    gap: 3px 6px;
+    font-size: 19px;
+    gap: 3px 5px;
   }
   [data-style='collage'] #title i {
-    padding: 2px 4px 3px;
+    padding: 2px 3px 3px;
   }
   [data-style='collage'] #plan span {
     font-size: 15px;

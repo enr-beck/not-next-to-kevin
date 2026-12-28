@@ -4,8 +4,11 @@ import '@fontsource/barlow-semi-condensed/latin-700.css';
 import './style.css';
 import './room.css';
 import './motion.css';
+import english from '../CHANGELOG.md?raw';
+import german from '../CHANGELOG.de.md?raw';
 import { desk, objects, person, punch } from './art.js';
 import { clock, showCalendar } from './calendar.js';
+import { markRead, parseChangelog, showChangelog, unread } from './changelog.js';
 import { jokeOf, languages, preferredLanguage } from './lang/index.js';
 import {
   FIRST_DAY,
@@ -424,6 +427,7 @@ function render() {
   $('reload').textContent = t.reload;
   $('help').textContent = t.rules;
   $('open-styles').ariaLabel = t.chooseStyle;
+  renderNews();
   $('language').textContent =
     t === languages.de ? languages.en.languageName : languages.de.languageName;
   $('language').lang = language === 'de' ? 'en' : 'de';
@@ -542,6 +546,28 @@ function render() {
 }
 
 /* --- Dialogs --- */
+
+/* A language without a changelog of its own shows the English one. */
+const changelogs = { en: parseChangelog(english), de: parseChangelog(german) };
+const spoken = () => (changelogs[language] ? language : 'en');
+/* On the very first visit everything is new, so nothing is worth pointing out. */
+if (!load('seenVersion') && !load('seenRules')) markRead(changelogs.en);
+
+function renderNews() {
+  const [, label, badge] = $('open-changelog').children;
+  const n = unread(changelogs[spoken()]).length;
+  label.textContent = t.changelog.title;
+  badge.textContent = n;
+  badge.hidden = !n;
+  $('open-changelog').ariaLabel = [t.changelog.title, n && t.changelog.count(n)]
+    .filter(Boolean)
+    .join(', ');
+}
+
+function openChangelog() {
+  showChangelog({ t, language, versions: changelogs[spoken()], spoken: spoken() });
+  renderNews();
+}
 
 function showRules() {
   $('rules').innerHTML = `<h2>${t.rules}</h2><ul>${t.help.map((x) => `<li>${x}</li>`).join('')}</ul>
@@ -736,6 +762,7 @@ $('free').onclick = (e) => {
   openFree(button.dataset.level, +button.dataset.number);
 };
 $('help').onclick = showRules;
+$('open-changelog').onclick = openChangelog;
 $('open-styles').onclick = showStyles;
 $('language').onclick = () => {
   language = language === 'de' ? 'en' : 'de';

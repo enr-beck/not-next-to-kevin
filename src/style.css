@@ -98,7 +98,25 @@ nav button {
   text-underline-offset: 4px;
 }
 
-#open-styles svg {
+#open-changelog {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#open-changelog b {
+  min-width: 22px;
+  padding: 3px 6px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font:
+    700 14px/16px Barlow,
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+:is(#open-changelog, #open-styles) svg {
+  flex: none;
   width: 26px;
   fill: none;
   stroke: currentColor;
@@ -582,6 +600,153 @@ dd {
 .levels [aria-current] {
   box-shadow: inset 0 0 0 3px var(--ink);
 }
+/* Only the versions scroll, so that the buttons below stay in view. */
+#changelog {
+  width: min(640px, calc(100vw - 32px));
+  overflow: hidden;
+}
+#changelog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#versions {
+  /* A darker card than other dialogs have at night, so that the colours of the kinds stay strong */
+  --card: light-dark(var(--paper), color-mix(in srgb, var(--paper) 45%, #0b0d10));
+  --added: light-dark(#1c6b3c, #7fdc9c);
+  --changed: light-dark(#2456a6, #a3c8ff);
+  --fixed: light-dark(#a63c12, #ffa884);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Fonts with a single weight stay as they are. */
+  font-synthesis-weight: none;
+}
+#versions h3,
+#versions h4,
+#versions h5 {
+  margin: 0;
+  font: 700 20px/1.15 var(--display);
+}
+#versions h3 {
+  padding-block: 12px 6px;
+}
+#versions h3:first-child {
+  padding-top: 0;
+}
+#versions h4 {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+#versions h5 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  font-size: 18px;
+}
+#versions details {
+  margin-bottom: 8px;
+  padding-inline: 12px;
+  border-radius: 6px;
+  background: var(--card);
+}
+#versions details[open] {
+  padding-bottom: 8px;
+}
+#versions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  margin-inline: -12px;
+  padding: 8px 14px 8px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+#versions summary::-webkit-details-marker {
+  display: none;
+}
+#versions summary:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -4px;
+}
+/* Points down once the version is open */
+#versions summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  rotate: -45deg;
+}
+#versions [open] > summary::after {
+  rotate: 45deg;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.facts b {
+  padding-inline: 6px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--card);
+}
+.kinds {
+  display: flex;
+  gap: 4px;
+}
+/* A kind has the same colour and icon in the closed and in the open version. */
+#versions .added {
+  --kind: var(--added);
+}
+#versions .changed {
+  --kind: var(--changed);
+}
+#versions .fixed {
+  --kind: var(--fixed);
+}
+#versions h5 {
+  color: var(--kind);
+}
+#versions i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--kind);
+  color: var(--card);
+}
+#versions i svg {
+  width: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#versions ul {
+  padding-inline-start: 28px;
+  list-style: disc;
+}
+#versions li {
+  padding-block: 3px;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+#changelog .month {
+  margin: 8px -8px -8px;
+}
 /* Each sample keeps the look of its own style, whichever is chosen. */
 .samples {
   display: grid;
@@ -709,6 +874,21 @@ textarea {
 }
 
 @media (max-width: 859px) {
+  #open-changelog span {
+    display: none;
+  }
+  /* There is no room next to the icon. */
+  #open-changelog {
+    position: relative;
+  }
+  #open-changelog b {
+    position: absolute;
+    top: 1px;
+    left: calc(100% - 20px);
+    min-width: 18px;
+    padding: 1px 4px;
+    font-size: 12px;
+  }
   #desktop {
     position: sticky;
     top: 0;
@@ -732,6 +912,9 @@ textarea {
   }
 }
 @media (max-width: 480px) {
+  h1 {
+    font-size: 27px;
+  }
   #tray span {
     display: none;
   }
@@ -742,10 +925,11 @@ textarea {
     font-size: 13px;
   }
   nav {
-    gap: 2px;
+    flex: none;
+    gap: 0;
   }
   nav button {
-    padding-inline: 6px;
+    padding-inline: 5px;
   }
 }
 @media (min-width: 860px) {

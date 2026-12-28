@@ -27,6 +27,7 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 - **Help with rows:** Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
 - **Sharing:** The copied result links to the puzzle of its day, so friends get the same one.
 - **Free play:** After a solved puzzle there are as many more as you like, in four difficulties. They do not count for the calendar or the streak.
+- **What's new:** The megaphone at the top lists all changes since the first version and counts those you have not read yet.
 - **A living office:** Everyone has their own things on their desk and their own reasons for their wishes. Outside the windows it is as late as on your clock, and the season follows the date. None of this has anything to do with the solution.
 
 ### Art styles
@@ -90,10 +91,13 @@ npm run dev
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.js`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
 | `src/calendar.js`                           | Calendar and statistics                                    |
+| `src/changelog.js`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.js`, `src/service-worker.js`       | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`             | The page and its interface                                 |
 
-Every push is checked, unless it only changes Markdown files. On `main`, the checked build is then published.
+All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
+
+Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published.
 
 New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all styles. If the game looks different afterwards, take the pictures in `docs` again.
 
