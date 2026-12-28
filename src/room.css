@@ -1,0 +1,268 @@
+/* The room itself: colours of the weekday, windows, carpet and shadows. */
+
+/* The names on the carpet are white. Both carpet colours need a contrast of at least 4.5 to that,
+   tests/browser/room.spec.js checks it. Monday, the first day, has the colours from style.css. */
+:root[data-weekday='1'] {
+  --carpet: light-dark(#2c6399, #234f7a);
+  --carpet-2: light-dark(#275889, #1e456b);
+  --frame: light-dark(#dcebf5, #0e1f30);
+}
+:root[data-weekday='2'] {
+  --carpet: light-dark(#4a7040, #3a5932);
+  --carpet-2: light-dark(#416438, #324e2b);
+  --frame: light-dark(#ebf1da, #16240f);
+}
+:root[data-weekday='3'] {
+  --carpet: light-dark(#7d4a78, #633a5f);
+  --carpet-2: light-dark(#70416b, #573253);
+  --frame: light-dark(#f5e5f2, #28152a);
+}
+:root[data-weekday='4'] {
+  --carpet: light-dark(#94591a, #734515);
+  --carpet-2: light-dark(#844e15, #653c11);
+  --frame: light-dark(#fdebcf, #2b1c0c);
+}
+:root[data-weekday='5'] {
+  --carpet: light-dark(#4d52a0, #3d417f);
+  --carpet-2: light-dark(#444990, #353970);
+  --frame: light-dark(#e6e7f9, #181a36);
+}
+:root[data-weekday='6'] {
+  --carpet: light-dark(#5a6672, #46505a);
+  --carpet-2: light-dark(#4f5a65, #3c454e);
+  --frame: light-dark(#eceff2, #181d22);
+}
+
+/* --- Windows --- */
+
+#windows {
+  --sky: #5fbbe6, #c4ecf5;
+  position: relative;
+  padding-block: 2px 7px;
+}
+#windows:is([data-weather='rain'], [data-weather='snow'], [data-weather='fog']) {
+  --sky: #93abb9, #d3dfe4;
+}
+#windows[data-light='dawn'] {
+  --sky: #7d9fd0, #ffc9a0;
+}
+#windows[data-light='dusk'] {
+  --sky: #4b4c8c, #f59a6b;
+}
+#windows[data-light='night'] {
+  --sky: #0f1a3c, #34487f;
+}
+#windows span,
+#windows b {
+  grid-row: 1;
+  position: relative;
+  height: clamp(30px, 4.8vh, 42px);
+  overflow: hidden;
+  border: 2px solid #7a4a22;
+  border-bottom-width: 4px;
+}
+#windows span {
+  grid-column: calc(var(--i) + 1);
+  background: linear-gradient(var(--sky));
+  box-shadow: 0 2px 3px #0004;
+}
+#windows .view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The bar in the middle */
+#windows span::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 1px);
+  width: 2px;
+  background: #7a4a22;
+}
+#windows .panes {
+  fill: #5d7380;
+}
+#windows:not([data-light='day']) .panes {
+  fill: #ffd97a;
+}
+#windows:is([data-light='dawn'], [data-light='dusk']) .scenery {
+  filter: brightness(0.75);
+}
+#windows[data-light='night'] :is(.scenery, .cloud) {
+  filter: brightness(0.42);
+}
+
+/* Weather. The layers are larger than the window by one tile and move by exactly one tile. */
+#windows i {
+  position: absolute;
+  inset: -48px -24px 0;
+  background-position-x: calc(var(--i) * 19px);
+}
+#windows .snow {
+  background-image:
+    radial-gradient(circle at 5px 8px, #fff 1.3px, transparent 1.8px),
+    radial-gradient(circle at 16px 20px, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 10px 34px, #fff 1.6px, transparent 2.1px),
+    radial-gradient(circle at 21px 43px, #fff 1.1px, transparent 1.6px);
+  background-size: 24px 48px;
+  animation: fall 7s linear infinite;
+}
+#windows .rain {
+  background-image:
+    linear-gradient(90deg, #eef8ffc0 1px, transparent 0),
+    linear-gradient(90deg, #eef8ff90 1px, transparent 0),
+    linear-gradient(90deg, #eef8ffc0 1px, transparent 0);
+  background-size: 24px 48px;
+  mask: repeating-linear-gradient(#000 0 7px, transparent 0 16px);
+  rotate: 8deg;
+  animation: fall 0.9s linear infinite;
+}
+#windows .leaves {
+  background-image:
+    radial-gradient(ellipse 2.6px 1.5px at 8px 10px, #d9822b 90%, transparent),
+    radial-gradient(ellipse 1.5px 2.4px at 30px 32px, #b9502a 90%, transparent);
+  background-size: 48px 48px;
+  animation: fall 6s linear infinite;
+}
+#windows .fog {
+  inset: 0;
+  background: linear-gradient(#ffffff40, #ffffffb0);
+}
+#windows[data-light='night'] .fog {
+  opacity: 0.35;
+}
+#windows .cloud {
+  animation: drift 40s ease-in-out infinite alternate;
+}
+
+#windows .garland {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+}
+#windows .bulbs {
+  animation: glow 3s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.3s);
+}
+
+/* The pigeon lands on the ledge outside, in front of the weather and behind the frame. */
+#windows b {
+  grid-column: var(--window);
+  border-color: transparent;
+  pointer-events: none;
+}
+#windows .pigeon {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  height: 58%;
+  animation: visit 75s linear infinite;
+}
+#windows .head {
+  animation: peck 2.6s ease-in-out infinite;
+  transform-origin: 16px 14px;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(-24px, 48px);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(26px);
+  }
+}
+@keyframes glow {
+  from {
+    opacity: 0.65;
+  }
+}
+@keyframes visit {
+  0%,
+  30% {
+    transform: translate(-60px, -60px);
+  }
+  32%,
+  52% {
+    transform: none;
+  }
+  54%,
+  100% {
+    transform: translate(160px, -70px);
+  }
+}
+@keyframes peck {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  72%,
+  82% {
+    transform: rotate(24deg);
+  }
+}
+
+/* --- Carpet and shadows --- */
+
+#plan {
+  --daylight: transparent;
+  border-radius: 3px;
+  padding-bottom: 5px;
+  /* The light from the windows ends above the names of the first row. */
+  background-image:
+    linear-gradient(var(--daylight), transparent 48px),
+    repeating-conic-gradient(var(--carpet) 0 25%, var(--carpet-2) 0 50%);
+  background-size:
+    auto,
+    28px 28px;
+  /* From the inside: the hem of the carpet, the shadow of the wall. From the outside: its thickness. */
+  box-shadow:
+    inset 0 0 0 3px var(--carpet-2),
+    inset 0 0 0 4px #ffffff59,
+    inset 0 9px 9px -6px #0006,
+    0 0 0 1px #0003,
+    0 2px 3px #0005;
+}
+#windows[data-light='day'] + #plan {
+  --daylight: #fff6d838;
+}
+#windows[data-light='dawn'] + #plan,
+#windows[data-light='dusk'] + #plan {
+  --daylight: #ffb98340;
+}
+#plan > :not(.gap) {
+  isolation: isolate;
+}
+#plan > :not(.gap)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 3% 12px 7%;
+  height: 20px;
+  background: radial-gradient(closest-side, #0006, transparent);
+}
+#plan .object::before {
+  inset-inline: 16% 10%;
+}
+#plan .object svg {
+  filter: drop-shadow(2px 3px 2px #0004);
+}
+/* The red of other outlines would not stand out on every carpet. */
+#plan :focus-visible {
+  outline-color: #fff;
+}
+
+@media (min-width: 860px) {
+  #windows span,
+  #windows b {
+    height: clamp(40px, 7.5vh, 62px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #windows * {
+    animation: none !important;
+  }
+}

@@ -2,6 +2,7 @@ import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-700.css';
 import './style.css';
+import './room.css';
 import './motion.css';
 import { desk, objects, person } from './art.js';
 import { clock, showCalendar } from './calendar.js';
@@ -23,6 +24,7 @@ import { calmly, throwParty } from './motion.js';
 import { adjacent, fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
+import { drawWindows, sceneOf } from './windows.js';
 
 const $ = (id) => document.getElementById(id);
 let today = localDay();
@@ -345,6 +347,10 @@ function renderStatus() {
   $('status').textContent = text;
 }
 
+/* The season is that of the puzzle, the time of day is always the real one. */
+const renderWindows = () =>
+  drawWindows($('windows'), sceneOf(puzzle.day ?? today, puzzle.id, new Date()), puzzle.room.cols);
+
 function render() {
   /* Rebuilding the buttons would lose the keyboard focus. */
   const focus = document.activeElement?.dataset;
@@ -381,7 +387,9 @@ function render() {
   /* Drawing again must not start blinking and steam from the beginning. */
   $('desktop').style.setProperty('--clock', `${-performance.now() / 1000}s`);
   $('room').classList.toggle('party', !!endParty);
-  $('windows').innerHTML = Array(cols).fill('<span></span>').join('');
+  /* Free puzzles have no weekday, there the colours change with the number. */
+  document.documentElement.dataset.weekday = free ? number % 7 : weekday(day);
+  renderWindows();
   $('windows').ariaLabel = t.window;
   $('plan').ariaLabel = t.plan;
   $('plan').style.setProperty('--cols', cols);
@@ -670,7 +678,10 @@ startServiceWorker(() => ($('update').hidden = false));
 
 /* Time only runs while the page is visible and no dialog is open. */
 setInterval(() => {
-  if (!document.hidden) checkDay();
+  if (!document.hidden) {
+    checkDay();
+    renderWindows();
+  }
   if (game.won || document.hidden || document.querySelector('dialog[open]')) return;
   game.seconds++;
   if (game.seconds % 5 === 0) persist();

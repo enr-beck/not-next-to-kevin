@@ -30,6 +30,7 @@ import {
 import { dayKey, save } from '../src/store.js';
 import { statistics } from '../src/calendar.js';
 import { difficulty, solutions } from '../src/solver.js';
+import { sceneOf } from '../src/windows.js';
 
 const DAYS = 366;
 const DAYS_WITH_HINTS = 56;
@@ -214,6 +215,31 @@ games.forEach((game, i) => save(dayKey(addDays(FIRST_DAY, i)), game));
 /* Free puzzles do not count. */
 save(dayKey(freeId('easy', 1)), won(10));
 assert.deepEqual(statistics('2026-12-08'), { solved: 6, best: 75, longest: 3 });
+
+/* The view out of the windows */
+const scene = (day, time) => sceneOf(day, day, new Date(`${day}T${time}`));
+for (const [day, season] of [
+  ['2026-12-01', 'winter'],
+  ['2027-02-28', 'winter'],
+  ['2027-03-01', 'spring'],
+  ['2027-06-01', 'summer'],
+  ['2027-11-30', 'autumn'],
+])
+  assert.equal(scene(day, '12:00').season, season, day);
+for (const [time, light] of [
+  ['03:00', 'night'],
+  ['08:00', 'dawn'],
+  ['12:00', 'day'],
+  ['16:30', 'dusk'],
+  ['19:00', 'night'],
+])
+  assert.equal(scene('2026-12-28', time).light, light, time);
+assert.equal(scene('2027-07-01', '19:00').light, 'day');
+assert.ok(scene('2027-01-06', '12:00').fairyLights && !scene('2027-01-07', '12:00').fairyLights);
+for (let i = 0; i < DAYS; i++) {
+  const { season, weather } = scene(addDays(FIRST_DAY, i), '12:00');
+  assert.ok(weather !== 'snow' || season === 'winter', 'snow only in winter');
+}
 
 const keys = (o, path = '') =>
   Object.entries(o).flatMap(([k, v]) =>
