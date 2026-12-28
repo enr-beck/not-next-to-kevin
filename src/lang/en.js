@@ -106,6 +106,8 @@ export default {
   openFound: (name) => `One wish from ${name} stays open. All the others can come true.`,
   staysOpen: 'Stays open.',
   markedDesk: 'marked',
+  tooEarly: (date) =>
+    `The puzzle of ${date} is not out yet where you are. Here is the one of today.`,
   allRight: 'Everyone is in the right place. All that is left is to check.',
   wrong: (n) => (n === 1 ? 'One wish has not come true.' : `${n} wishes have not come true.`),
   wrongOpen: (n) => `${n} wishes have not come true, only one may stay open.`,
@@ -142,7 +144,7 @@ export default {
     'The <b>window row</b> is at the top. A <b>corner</b> is one of the four corners of the whole room.',
     'A <b>row</b> runs from left to right, also across printers and gaps.',
     'Somebody who wants to be “further left” or “closer to the window” need not be in the same row.',
-    'On Wednesdays and Sundays <b>exactly one wish</b> stays open. You have to find out which.',
+    'If somebody has several wishes, <b>all of them</b> count. Only on Wednesdays and Sundays does <b>exactly one wish</b> in the whole office stay open. You have to find out which.',
     'It usually gets harder from Monday to Saturday. Everyone gets the same puzzle each day.',
     'A <b>hint</b> first shows you which wishes help. Tap “Reveal” to see what follows from them. If only some desks are left for somebody, they are marked when you tap that person.',
   ],

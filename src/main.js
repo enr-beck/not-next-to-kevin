@@ -5,7 +5,7 @@ import './style.css';
 import { desk, objects, person } from './art.js';
 import { clock, showCalendar } from './calendar.js';
 import { jokeOf, languages } from './lang/index.js';
-import { FIRST_DAY, addDays, localDay, puzzleOf, weekday } from './puzzle.js';
+import { FIRST_DAY, addDays, isDay, localDay, puzzleOf, weekday } from './puzzle.js';
 import { nextStep, openWish } from './hints.js';
 import { fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
@@ -58,7 +58,37 @@ function open(day) {
   selected = null;
   message = '';
   broken = game.won ? unfulfilled() : [];
+  updateAddress();
   render();
+}
+
+/* --- Address --- */
+
+const page = () => location.href.split(/[?#]/)[0];
+
+/* A shared link ends with the day of its puzzle, such as #2026-12-28. */
+function linkedDay() {
+  const day = location.hash.slice(1);
+  return /^\d{4}-\d\d-\d\d$/.test(day) && isDay(day) && day >= FIRST_DAY ? day : null;
+}
+
+/* Opens the day of the link, or today without one. */
+function openLink() {
+  const day = linkedDay();
+  const early = day > today;
+  open(day && !early ? day : today < FIRST_DAY ? FIRST_DAY : today);
+  /* In another time zone the day of a friend may not have begun yet. */
+  if (early) {
+    message = t.tooEarly(t.date(day));
+    render();
+  }
+}
+
+/* A reload stays on a past day. Today has no day in its address, so that a tab or bookmark
+   moves on with the days. */
+function updateAddress() {
+  const hash = puzzle.day === today ? '' : `#${puzzle.day}`;
+  if (location.hash !== hash) history.replaceState(null, '', page() + hash);
 }
 
 const unfulfilled = () =>
@@ -354,7 +384,7 @@ function shareText() {
   );
   /* Inside another page the address would be of no use to anyone. */
   const link =
-    window.top === window && location.protocol === 'https:' ? [location.href.split('#')[0]] : [];
+    window.top === window && location.protocol === 'https:' ? [`${page()}#${puzzle.day}`] : [];
   return [head, ...faces.slice(-6), ...link].join('\n');
 }
 
@@ -485,7 +515,10 @@ function checkDay() {
   const idle = game.won || !Object.keys(game.seats).length;
   today = now;
   if (wasToday && idle && !document.querySelector('dialog[open]')) open(today);
-  else render();
+  else {
+    updateAddress();
+    render();
+  }
   if ($('calendar').open) openCalendar();
 }
 document.addEventListener('visibilitychange', () => {
@@ -507,5 +540,10 @@ setInterval(() => {
   if (game.seconds % 5 === 0) persist();
 }, 1000);
 
-open(today < FIRST_DAY ? FIRST_DAY : today);
+/* A link can also arrive while the game is already open. */
+window.addEventListener('hashchange', () => {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  openLink();
+});
+openLink();
 if (!load('seenRules')) showRules();
