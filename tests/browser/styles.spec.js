@@ -24,7 +24,7 @@ const seat = async (page, who) => {
 };
 const kevin = (page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
-for (const style of ['classic', 'collage', 'spreadsheet'])
+for (const style of ['classic', 'collage', 'spreadsheet', 'stitch'])
   test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
     const errors = await start(page);
     await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
@@ -56,7 +56,7 @@ for (const style of ['classic', 'collage', 'spreadsheet'])
 test('every style blinks, and moves do not restart the snow', async ({ page }) => {
   await start(page);
   await seat(page, staff[0]);
-  for (const style of ['pen', 'classic', 'collage', 'spreadsheet']) {
+  for (const style of ['pen', 'classic', 'collage', 'spreadsheet', 'stitch']) {
     await choose(page, style);
     const names = await page
       .locator('.taken')
@@ -102,6 +102,54 @@ test('spreadsheet: the bar shows the cell of the selected person, other styles h
   expect(Math.abs(desk.x - letter.x)).toBeLessThan(2);
   expect(Math.abs(desk.y - number.y)).toBeLessThan(2);
 });
+
+/* The contrast of two colours, both also as variables of a style, at one place of the page.
+   Runs in the page. */
+const contrastOf = ({ selector, front, back }) => {
+  const el = document.querySelector(selector);
+  const canvas = document.createElement('canvas').getContext('2d');
+  const [a, b] = [front, back].map((color) => {
+    const probe = el.appendChild(document.createElement('i'));
+    probe.style.cssText = `color: ${color} !important; transition: none`;
+    canvas.fillStyle = getComputedStyle(probe).color;
+    probe.remove();
+    canvas.fillRect(0, 0, 1, 1);
+    const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
+      .map((v) => v / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  });
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
+
+for (const colorScheme of ['light', 'dark'])
+  test(`cross-stitch: text and seams are easy to see, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await start(page);
+    await choose(page, 'stitch');
+    const name = await page
+      .locator('#wishes label b')
+      .first()
+      .evaluate((el) => getComputedStyle(el).color);
+    const pairs = [
+      ['#plan', 'var(--ink)', 'var(--fabric)', 4.5],
+      ['body', 'var(--ink)', 'var(--stripe)', 4.5],
+      ['#title', 'var(--accent)', 'var(--stripe)', 4.5],
+      ['#wishes li', 'var(--soft)', 'var(--paper)', 4.5],
+      ['#wishes li', name, 'var(--paper)', 4.5],
+      ['#tools', 'var(--on-accent)', 'var(--accent)', 4.5],
+      ['#plan', 'var(--mark-edge)', 'var(--fabric)', 3],
+    ];
+    for (let day = 0; day < 7; day++) pairs.push([day, 'var(--yarn)', 'var(--fabric)', 3]);
+    for (const [place, front, back, least] of pairs) {
+      const weekday = typeof place === 'number';
+      if (weekday)
+        await page.evaluate((day) => (document.documentElement.dataset.weekday = day), place);
+      const selector = weekday ? '#plan' : place;
+      const contrast = await page.evaluate(contrastOf, { selector, front, back });
+      expect(contrast, `${front} on ${back} at ${place}`).toBeGreaterThanOrEqual(least);
+    }
+  });
 
 for (const colorScheme of ['light', 'dark'])
   test(`spreadsheet: all text is readable on every weekday, ${colorScheme}`, async ({ page }) => {
@@ -149,7 +197,7 @@ test('an unknown style in the save becomes the default', async ({ page }) => {
   const errors = await start(page);
   await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
   await page.locator('#open-styles').click();
-  await expect(page.locator('.samples svg')).toHaveCount(8);
+  await expect(page.locator('.samples svg')).toHaveCount(10);
   expect(errors).toEqual([]);
 });
 

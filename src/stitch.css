@@ -1,0 +1,282 @@
+/* Cross-stitch: the office is embroidered on fabric and hangs in a wooden frame on Gisela's wallpaper.
+   The wishes are sewn on. */
+
+:root[data-style='stitch'] {
+  --wall: light-dark(#d9e2d0, #20292a);
+  --stripe: light-dark(#cfdac4, #263132);
+  --ink: light-dark(#3a2326, #f5ebd8);
+  --paper: light-dark(#fbf5e7, #33434a);
+  --paper-edge: transparent;
+  --soft: light-dark(#62494a, #cfc9b8);
+  --frame: transparent;
+  --accent: light-dark(#b0202f, #ff9d95);
+  --on-accent: light-dark(#ffffff, #331114);
+  --display: 'Bree Serif', Georgia, serif;
+  --fabric: light-dark(#f8f1e0, #1b2631);
+  --mark: light-dark(#f7cf6fb0, #ffd45c40);
+  --mark-edge: light-dark(#9a5f00, #ffd45c);
+  --hole: light-dark(#cbbd9c, #374653);
+  --wood: light-dark(#8a5a34, #7a5236);
+  /* The colour of the weekday as thread. The carpets are too dark for dark fabric. */
+  --yarn: light-dark(var(--carpet), color-mix(in srgb, var(--carpet) 45%, #f5ebd8));
+  /* Fabric for cross-stitch has a hole at every corner of a stitch. */
+  --weave: radial-gradient(circle, var(--hole) 0.7px, transparent 1px) 0 0 / 5px 5px;
+  /* Only stripes, because the plan scrolls over the page on a phone and must not show a seam. */
+  --wallpaper: repeating-linear-gradient(
+    90deg,
+    var(--wall) 0 22px,
+    var(--stripe) 0 25px,
+    var(--wall) 0 28px,
+    var(--stripe) 0 44px
+  );
+}
+
+[data-style='stitch'] {
+  body {
+    background: var(--wallpaper) 50% 0 / 44px 100%;
+  }
+  h1,
+  h2,
+  button,
+  #day b,
+  .face b,
+  .levels b,
+  dd {
+    font-family: var(--display);
+    font-weight: 400;
+  }
+  .stitched {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    svg {
+      --stitch: 4px;
+      width: calc(var(--stitches) * var(--stitch));
+      overflow: visible;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 0.4;
+      stroke-linecap: round;
+    }
+    svg:last-child {
+      stroke: light-dark(#1f5a78, #8fcbe8);
+    }
+  }
+
+  /* --- The room --- */
+
+  #desktop {
+    background: var(--wallpaper) 50% 0 / 44px 100%;
+  }
+  #room {
+    border-radius: 0;
+    background: var(--weave), var(--fabric);
+    box-shadow:
+      0 0 0 1px #0005,
+      0 0 0 6px var(--wood),
+      0 0 0 7px #0006,
+      0 5px 9px 5px #0005;
+  }
+  #windows span {
+    border: 2px solid var(--wood);
+    box-shadow: none;
+  }
+  #windows b {
+    border-width: 2px;
+  }
+  #windows span::after {
+    background: var(--wood);
+  }
+  /* Outside it is never as pale as the fabric, so nothing needs an edge there. */
+  #windows svg {
+    color-scheme: dark;
+  }
+  #windows .snow {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='48' stroke='%23fff' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M3 6l4 4m0-4l-4 4M14.500 18.500l3 3m0-3l-3 3M8 32l4 4m0-4l-4 4M19.500 41.500l3 3m0-3l-3 3'/%3E%3C/svg%3E");
+  }
+
+  #plan {
+    isolation: isolate;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* An embroidered border in the colour of the weekday. It is a mask, so that the colour can change. */
+  #plan::after {
+    --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' stroke='%23000' stroke-width='1.500' stroke-linecap='round'%3E%3Cpath d='M1 1l3 3m0-3l-3 3M6 6l3 3m0-3l-3 3M11 1l3 3m0-3l-3 3M16 6l3 3m0-3l-3 3'/%3E%3C/svg%3E");
+    --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' stroke='%23000' stroke-width='1.500' stroke-linecap='round'%3E%3Cpath d='M1 1l3 3m0-3l-3 3M6 6l3 3m0-3l-3 3M1 11l3 3m0-3l-3 3M6 16l3 3m0-3l-3 3'/%3E%3C/svg%3E");
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -6px -6px -5px;
+    height: auto;
+    background: var(--yarn);
+    mask:
+      var(--cross) 50% 0 / 14px 14px repeat-x,
+      var(--cross) 50% calc(100% + 7px) / 14px 14px repeat-x,
+      var(--down) 0 0 / 14px 14px repeat-y,
+      var(--down) calc(100% + 7px) 0 / 14px 14px repeat-y;
+    pointer-events: none;
+  }
+  #plan > :not(.gap)::before {
+    content: none;
+  }
+  #plan .object svg {
+    filter: none;
+  }
+  #plan span {
+    color: var(--ink);
+    font: 16px/18px var(--display);
+  }
+  .desk:not(.taken) {
+    opacity: 1;
+  }
+  .placing .desk:not(.taken) {
+    outline: 2px dashed var(--yarn);
+    outline-offset: -2px;
+    background: none;
+    box-shadow: none;
+  }
+  #plan .desk:is(.over, .selected, .marked) {
+    outline: 2px dashed var(--mark-edge);
+    outline-offset: -2px;
+    background: var(--mark);
+    box-shadow: none;
+  }
+  #plan > .row {
+    outline: 2px dashed var(--mark-edge);
+    outline-offset: -2px;
+    background: var(--mark);
+    box-shadow: none;
+  }
+  #plan :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+
+  /* --- Below and beside the plan --- */
+
+  #tray {
+    padding-top: 14px;
+  }
+  #tray span {
+    font-size: 14px;
+  }
+  #tray .selected {
+    border-radius: 0;
+    outline: 2px dashed var(--mark-edge);
+    outline-offset: -3px;
+    background: var(--mark);
+    color: var(--ink);
+  }
+  #tools button,
+  dialog button:not(.month button) {
+    border-radius: 3px;
+    outline: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent);
+    outline-offset: -5px;
+  }
+  #tools button:focus-visible,
+  dialog button:not(.month button):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* Patches of fabric, sewn on with a running stitch */
+  #wishes {
+    gap: 14px;
+  }
+  #wishes li {
+    --seam: light-dark(#b0202f, #ff9d95);
+    position: relative;
+    padding: 12px 16px 10px;
+    border-radius: 3px;
+    background: var(--paper);
+    box-shadow:
+      0 0 0 1px light-dark(#cbbd9c, #51646c),
+      0 2px 3px #0004;
+  }
+  #wishes li:nth-child(3n + 2) {
+    --seam: light-dark(#1f5a78, #8fcbe8);
+  }
+  #wishes li:nth-child(3n) {
+    --seam: light-dark(#3c6e35, #a5d694);
+  }
+  #wishes li::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 2px dashed var(--seam);
+    border-radius: 2px;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .face b {
+    font-size: 21px;
+  }
+  #wishes label b {
+    color: light-dark(#b0202f, #ffaaa2);
+  }
+  #wishes label b ~ b {
+    color: light-dark(#1f5a78, #9bd4ef);
+  }
+  #wishes i {
+    font-style: normal;
+  }
+  /* A wish is ticked off with a cross, of course. */
+  #wishes input {
+    appearance: none;
+    border: 1.5px solid var(--soft);
+    border-radius: 2px;
+    background: light-dark(#ffffff, #26323f);
+  }
+  #wishes input:checked {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke-width='4.500' stroke-linecap='round'%3E%3Cpath d='M4.500 15.500l11-11' stroke='%232f7d3a'/%3E%3Cpath d='M4.500 4.500l11 11' stroke='%234aa857'/%3E%3C/svg%3E"),
+      light-dark(#ffffff, #26323f);
+  }
+  #wishes .clue {
+    border-radius: 2px;
+    background: light-dark(#f9dc92, #5d4c1c);
+  }
+
+  /* --- Dialogs --- */
+
+  dialog {
+    --paper: light-dark(#ffffff, #3a4c57);
+    --soft: light-dark(#62494a, #dcd6c5);
+    border: 6px solid var(--wood);
+    border-radius: 0;
+    background: var(--weave), var(--fabric);
+  }
+  .team {
+    background: none;
+  }
+  .themes span {
+    border: 1px solid var(--soft);
+  }
+  dialog .days.days button:not(:focus-visible) {
+    outline: none;
+  }
+  .days button.solved {
+    background: light-dark(#3c6e35, #a5d694);
+    color: light-dark(#ffffff, #1c2c18);
+  }
+}
+
+@media (max-width: 480px) {
+  [data-style='stitch'] .stitched {
+    gap: 5px 9px;
+    svg {
+      --stitch: 2.6px;
+    }
+  }
+  [data-style='stitch'] #plan span {
+    font-size: 14px;
+  }
+}
+@media (min-width: 860px) {
+  /* Nothing scrolls below the plan here, and two sets of stripes would not line up. */
+  [data-style='stitch'] #desktop {
+    background: none;
+  }
+}

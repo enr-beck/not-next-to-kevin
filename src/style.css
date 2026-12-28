@@ -620,6 +620,12 @@ dialog .samples button {
     linear-gradient(90deg, #c3cbc7 1px, transparent 0) 0 0 / 34px 17px,
     #ffffff;
 }
+.sample.stitch {
+  color-scheme: light;
+  background:
+    radial-gradient(circle, #cdbf9f 0.7px, transparent 1px) 0 0 / 5px 5px,
+    #f8f1e0;
+}
 .sample svg {
   width: min(72%, 100px);
 }
