@@ -23,6 +23,7 @@ import { EDITIONS, OBJECTS, PEOPLE, TYPES, allWishes, fulfilled, involved } from
 import { dayKey, save } from '../src/store.js';
 import { statistics } from '../src/calendar.js';
 import { difficulty, openDifficulty, solutions } from '../src/solver.js';
+import { STEPS, TUTORIAL, lessonOf } from '../src/tutorial.js';
 import { sceneOf } from '../src/windows.js';
 
 const DAYS = 366;
@@ -250,6 +251,27 @@ assert.ok(scene('2027-01-06', '12:00').fairyLights && !scene('2027-01-07', '12:0
 for (let i = 0; i < DAYS; i++) {
   const { season, weather } = scene(addDays(FIRST_DAY, i), '12:00');
   assert.ok(weather !== 'snow' || season === 'winter', 'snow only in winter');
+}
+
+/* The introduction: one solution, no wish is there for nothing, and every step proves its desk. */
+{
+  const { staff, room, wishes, seats } = TUTORIAL;
+  assert.equal(count(TUTORIAL), 1, 'the introduction has exactly one solution');
+  assert.ok(wishes.every((w) => fulfilled(w, seats, room)));
+  const every = seatings(staff, [0, 1, 3]);
+  const placed = {};
+  STEPS.forEach((step, i) => {
+    assert.deepEqual(lessonOf(placed), { ...step, number: i + 1, wrong: false });
+    if (!step.who) return;
+    const agree = every.filter(
+      (s) =>
+        step.wishes.every((w) => fulfilled(wishes[w], s, room)) &&
+        Object.keys(placed).every((p) => s[p] === placed[p]),
+    );
+    assert.ok(agree.length && agree.every((s) => s[step.who] === seats[step.who]), step.id);
+    placed[step.who] = seats[step.who];
+  });
+  assert.ok(lessonOf({ kevin: 0 }).wrong);
 }
 
 const keys = (o, path = '') =>

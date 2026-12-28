@@ -262,6 +262,10 @@
   pointer-events: none;
   animation: draw-row 0.5s ease-out var(--delay) backwards;
 }
+/* Stays for a whole step of the introduction */
+#plan > .row.lesson {
+  animation: none;
+}
 #plan > .row::before {
   content: none;
 }

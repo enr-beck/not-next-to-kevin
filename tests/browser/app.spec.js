@@ -59,7 +59,7 @@ const version = (page) => page.locator('meta[name=version]').getAttribute('conte
 
 test('starts without a network and offers a new version', async ({ page, server }, testInfo) => {
   await page.goto(server.url);
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
   await waitForWorker(page);
   await expect(page.locator('#update')).toBeHidden();
 
@@ -94,7 +94,7 @@ test('starts without a network and offers a new version', async ({ page, server 
 
 test('an art style can be chosen without a network', async ({ page, server }) => {
   await page.goto(server.url);
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
   await waitForWorker(page);
   server.online = false;
   await page.locator('#open-styles').click();
@@ -106,7 +106,7 @@ test('an art style can be chosen without a network', async ({ page, server }) =>
 
 test('the manifest is complete and follows the language', async ({ page, server }) => {
   await page.goto(server.url);
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
   const manifest = async () => {
     const href = await page.locator('#manifest').evaluate((link) => link.href);
     return { href, ...(await (await page.request.get(href)).json()) };
@@ -141,7 +141,7 @@ test('the app has an identity of its own next to other games on the domain', asy
 test('the new day arrives by itself, but not in the middle of a puzzle', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-28T23:59:30') });
   await page.goto('/');
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
   await expect(page.locator('#weekday')).toContainText('Montag');
   await page.clock.runFor(60_000);
   await expect(page.locator('#weekday')).toContainText('Dienstag');

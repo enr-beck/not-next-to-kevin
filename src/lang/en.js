@@ -211,6 +211,41 @@ export default {
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     close: 'Close',
   },
+  tutorial: {
+    title: 'Introduction',
+    step: (n, all) => `Step ${n} of ${all}`,
+    welcome: [
+      'Everyone in the office has wishes about where to sit. You hand out the desks so that it all works.',
+      'New here? A small practice puzzle with three people shows you how it works in a minute. You can also find it later at the top, under “Rules”.',
+    ],
+    play: 'Play the introduction',
+    skip: 'Skip',
+    leave: 'On to the puzzle',
+    steps: {
+      row: {
+        text: 'Gisela wants to sit by the window, Yusuf in the same <b>row</b>. Rows run from left to right. Who is left for the desk at the bottom? Tap that person, then the desk.',
+        wrong:
+          'Gisela and Yusuf need both desks at the top, because a <b>row</b> runs from left to right, not from top to bottom. Put Kevin at the desk at the bottom.',
+      },
+      next: {
+        text: 'Kevin wants to sit <b>next to</b> Gisela. Next to means left, right, in front or behind. Diagonal does not count. Which desk is right for Gisela?',
+        wrong:
+          'From here Kevin is only diagonal, and diagonal is not <b>next to</b>. Put Gisela at the other desk at the top.',
+      },
+      all: {
+        text: 'Yusuf has two wishes, and <b>both count</b>: in the same row as Gisela, and not next to Kevin. The last desk fits both. Put Yusuf there.',
+        wrong:
+          'Yusuf has two wishes, and <b>both count</b>: in the same row as Gisela, and not next to Kevin. Put Yusuf at the other desk at the top.',
+      },
+      check: {
+        text: 'Everyone has a desk. Yusuf is in a row with Gisela and only diagonal to Kevin, so <b>both wishes</b> come true. Now tap “Check”.',
+      },
+    },
+    wonTitle: 'That is how it works',
+    won: 'Every wish came true, and you know the most important rules.',
+    after:
+      'The real puzzles have more people. If you get stuck, a hint helps. On Wednesdays and Sundays exactly one wish stays open, and a note above the wishes tells you so.',
+  },
   toToday: "To today's puzzle",
   newVersion: 'There is a new version.',
   reload: 'Reload',

@@ -2,6 +2,16 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.28] - 2026-12-28 22:45 UTC - Einführung
+
+### Neu
+
+- Eine Einführung für Neue: Ein kleines Übungsrätsel mit drei Personen erklärt Schritt für Schritt „neben“, „Reihe“ und mehrere Wünsche. Du kannst sie überspringen und findest sie jederzeit unter „Regeln“.
+
+### Geändert
+
+- Beim ersten Besuch bietet das Spiel die Einführung an, statt alle Regeln zu zeigen.
+
 ## [0.1.27] - 2026-12-28 22:29 UTC - Acht neue Kollegen
 
 ### Neu

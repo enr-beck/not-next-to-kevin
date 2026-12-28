@@ -15,7 +15,7 @@ const find = (fits) => {
 const start = async (page, id) => {
   await page.clock.install({ time: new Date('2026-12-28T12:00:00') });
   await page.goto(`/#${id}`);
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
 };
 const seat = async (page, who, cell) => {
   await page.locator(`#tray [data-who="${who}"]`).click();

@@ -4,6 +4,16 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.28] - 2026-12-28 22:45 UTC - Introduction
+
+### Added
+
+- An introduction for new players: a small practice puzzle with three people explains “next to”, “row” and several wishes step by step. You can skip it and find it at any time under “Rules”. ([#32](https://github.com/enr-beck/not-next-to-kevin/pull/32))
+
+### Changed
+
+- On the first visit the game offers the introduction instead of showing all the rules. ([#32](https://github.com/enr-beck/not-next-to-kevin/pull/32))
+
 ## [0.1.27] - 2026-12-28 22:29 UTC - Eight new colleagues
 
 ### Added
