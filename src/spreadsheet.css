@@ -1,0 +1,362 @@
+/* Spreadsheet: a window full of cells that looks like work from a distance. The wishes are comments. */
+
+:root[data-style='spreadsheet'] {
+  --wall: light-dark(#f3f5f4, #171b1e);
+  --ink: light-dark(#1d2429, #e9eef0);
+  --paper: light-dark(#ffffff, #2a3136);
+  --paper-edge: transparent;
+  --soft: light-dark(#4f5b63, #b9c4ca);
+  --frame: transparent;
+  --accent: light-dark(#17703f, #6fd79b);
+  --on-accent: light-dark(#ffffff, #0c2417);
+  --display: 'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif;
+  --bar: light-dark(#17703f, #10402a);
+  --cells: light-dark(#ffffff, #23292e);
+  --head: light-dark(#e6eae8, #30383d);
+  --line: light-dark(#c3cbc7, #4b565d);
+  --bad: light-dark(#b3261e, #ff9d92);
+}
+
+[data-style='spreadsheet'] {
+  body,
+  button,
+  textarea,
+  #plan span {
+    font-family: var(--display);
+  }
+  body {
+    font-size: 15px;
+  }
+  button {
+    font-size: 15px;
+  }
+  h1,
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  /* --- The bar of the window --- */
+
+  header {
+    --accent: #ffffff;
+    padding-block: 4px;
+    background: var(--bar);
+    box-shadow: 0 0 0 100vmax var(--bar);
+    clip-path: inset(0 -100vmax);
+    color: #fff;
+  }
+  #title {
+    font-size: 21px;
+  }
+  #title small {
+    font-size: 0.75em;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+  main {
+    padding-top: 6px;
+  }
+
+  /* --- The table --- */
+
+  #room {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--head);
+    box-shadow: none;
+  }
+  #edges {
+    display: contents;
+  }
+  /* The windows are pictures in the ribbon. */
+  #windows {
+    grid-area: 1 / 1 / auto / span 2;
+    padding: 4px 4px 4px 26px;
+    background: var(--paper);
+  }
+  #windows span,
+  #windows b {
+    border-width: 1px;
+  }
+  #windows span {
+    border-color: light-dark(#7d8790, #7d8790);
+    box-shadow: none;
+  }
+  #windows span::after {
+    width: 1px;
+    background: #7d8790;
+  }
+  .formula {
+    grid-area: 2 / 1 / auto / span 2;
+    display: flex;
+    align-items: center;
+    height: 26px;
+    background: var(--cells);
+    border-block: 1px solid var(--line);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .formula > * {
+    padding-inline: 8px;
+  }
+  .formula b {
+    width: 68px;
+    font-weight: 400;
+    text-align: center;
+  }
+  .formula i {
+    border-inline: 1px solid var(--line);
+    color: var(--soft);
+    font-family: Georgia, serif;
+  }
+  .formula span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .letters,
+  .numbers {
+    display: grid;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    color: var(--soft);
+  }
+  .letters {
+    grid-area: 3 / 2;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .numbers {
+    grid-area: 4 / 1;
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+  }
+  :is(.letters, .numbers) i {
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    border: 0 solid var(--line);
+  }
+  .letters i {
+    border-width: 0 0 1px 1px;
+  }
+  .numbers i {
+    border-width: 0 1px 1px 0;
+  }
+  :is(.letters, .numbers) .on {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  /* Every second row has a tint in the colour of the weekday. */
+  #plan {
+    --band: light-dark(
+      color-mix(in srgb, var(--carpet) 13%, var(--cells)),
+      color-mix(in srgb, var(--carpet) 34%, var(--cells))
+    );
+    grid-area: 4 / 2;
+    padding: 0;
+    border-radius: 0;
+    background: repeating-linear-gradient(
+      var(--cells) 0 var(--row-height),
+      var(--band) 0 calc(2 * var(--row-height))
+    );
+    box-shadow: none;
+  }
+  #plan > * {
+    border-radius: 0;
+  }
+  #plan > :not(.row) {
+    box-shadow: inset -1px -1px 0 var(--line);
+  }
+  #plan > :not(.gap)::before {
+    content: none;
+  }
+  #plan .object svg {
+    filter: none;
+  }
+  #plan span {
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .desk:not(.taken) {
+    opacity: 1;
+  }
+  /* The red corner of a cell with a comment */
+  .desk.taken {
+    background: linear-gradient(225deg, var(--bad) 6px, transparent 0) no-repeat;
+  }
+  /* Who moves away from Kevin leaves the cell where it is: this frame goes back by the same distance. */
+  #plan .desk.away {
+    background: none;
+    box-shadow: none;
+  }
+  #plan .desk.away::before {
+    content: '';
+    inset: 0;
+    height: auto;
+    translate: calc(var(--dx) * -8px) calc(var(--dy) * -5px);
+    background: linear-gradient(225deg, var(--bad) 6px, transparent 0) no-repeat;
+    box-shadow: inset -1px -1px 0 var(--line);
+  }
+  /* The dashes around copied cells */
+  .placing .desk:not(.taken) {
+    outline: 2px dashed var(--accent);
+    outline-offset: -4px;
+    background: none;
+  }
+  #plan .desk:is(.over, .marked, .selected) {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  #plan .desk.marked {
+    box-shadow: inset 0 0 0 2px light-dark(#a86a00, #ffd45c);
+    background: light-dark(#ffe89a, #ffd45c38);
+  }
+  /* The handle to fill further cells */
+  .desk.selected::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border: 1px solid var(--cells);
+    border-width: 1px 0 0 1px;
+  }
+  #plan > .row {
+    inset: calc(var(--row) * var(--row-height)) 0 auto;
+    height: var(--row-height);
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+  #plan :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+
+  /* --- Below and beside the table --- */
+
+  #tray button {
+    border-radius: 0;
+  }
+  #tray .selected {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--ink);
+  }
+  #status {
+    font-size: 15px;
+  }
+  #tools button,
+  dialog button:not(.month button) {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+  #tools #check,
+  dialog button.main.main {
+    border-color: transparent;
+  }
+
+  #wishes {
+    gap: 12px;
+  }
+  #wishes li {
+    --paper: light-dark(#ffffe4, #35352a);
+    --soft: light-dark(#55584a, #c9c9b4);
+    border: 1px solid light-dark(#6f7264, #7a7a62);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 light-dark(#0002, #0006);
+    background:
+      linear-gradient(225deg, var(--bad) 7px, transparent 0) no-repeat,
+      var(--paper);
+  }
+  .face b {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .face b::after {
+    content: ':';
+  }
+  /* Like the cells in a formula, every name in a wish has a colour of its own. */
+  #wishes label b {
+    color: light-dark(#1450b8, #9cc4ff);
+  }
+  #wishes label b ~ b {
+    color: light-dark(#a3206f, #ff9fd6);
+  }
+  #wishes i {
+    font-style: normal;
+  }
+  #wishes .clue {
+    border-radius: 0;
+    background: light-dark(#ffe08a, #5a4a12);
+  }
+  .broken,
+  #wishes em {
+    color: var(--bad);
+  }
+  #wishes .clue em {
+    color: light-dark(#8c1a13, #ffc8ba);
+  }
+
+  /* --- Dialogs --- */
+
+  dialog {
+    --paper: light-dark(#f3f5f4, #343d43);
+    --soft: light-dark(#4f5b63, #c6d0d5);
+    border: 1px solid light-dark(#7d8790, #7d8790);
+    border-radius: 4px;
+    background: light-dark(#ffffff, #23292e);
+  }
+  .team {
+    background: light-dark(
+      color-mix(in srgb, var(--carpet) 16%, var(--cells)),
+      color-mix(in srgb, var(--carpet) 34%, var(--cells))
+    );
+  }
+  .days button {
+    border-radius: 0;
+  }
+  .days button.solved {
+    background: light-dark(#17703f, #6fd79b);
+    color: light-dark(#ffffff, #0c2417);
+  }
+  .themes span {
+    border: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-style='spreadsheet'] .party .away::before {
+    animation: move-away 0.5s 1.6s backwards ease-in-out;
+  }
+}
+@media (max-width: 859px) {
+  /* The bars above the table take the height that the rows give up. */
+  [data-style='spreadsheet'] #plan {
+    --row-height: clamp(222px / var(--rows), 30vh / var(--rows), 128px);
+  }
+  [data-style='spreadsheet'] main {
+    padding-top: 0;
+  }
+}
+@media (max-width: 480px) {
+  [data-style='spreadsheet'] #title {
+    font-size: 17px;
+  }
+  [data-style='spreadsheet'] .formula {
+    height: 22px;
+  }
+  [data-style='spreadsheet'] #room {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+  [data-style='spreadsheet'] #windows {
+    padding-left: 22px;
+  }
+}

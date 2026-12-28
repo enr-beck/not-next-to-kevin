@@ -29,13 +29,13 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 - **Free play:** After a solved puzzle there are as many more as you like, in four difficulties. They do not count for the calendar or the streak.
 - **A living office:** Everyone has their own things on their desk and their own reasons for their wishes. Outside the windows it is as late as on your clock, and the season follows the date. None of this has anything to do with the solution.
 
-### Three art styles
+### Four art styles
 
 The game starts in stationery, and the palette at the top changes the style. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
 
-| Stationery                                                                         | Classic                                                         | Paper collage                                                |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) |
+| Stationery                                                                         | Classic                                                         | Paper collage                                                | Spreadsheet                                                            |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) | ![The same office in the cells of a table](docs/style-spreadsheet.png) |
 
 ### Installing
 
@@ -70,28 +70,29 @@ npm run dev
 | `npm run screenshots`  | Takes the pictures in this file again, after `npm run build`                        |
 | `npm run format`       | Formats the code                                                                    |
 
-| File                                  | Content                                                    |
-| ------------------------------------- | ---------------------------------------------------------- |
-| `src/rules.js`                        | People, weekdays and all kinds of wishes, without any text |
-| `src/puzzle.js`                       | Computes the daily and free puzzles                        |
-| `src/solver.js`                       | Counts solutions and rates the difficulty                  |
-| `src/hints.js`                        | Finds the next step and the wishes that explain it         |
-| `src/lang/`                           | All texts, one file per language, plus one for the jokes   |
-| `src/art.js`, `src/belongings.js`     | People, objects, and what everyone has on their desk       |
-| `src/windows.js`                      | View out of the windows: time of day, season and weather   |
-| `src/styles.js`                       | The art styles to choose from, and the default one         |
-| `src/redraw.js`                       | Draws the finished drawings again in another style         |
-| `src/pen.js`, `src/pen.css`           | Stationery, the default: pen and highlighters              |
-| `src/collage.js`, `src/collage.css`   | Paper collage                                              |
-| `src/room.css`                        | Colours of each weekday, windows, carpet and shadows       |
-| `src/motion.js`, `src/motion.css`     | All movement, and the party after a solved puzzle          |
-| `src/calendar.js`                     | Calendar and statistics                                    |
-| `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
-| `src/index.html`, `src/main.js`       | The page and its interface                                 |
+| File                                        | Content                                                    |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| `src/rules.js`                              | People, weekdays and all kinds of wishes, without any text |
+| `src/puzzle.js`                             | Computes the daily and free puzzles                        |
+| `src/solver.js`                             | Counts solutions and rates the difficulty                  |
+| `src/hints.js`                              | Finds the next step and the wishes that explain it         |
+| `src/lang/`                                 | All texts, one file per language, plus one for the jokes   |
+| `src/art.js`, `src/belongings.js`           | People, objects, and what everyone has on their desk       |
+| `src/windows.js`                            | View out of the windows: time of day, season and weather   |
+| `src/styles.js`                             | The art styles to choose from, and the default one         |
+| `src/redraw.js`                             | Draws the finished drawings again in another style         |
+| `src/pen.js`, `src/pen.css`                 | Stationery, the default: pen and highlighters              |
+| `src/collage.js`, `src/collage.css`         | Paper collage                                              |
+| `src/spreadsheet.js`, `src/spreadsheet.css` | Spreadsheet                                                |
+| `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
+| `src/motion.js`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
+| `src/calendar.js`                           | Calendar and statistics                                    |
+| `src/pwa.js`, `src/service-worker.js`       | Installable app, offline use and updates                   |
+| `src/index.html`, `src/main.js`             | The page and its interface                                 |
 
 Every push is checked, unless it only changes Markdown files. On `main`, the checked build is then published.
 
-New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all three. If the game looks different afterwards, take the pictures in `docs` again.
+New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all four. If the game looks different afterwards, take the pictures in `docs` again.
 
 **Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.
 

@@ -24,7 +24,7 @@ const seat = async (page, who) => {
 };
 const kevin = (page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
-for (const style of ['classic', 'collage'])
+for (const style of ['classic', 'collage', 'spreadsheet'])
   test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
     const errors = await start(page);
     await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
@@ -56,7 +56,7 @@ for (const style of ['classic', 'collage'])
 test('every style blinks, and moves do not restart the snow', async ({ page }) => {
   await start(page);
   await seat(page, staff[0]);
-  for (const style of ['pen', 'classic', 'collage']) {
+  for (const style of ['pen', 'classic', 'collage', 'spreadsheet']) {
     await choose(page, style);
     const names = await page
       .locator('.taken')
@@ -72,12 +72,84 @@ test('every style blinks, and moves do not restart the snow', async ({ page }) =
   }
 });
 
+test('spreadsheet: the bar shows the cell of the selected person, other styles have none', async ({
+  page,
+}) => {
+  await start(page);
+  await expect(page.locator('#edges')).toBeEmpty();
+  await choose(page, 'spreadsheet');
+  const { cols, cells } = puzzleOf(DAY).room;
+  const cell = page.locator('.formula b');
+  const formula = page.locator('.formula span');
+  await expect(page.locator('.letters i')).toHaveCount(cols);
+  await expect(page.locator('.numbers i')).toHaveCount(cells.length / cols);
+  await expect(formula).toHaveText('=NICHT(NEBEN("Kevin"))');
+
+  await page.locator('#tray [data-who="kevin"]').click();
+  await expect(cell).toHaveText('#NV');
+  await page.locator(`[data-cell="${seats.kevin}"]`).click();
+  await page.locator(`[data-cell="${seats.kevin}"]`).click();
+  const [column, row] = ['ABCDEF'[seats.kevin % cols], Math.floor(seats.kevin / cols) + 1];
+  await expect(cell).toHaveText(`${column}${row}`);
+  await expect(formula).toHaveText('=PLATZ("Kevin")');
+  await expect(page.locator('.letters .on')).toHaveText(column);
+  await expect(page.locator('.numbers .on')).toHaveText(`${row}`);
+  /* Letters and numbers stand exactly above and beside the cell. */
+  const box = (selector) => page.locator(selector).boundingBox();
+  const [desk, letter, number] = await Promise.all(
+    [`[data-cell="${seats.kevin}"]`, '.letters .on', '.numbers .on'].map(box),
+  );
+  expect(Math.abs(desk.x - letter.x)).toBeLessThan(2);
+  expect(Math.abs(desk.y - number.y)).toBeLessThan(2);
+});
+
+for (const colorScheme of ['light', 'dark'])
+  test(`spreadsheet: all text is readable on every weekday, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await start(page);
+    await choose(page, 'spreadsheet');
+    for (let day = 0; day < 7; day++) {
+      const contrasts = await page.evaluate((day) => {
+        document.documentElement.dataset.weekday = day;
+        const canvas = document.createElement('canvas').getContext('2d');
+        const luminance = (el, color) => {
+          const probe = el.appendChild(document.createElement('i'));
+          probe.style.cssText = `color: ${color} !important; transition: none`;
+          canvas.fillStyle = getComputedStyle(probe).color;
+          probe.remove();
+          canvas.fillRect(0, 0, 1, 1);
+          const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
+            .map((v) => v / 255)
+            .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const contrast = (selector, front, back) => {
+          const el = document.querySelector(selector);
+          const [a, b] = [front, back].map((color) => luminance(el, color));
+          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        };
+        const name = document.querySelector('#wishes label b');
+        return {
+          cells: contrast('#plan', 'var(--ink)', 'var(--cells)'),
+          band: contrast('#plan', 'var(--ink)', 'var(--band)'),
+          heads: contrast('#room', 'var(--soft)', 'var(--head)'),
+          jokes: contrast('#wishes li', 'var(--soft)', 'var(--paper)'),
+          names: contrast('#wishes li', getComputedStyle(name).color, 'var(--paper)'),
+          button: contrast('#tools', 'var(--on-accent)', 'var(--accent)'),
+          bar: contrast('header', '#fff', 'var(--bar)'),
+        };
+      }, day);
+      for (const [what, contrast] of Object.entries(contrasts))
+        expect(contrast, `${what} on weekday ${day}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
 test('an unknown style in the save becomes the default', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('not-next-to-kevin.style', '"comic"'));
   const errors = await start(page);
   await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
   await page.locator('#open-styles').click();
-  await expect(page.locator('.samples svg')).toHaveCount(6);
+  await expect(page.locator('.samples svg')).toHaveCount(8);
   expect(errors).toEqual([]);
 });
 
