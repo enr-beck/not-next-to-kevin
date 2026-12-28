@@ -1,0 +1,82 @@
+name: CI
+
+# Checks every push, except those that only change Markdown files. On main, exactly the build that was
+# checked is then published at https://enr-beck.github.io/not-next-to-kevin/
+on:
+  push:
+    branches: ['**']
+    paths: ['**', '!**/*.md']
+  # Only for PRs from forks (see "if"): for our own branches the push already checks the same state.
+  pull_request:
+    paths: ['**', '!**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push cancels the older one still running, only on main every run that has started is finished.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check puzzles and texts
+        run: npm test
+
+  browser:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      # Without --with-deps: ubuntu-latest already has the system packages needed, apt only costs time
+      - name: Install browser
+        run: npx playwright install --only-shell chromium
+      - name: Build and check in the browser
+        run: npm run test:browser
+      - name: Save screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Save build for publishing
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

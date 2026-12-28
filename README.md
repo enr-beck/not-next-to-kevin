@@ -1,10 +1,14 @@
 # Not Next to Kevin
 
+[![CI](https://github.com/enr-beck/not-next-to-kevin/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/not-next-to-kevin/actions/workflows/ci.yml)
+
 A daily logic puzzle about an office. Everyone gets a desk, everyone has wishes, and there is exactly one seating plan that works. It is available in English and German (_Nicht neben Kevin_) and starts in the preferred language of your browser, or in English if there is no translation.
 
 This is an early prototype.
 
 ## Playing
+
+**<https://enr-beck.github.io/not-next-to-kevin/>**
 
 - Tap someone and then a desk, or drag them there. Tapping two seated people swaps them.
 - Everyone gets the same puzzle each day. The arrows lead to past days, back to 1 December 2026.
@@ -41,5 +45,7 @@ npm run dev
 | `src/lang/`     | All texts, one file per language                           |
 | `src/art.js`    | All drawings                                               |
 | `src/main.js`   | The interface                                              |
+
+Every push is checked. On `main`, the checked build is then published.
 
 **Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. Then raise `VERSION` in `src/puzzle.js`.
