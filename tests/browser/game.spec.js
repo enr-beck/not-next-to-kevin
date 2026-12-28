@@ -35,6 +35,34 @@ for (const day of ['2026-12-28', '2027-01-02', '2027-01-03'])
     expect(errors).toEqual([]);
   });
 
+/* 1 January has a meeting room, 2 January also four rows. */
+for (const [day, rows] of [
+  ['2027-01-01', 3],
+  ['2027-01-02', 4],
+])
+  test(`the room of ${day} fits on the screen`, async ({ page }) => {
+    const errors = await start(page, day);
+    const puzzle = puzzleOf(day);
+    const { cols, cells } = puzzle.room;
+    expect(cells.length / cols).toBe(rows);
+    const meeting = page.locator('#plan .meeting');
+    await expect(meeting).toHaveCount(1);
+    const box = await meeting.boundingBox();
+    const desk = await page.locator('.desk').first().boundingBox();
+    expect(box.width).toBeCloseTo(2 * desk.width, 0);
+    /* Each desk is where the puzzle thinks it is. */
+    const plan = await page.locator('#plan').boundingBox();
+    for (const seat of Object.values(puzzle.seats)) {
+      const { x, y, width, height } = await cell(page, seat).boundingBox();
+      expect(Math.floor((x + width / 2 - plan.x) / width)).toBe(seat % cols);
+      expect(Math.floor((y + height / 2 - plan.y) / height)).toBe(Math.floor(seat / cols));
+    }
+    await solve(page, puzzle);
+    await page.locator('#check').click();
+    await expect(page.locator('#won')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
 test('a wrong plan shows the unhappy wishes, swapping two people fixes it', async ({ page }) => {
   await start(page, '2026-12-28');
   const puzzle = puzzleOf('2026-12-28');
@@ -102,7 +130,7 @@ test('a hint is over when the player finds the answer', async ({ page }) => {
 });
 
 test('on a day with an open wish the first hint is about that wish', async ({ page }) => {
-  await start(page, '2027-01-03');
+  await start(page, '2026-12-27');
   await page.locator('#hint').click();
   await expect(page.locator('#status')).toContainText('passen nicht alle zusammen');
   await page.locator('#hint').click();
@@ -225,6 +253,17 @@ test('free play goes on after the daily puzzle and stays out of the calendar', a
   expect(errors).toEqual([]);
 });
 
+test('free puzzles from before the new rooms stay as they were', async ({ page }) => {
+  await start(page, '2026-12-28');
+  await page.evaluate(() => (location.hash = '#free-easy-1'));
+  await expect(page.locator('#about')).toContainText('Freies Spiel 1');
+  await solve(page, freePuzzle('easy', 1, 1));
+  await page.locator('#check').click();
+  await expect(page.locator('#won')).toBeVisible();
+  await page.locator('#play-on').click();
+  await expect(page).toHaveURL('/#free2-easy-2');
+});
+
 test('a link opens a free puzzle, but leaves the own progress alone', async ({ page }) => {
   await start(page, '2026-12-28');
   await page.evaluate(() => (location.hash = '#free-hard-7'));
@@ -259,7 +298,7 @@ test.describe('shared link', () => {
     await page.locator('[data-level="easy"]').click();
     await solve(page, freePuzzle('easy', 1));
     await page.locator('#check').click();
-    await expect(page.locator('#result')).toHaveValue(new RegExp(`${home}#free-easy-1$`));
+    await expect(page.locator('#result')).toHaveValue(new RegExp(`${home}#free2-easy-1$`));
 
     /* The friend opens it two days later, in English. */
     const context = await browser.newContext({ locale: 'en-GB', serviceWorkers: 'block' });

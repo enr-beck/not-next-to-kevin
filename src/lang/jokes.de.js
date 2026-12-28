@@ -61,6 +61,21 @@ export default {
       'So bekomme ich allen Tratsch.',
       'Sonst reden die nie miteinander.',
     ],
+    back: [
+      'Da sieht mich keiner gähnen.',
+      'Im Bus saß ich auch immer hinten.',
+      'Von dort überblicke ich die Lage.',
+    ],
+    apart: [
+      'Der Sicherheitsabstand hat sich bewährt.',
+      'Ich kann das Kauen hören.',
+      'Wir hatten mal eine Fahrgemeinschaft.',
+    ],
+    diagonal: [
+      'Wie der Läufer beim Schach.',
+      'Geradeaus wäre mir zu direkt.',
+      'Ich mag es ein bisschen schief.',
+    ],
   },
   /* Whenever someone else makes a wish about Kevin */
   aboutKevin: {
@@ -108,6 +123,16 @@ export default {
       'Allein lassen kann man die mit Kevin nicht.',
       'Ich fange ab, was Kevin wirft.',
       'Kevin braucht Aufsicht, und ich brauche Unterhaltung.',
+    ],
+    apart: [
+      'Ich habe gemessen, wie weit sein Summen trägt.',
+      'Er wirft nicht weit, aber in alle Richtungen.',
+      'Sein Radius ist größer, als man denkt.',
+    ],
+    diagonal: [
+      'So trifft er mich nur über Bande.',
+      'Dann habe ich ihn im Augenwinkel. Das reicht.',
+      'Er lernt gerade Schach und braucht ein Vorbild.',
     ],
   },
   own: {
@@ -197,6 +222,21 @@ export default {
         'So bekomme ich von beiden Seiten Kekse.',
         'Ich bin der Belag.',
       ],
+      back: [
+        'In der Schule war das auch mein Stammplatz.',
+        'Da fällt das Kippeln nicht so auf.',
+        'Von da fliegt der Papierflieger am weitesten.',
+      ],
+      apart: [
+        'Das war der Kompromiss nach der Sache mit dem Kleber.',
+        'Ich soll Abstand halten. Es gibt eine Skizze.',
+        'Bis dahin reicht mein Niesen nicht. Getestet.',
+      ],
+      diagonal: [
+        'Schach kann ich nicht, aber schräg kann ich.',
+        'Zettel schnipse ich am besten über Eck.',
+        'Dann sieht man mich nur halb.',
+      ],
     },
     gisela: {
       window: ['Blasse Quittungen liest man nur bei Tageslicht.', 'Tageslicht ist steuerfrei.'],
@@ -231,6 +271,15 @@ export default {
         'Meine Brille braucht das Licht dringender.',
       ],
       between: ['Ich bin der Übertrag.', 'Dann stimmt die Bilanz auf beiden Seiten.'],
+      back: ['Abgerechnet wird zum Schluss.', 'Die letzte Zeile prüfe ich selbst.'],
+      apart: [
+        'Abstand ist die günstigste Versicherung.',
+        'Da wurde mit Filzstift ins Kassenbuch geschrieben.',
+      ],
+      diagonal: [
+        'Leere Felder streicht man bei uns auch schräg durch.',
+        'Querprüfung. Daher der Name.',
+      ],
     },
     yusuf: {
       window: [
@@ -271,6 +320,12 @@ export default {
         'Mein Arzt empfiehlt ein Helligkeitsupdate.',
       ],
       between: ['Ich bin der Router.', 'Irgendwer muss die beiden ja verbinden.'],
+      back: ['Das Backend ist mein Zuhause.', 'Da schaut mir keiner auf den Monitor.'],
+      apart: ['Außerhalb der Bluetooth-Reichweite, bitte.', 'Viren springen über. Schnupfen auch.'],
+      diagonal: [
+        'Kabel verlege ich grundsätzlich quer.',
+        'Das ist der beste Winkel für mein Funksignal.',
+      ],
     },
     ingrid: {
       window: ['Ich sehe gern, wer da kommt. Und mit wem.', 'Der Paketbote winkt so nett.'],
@@ -314,6 +369,12 @@ export default {
       ],
       closer: ['Ich melde das Wetter. Jemand muss es tun.', 'Ich erkenne Besuch am Parkverhalten.'],
       between: ['Ich verbinde.', 'Bitte bleiben Sie in der Leitung, beide.'],
+      back: ['Vorne saß ich lange genug.', 'Dort kommt jedes Gerücht irgendwann an.'],
+      apart: [
+        'Ich habe da etwas weitererzählt. Versehentlich.',
+        'Das Kichern hört man durchs Telefon.',
+      ],
+      diagonal: ['So höre ich mit, ohne hinzusehen.', 'Ein Seitenblick sagt mehr als zehn Anrufe.'],
     },
     bjoern: {
       window: [
@@ -363,6 +424,12 @@ export default {
         'Meine Zähne wirken im Tageslicht besser.',
       ],
       between: ['Ich vermittle. Gegen Provision.', 'Zwei Kontakte auf einen Schlag.'],
+      back: ['Das Beste kommt zum Schluss.', 'So wird mein Gang zum Tisch ein Auftritt.'],
+      apart: ['Mein Ego braucht eine Pufferzone.', 'Da wurde mein Preis gedrückt. Vor Kunden.'],
+      diagonal: [
+        'Meine Umsatzkurve verläuft genauso.',
+        'Ich komme gern von der Seite ins Gespräch.',
+      ],
     },
     aylin: {
       window: [
@@ -394,6 +461,12 @@ export default {
         'Ich sorge für den richtigen Abstand.',
         'Zentriert ist manchmal eben doch richtig.',
       ],
+      back: [
+        'Ich bin lieber Hintergrund als Vordergrund.',
+        'Nur von hinten sehe ich das Gesamtbild.',
+      ],
+      apart: ['Das ist die Schutzzone. Wie beim Logo.', 'Neongelbe Hemden strahlen ab.'],
+      diagonal: ['Diagonalen bringen Dynamik ins Bild.', '45 Grad sind ein sehr schöner Winkel.'],
     },
     dieter: {
       window: [
@@ -440,6 +513,15 @@ export default {
       ],
       closer: ['Bei mir spart Tageslicht am meisten.', 'Ich habe das ausgehandelt. Hart.'],
       between: ['Drei nehmen, zwei bezahlen.', 'So hole ich zwei Vergleichsangebote ein.'],
+      back: [
+        'Die Restposten stehen immer hinten.',
+        'Im Supermarkt greife ich auch immer nach hinten.',
+      ],
+      apart: ['Da werde ich ständig um Kleingeld gebeten.', 'Abstand kostet nichts.'],
+      diagonal: [
+        'Abkürzungen schonen die Schuhsohlen.',
+        'Schräg geschnitten sieht das Brot nach mehr aus.',
+      ],
     },
     chantal: {
       window: [
@@ -489,6 +571,15 @@ export default {
         'Selbstfürsorge. Es gibt einen Flyer dazu.',
       ],
       between: ['Ich moderiere.', 'Die beiden brauchen einen sicheren Raum. Mich.'],
+      back: [
+        'Gute Führung lässt anderen den Vortritt.',
+        'Von dort spüre ich die Stimmung im Raum.',
+      ],
+      apart: ['Wir respektieren unsere Komfortzonen.', 'Das hat die Mediatorin empfohlen.'],
+      diagonal: [
+        'Über Eck redet es sich weniger konfrontativ.',
+        'Das nimmt den Druck aus dem Blickkontakt.',
+      ],
     },
     timo: {
       window: [
@@ -526,6 +617,9 @@ export default {
         'Ich bin näher am Markt. Der ist da draußen.',
       ],
       between: ['Ich bin die Schnittmenge.', 'Sandwich-Content läuft gerade super.'],
+      back: ['Backstage entsteht der wahre Content.', 'Ich glaube an den Long Tail.'],
+      apart: ['Unsere Marken brauchen klare Abgrenzung.', 'Dort wird jedes Selfie gecrasht.'],
+      diagonal: ['Schräg ist mein Markenkern.', 'Von da ist mein Kamerawinkel perfekt.'],
     },
     svetlana: {
       window: [
@@ -557,6 +651,9 @@ export default {
       rightOf: ['Ergebnisse stehen rechts.', 'Nach rechts werden meine Prognosen besser.'],
       closer: ['Mein Bedarf an Lux ist dokumentiert.', 'Ich habe es priorisiert. Nach mir.'],
       between: ['Ich bin der Median.', 'Zwei Vergleichswerte sind das Minimum.'],
+      back: ['Unterm Strich sitzt man dort am besten.', 'Die Fußzeile wird unterschätzt.'],
+      apart: ['Der Effekt des Abstands ist signifikant.', 'Zu viele Störgrößen in der Umgebung.'],
+      diagonal: ['So verläuft auch meine Trendlinie.', 'Die Hauptdiagonale ist die wichtigste.'],
     },
     horst: {
       window: [
@@ -606,6 +703,12 @@ export default {
         'Ich will mein Rasenstück im Auge behalten.',
       ],
       between: ['Ich bin der Dübel.', 'Zwischen zwei Leuten zieht es nicht.'],
+      back: ['Da hört mich keiner schnarchen.', 'Da ist der Sicherungskasten nicht weit.'],
+      apart: ['Da fliegen Späne. Und Worte.', 'Meine Leiter braucht Platz zum Umfallen.'],
+      diagonal: [
+        'Eine Strebe setzt man auch schräg. Das hält.',
+        'Der Boden ist schief, das gleicht sich aus.',
+      ],
     },
     mei: {
       window: [
@@ -646,6 +749,12 @@ export default {
       ],
       closer: ['Meine Gummiente will raussehen.', 'Meine Priorität ist höher. Steht im Code.'],
       between: ['Ich bin die Schnittstelle.', 'In Klammern fühle ich mich sicher.'],
+      back: ['Ich arbeite lieber im Hintergrund.', 'Dort läuft mein Prozess ungestört.'],
+      apart: ['Ich will keine Seiteneffekte.', 'Isoliert laufe ich stabiler.'],
+      diagonal: [
+        'Um eins daneben, in beide Richtungen. Klassiker.',
+        'So sieht auch ein Schrägstrich aus.',
+      ],
     },
   },
 };
