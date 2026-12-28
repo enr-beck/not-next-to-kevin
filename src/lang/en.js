@@ -167,6 +167,7 @@ export default {
     fax: 'Fax machine',
     stitch: 'Cross-stitch',
     seventies: 'Seventies',
+    clay: 'Clay',
   },
   formulas: {
     all: '=NOT(NEXT_TO("Kevin"))',

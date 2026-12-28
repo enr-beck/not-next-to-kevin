@@ -1,0 +1,297 @@
+/* Clay: everything is modelled, with round edges and a few fingerprints. */
+
+:root[data-style='clay'] {
+  --wall: light-dark(#f5a79d, #3a2430);
+  --ink: light-dark(#3a2430, #fdeede);
+  --paper: light-dark(#fdf0d8, #5c3b48);
+  --paper-edge: light-dark(#b98a72, #22131b);
+  --soft: light-dark(#74505a, #e6cdbf);
+  --accent: light-dark(#b32d20, #ffb3a0);
+  --on-accent: light-dark(#ffffff, #3a1410);
+  --display: Fredoka, system-ui, sans-serif;
+  /* The floor is calm, so that people and things stand out. The colour of the weekday is in the rim
+     around it. */
+  --carpet: light-dark(#b7dacb, #37685d);
+  --carpet-2: light-dark(#bfe0d2, #315f55);
+  --frame: light-dark(#a9d8d5, #2a5f5e);
+  /* Light on the top left edge, shade on the bottom right one */
+  --relief:
+    inset 2px 2.5px 2px light-dark(#ffffffb0, #ffffff38), inset -3px -4px 5px #2a102038,
+    2px 4px 5px #2a102059;
+  --print: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 40' fill='none' stroke='%23501c30' stroke-opacity='.2' stroke-width='1.100' stroke-linecap='round'%3E%3Cpath d='M15 34c-1-7 5-8 5-1M12 35c-3-14 13-15 12-1M8.500 34c-5-20 20-21 19 0M5 31C1 7 32 6 31 29M3 22C5 1 29 0 32 19'/%3E%3C/svg%3E");
+}
+:root[data-style='clay'][data-weekday='1'] {
+  --frame: light-dark(#a8cdec, #2d5378);
+}
+:root[data-style='clay'][data-weekday='2'] {
+  --frame: light-dark(#c6dc9c, #4c6632);
+}
+:root[data-style='clay'][data-weekday='3'] {
+  --frame: light-dark(#dcb8e2, #6b4170);
+}
+:root[data-style='clay'][data-weekday='4'] {
+  --frame: light-dark(#f7ce7e, #7d5518);
+}
+:root[data-style='clay'][data-weekday='5'] {
+  --frame: light-dark(#fbe6bd, #6a5a48);
+}
+:root[data-style='clay'][data-weekday='6'] {
+  --frame: light-dark(#c3ccd8, #505c6a);
+}
+
+[data-style='clay'] {
+  body {
+    font-family: Fredoka, system-ui, sans-serif;
+    font-weight: 500;
+  }
+  button,
+  textarea {
+    font-family: Fredoka, system-ui, sans-serif;
+    font-weight: 500;
+  }
+  #wishes i {
+    font-style: normal;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  /* Letters of clay in all colours */
+  #title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    text-shadow:
+      -0.5px -0.5px 0 light-dark(#ffffff90, #ffffff60),
+      1px 1px 0 #2a102066,
+      2px 3px 3px #2a102059;
+    i {
+      display: inline-block;
+      font-style: normal;
+      color: light-dark(#b32d20, #ff9582);
+      rotate: -4deg;
+    }
+    i:nth-child(2n) {
+      color: light-dark(#17605c, #7fd6cc);
+      rotate: 3deg;
+      translate: 0 1px;
+    }
+    i:nth-child(3n) {
+      color: light-dark(#3d4596, #b3bbff);
+      rotate: -2deg;
+    }
+    i:nth-child(4n) {
+      color: light-dark(#73357f, #e9b0f2);
+      rotate: 4deg;
+      translate: 0 -1px;
+    }
+    i:nth-child(5n) {
+      color: light-dark(#7c3d0a, #ffd06b);
+    }
+  }
+
+  /* --- The room --- */
+
+  #desktop {
+    background: var(--wall);
+  }
+  #room {
+    padding: 9px;
+    border-radius: 18px;
+    box-shadow: var(--relief);
+  }
+  #windows span,
+  #windows b {
+    border-width: 4px;
+    border-bottom-width: 5px;
+    border-radius: 9px;
+  }
+  #windows span {
+    border-color: #a5683a;
+    box-shadow:
+      1px 2px 3px #2a102066,
+      inset 1px 2px 3px #2a102059;
+  }
+  /* The light on the rolls of the frame */
+  #windows span::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: -3px;
+    border-radius: 7px;
+    border: 1px solid;
+    border-color: #ffffff80 transparent transparent #ffffff80;
+  }
+  #windows span::after {
+    width: 4px;
+    background: linear-gradient(90deg, #c98f5f, #a5683a 40%, #7d4b27);
+  }
+  #plan {
+    border-radius: 11px;
+    /* Light from the windows, then large tiles that are only pressed in a little */
+    background-image:
+      linear-gradient(var(--daylight), transparent 48px),
+      repeating-conic-gradient(var(--carpet) 0 25%, var(--carpet-2) 0 50%);
+    background-size:
+      auto,
+      88px 88px;
+    box-shadow:
+      inset 2px 3px 4px #2a102040,
+      inset -1px -1px 1px light-dark(#ffffff80, #ffffff20);
+  }
+  #plan .object svg {
+    filter: none;
+  }
+  #plan > :not(.gap)::before {
+    background: radial-gradient(closest-side, light-dark(#1a104070, #0009), transparent);
+  }
+  #plan span {
+    font: 500 15px/18px var(--display);
+    color: var(--ink);
+  }
+  #plan > *,
+  #tray button {
+    border-radius: 14px;
+  }
+  .desk:not(.taken) {
+    opacity: 1;
+  }
+  .placing .desk:not(.taken),
+  .desk.over {
+    background: light-dark(#ffffff80, #ffffff30);
+    box-shadow: inset 0 0 0 2.5px light-dark(#17605c, #ffffffc0);
+  }
+  .desk.marked {
+    background: light-dark(#ffe9a8c0, #ffffff30);
+    box-shadow: inset 0 0 0 3px light-dark(#a35c00, #ffd45c);
+  }
+  .desk.selected {
+    background: light-dark(#ffd45cc0, #ffd45c59);
+    box-shadow: inset 0 0 0 3px light-dark(#a35c00, #ffd45c);
+  }
+  #plan > .row {
+    background: light-dark(#ffe9a8b0, #0003);
+    box-shadow: inset 0 0 0 3px light-dark(#a35c00, #ffd45c);
+  }
+  #plan :focus-visible {
+    outline-color: var(--ink);
+  }
+
+  /* --- Below and beside the plan --- */
+
+  #tray span {
+    font: 500 14px/18px var(--display);
+  }
+  #tools {
+    gap: 9px;
+  }
+  #tools button,
+  dialog button:not(.month button, .samples button, .levels button, .days button) {
+    border-radius: 15px;
+    box-shadow: var(--relief);
+  }
+  #tools button:active,
+  dialog form button:active {
+    box-shadow: inset 2px 3px 5px #2a102059;
+  }
+  #wishes {
+    gap: 14px;
+  }
+  /* A fingerprint in the corner of every card */
+  #wishes li {
+    padding: 10px 15px 8px;
+    border-radius: 18px;
+    background:
+      var(--print) calc(100% - 12px) 10px / 32px 38px no-repeat,
+      var(--paper);
+    box-shadow: var(--relief);
+  }
+  #wishes li:nth-child(4n + 2) {
+    --paper: light-dark(#e6f2d8, #424d38);
+  }
+  #wishes li:nth-child(4n + 3) {
+    --paper: light-dark(#fde8ba, #5b442b);
+  }
+  #wishes li:nth-child(4n + 4) {
+    --paper: light-dark(#e0edf6, #3c4b63);
+  }
+  .face b {
+    font-size: 22px;
+  }
+  #wishes label + label {
+    border-top: 3px dotted color-mix(in srgb, var(--soft) 40%, transparent);
+  }
+  #wishes input {
+    appearance: none;
+    border-radius: 7px;
+    background: light-dark(#ffffff, #fdeede);
+    box-shadow:
+      inset 1px 1px 1px #fff,
+      inset -1.5px -2px 2px #2a102059,
+      1px 1px 2px #2a102080;
+  }
+  #wishes input:checked {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.500 11.500l4 4.500 7-9.500' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E"),
+      #2c7a3d;
+  }
+  #wishes .clue {
+    --accent: light-dark(#8f2015, #ffd0c4);
+    border-radius: 12px;
+    background: light-dark(#ffd877, #7a5a14);
+  }
+
+  /* --- Dialogs --- */
+
+  dialog {
+    --paper: light-dark(#fdf0d8, #7b5563);
+    --soft: light-dark(#74505a, #f3ded2);
+    border-radius: 22px;
+    border-color: transparent;
+    background: light-dark(#f8b8ae, #55343f);
+    background-clip: border-box;
+    box-shadow: var(--relief);
+  }
+  dialog::backdrop {
+    background: light-dark(#3a2430b0, #000000b8);
+  }
+  .samples button,
+  .levels button,
+  .days button {
+    border-radius: 13px;
+  }
+  .sample {
+    border-radius: 9px;
+  }
+  .days .solved {
+    background: light-dark(#17605c, #ffd06b);
+    color: light-dark(#ffffff, #3a2430);
+  }
+  .themes label:first-of-type span {
+    border-radius: 15px 0 0 15px;
+  }
+  .themes label:last-of-type span {
+    border-radius: 0 15px 15px 0;
+  }
+  textarea {
+    border-radius: 13px;
+  }
+}
+
+@media (min-width: 860px) {
+  /* Nothing scrolls below the plan here. */
+  [data-style='clay'] #desktop {
+    background: none;
+  }
+}
+@media (max-width: 480px) {
+  [data-style='clay'] #title {
+    font-size: 24px;
+    gap: 0 7px;
+  }
+  [data-style='clay'] #room {
+    padding: 7px;
+  }
+  [data-style='clay'] #plan span {
+    font-size: 13.5px;
+  }
+}

@@ -25,7 +25,7 @@ const seat = async (page, who) => {
 };
 const kevin = (page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
-for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies'])
+for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies', 'clay'])
   test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
     const errors = await start(page);
     await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
@@ -57,7 +57,16 @@ for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seve
 test('every style blinks, and moves do not restart the snow', async ({ page }) => {
   await start(page);
   await seat(page, staff[0]);
-  for (const style of ['pen', 'classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies']) {
+  for (const style of [
+    'pen',
+    'classic',
+    'collage',
+    'spreadsheet',
+    'fax',
+    'stitch',
+    'seventies',
+    'clay',
+  ]) {
     await choose(page, style);
     const names = await page
       .locator('.taken')
@@ -130,6 +139,22 @@ const TEXTS = {
     title: ['header', 'var(--accent)', 'var(--petal)'],
     status: ['#desktop', 'var(--ink)', 'var(--petal)'],
     jokes: ['#wishes li', 'var(--soft)', 'var(--paper)'],
+    button: ['#tools', 'var(--on-accent)', 'var(--accent)'],
+  },
+  clay: {
+    floor: ['#plan', 'var(--ink)', 'var(--carpet)'],
+    'other tiles': ['#plan', 'var(--ink)', 'var(--carpet-2)'],
+    status: ['#desktop', 'var(--ink)', 'var(--wall)'],
+    ...Object.fromEntries(
+      [1, 2, 3, 4].flatMap((n) => {
+        const card = `#wishes li:nth-child(${n})`;
+        return [
+          [`jokes on card ${n}`, [card, 'var(--soft)', 'var(--paper)']],
+          [`names on card ${n}`, [card, 'var(--accent)', 'var(--paper)']],
+        ];
+      }),
+    ),
+    clue: ['#wishes li', 'light-dark(#8f2015, #ffd0c4)', 'light-dark(#ffd877, #7a5a14)'],
     button: ['#tools', 'var(--on-accent)', 'var(--accent)'],
   },
 };

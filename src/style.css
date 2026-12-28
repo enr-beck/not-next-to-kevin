@@ -809,6 +809,9 @@ dialog .samples button {
       0 0 / 46px 46px,
     #7b4a2c;
 }
+.sample.clay {
+  background: repeating-conic-gradient(#b7dacb 0 25%, #bfe0d2 0 50%) 0 0 / 44px 44px;
+}
 .sample svg {
   width: min(72%, 100px);
 }
