@@ -7,7 +7,7 @@ const start = async (page, day) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date(`${day}T10:00:00`) });
   await page.goto('/');
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
   return errors;
 };
 const tray = (page, who) => page.locator(`#tray [data-who="${who}"]`);
@@ -317,7 +317,7 @@ test.describe('shared link', () => {
       });
       await visitor.clock.install({ time: new Date(time) });
       await visitor.goto(address);
-      await visitor.locator('#rules button').click();
+      await visitor.locator('#welcome button').last().click();
     };
     await visit(page, `${home}?from=chat`, '2026-12-28T10:00:00');
     await solve(page, puzzleOf('2026-12-28'));

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const start = async (page, time, hash = '') => {
   await page.clock.install({ time: new Date(time) });
   await page.goto(`/${hash}`);
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
 };
 
 for (const colorScheme of ['light', 'dark'])

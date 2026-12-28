@@ -28,6 +28,7 @@ import { adjacent, fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
 import { DEFAULT, STYLES, THEMES, loadStyle, setTheme, wear } from './styles.js';
+import { STEPS, TUTORIAL, lessonOf } from './tutorial.js';
 import { drawWindows, sceneOf } from './windows.js';
 
 const $ = (id) => document.getElementById(id);
@@ -69,7 +70,7 @@ const fresh = () => ({
   seconds: 0,
   won: false,
 });
-const persist = () => save(dayKey(puzzle.id), game);
+const persist = () => puzzle.tutorial || save(dayKey(puzzle.id), game);
 const at = (cell) => puzzle.staff.find((p) => game.seats[p] === cell);
 const right = (p) => game.seats[p] === puzzle.seats[p];
 const waiting = () => puzzle.staff.filter((p) => game.seats[p] === undefined);
@@ -77,11 +78,14 @@ const name = (p) => t.names[p];
 
 /* id: a day or the id of a free puzzle */
 function open(id) {
+  const free = parseFree(id);
+  start(free ? freePuzzle(free.level, free.number, free.edition) : puzzleOf(id), load(dayKey(id)));
+}
+
+function start(next, saved) {
   endParty?.();
   endParty = null;
-  const free = parseFree(id);
-  puzzle = free ? freePuzzle(free.level, free.number, free.edition) : puzzleOf(id);
-  const saved = load(dayKey(id));
+  puzzle = next;
   /* Older saves only know the people placed by hints. */
   game = { ...fresh(), hints: saved?.fixed?.length ?? 0, ...saved };
   undo = [];
@@ -121,9 +125,28 @@ function openLink() {
 /* A reload stays on a past day or a free puzzle. Today has no day in its address, so that a tab
    or bookmark moves on with the days. */
 function updateAddress() {
+  /* The address keeps the puzzle that comes after the introduction. */
+  if (puzzle.tutorial) return;
   const hash = puzzle.id === today ? '' : `#${puzzle.id}`;
   if (location.hash !== hash) history.replaceState(null, '', page() + hash);
 }
+
+/* --- Introduction --- */
+
+function startTutorial() {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  persist();
+  start(TUTORIAL);
+}
+
+function lessonText() {
+  const { id, wrong } = lessonOf(game.seats);
+  return t.tutorial.steps[id][wrong ? 'wrong' : 'text'];
+}
+
+/* The wishes that a hint or the introduction points to */
+const pointedAt = () =>
+  puzzle.tutorial ? (game.won ? [] : lessonOf(game.seats).wishes) : (clue()?.wishes ?? []);
 
 /* --- Free play --- */
 
@@ -140,8 +163,11 @@ function nextFree(level, from = load('free')?.[level] ?? 1) {
   return number;
 }
 
-const playOn = () =>
-  puzzle.free ? openFree(puzzle.free, nextFree(puzzle.free, puzzle.number + 1)) : showLevels();
+function playOn() {
+  if (puzzle.tutorial) openLink();
+  else if (puzzle.free) openFree(puzzle.free, nextFree(puzzle.free, puzzle.number + 1));
+  else showLevels();
+}
 
 function step(n) {
   if (puzzle.free) openFree(puzzle.free, puzzle.number + n);
@@ -227,6 +253,7 @@ function celebrate() {
 }
 
 function wonText() {
+  if (puzzle.tutorial) return t.tutorial.won;
   if (puzzle.open) return t.wonOpen(name(puzzle.wishes[broken[0]].who));
   return puzzle.free ? t.wonFree : t.won;
 }
@@ -340,6 +367,12 @@ const stars = (n) =>
   `${[1, 2, 3, 4, 5].map((i) => `<svg viewBox="0 0 12 12" class="${i <= n ? 'on' : ''}"><circle cx="6" cy="6" r="4.5"/></svg>`).join('')}</i>`;
 
 function renderStatus() {
+  const lesson = !!puzzle.tutorial && !game.won;
+  $('status').classList.toggle('lesson', lesson);
+  if (lesson) {
+    $('status').innerHTML = [message, lessonText()].filter(Boolean).join(' ');
+    return;
+  }
   const text = message
     ? message
     : selected
@@ -373,7 +406,7 @@ function rowsOf(w) {
 
 function hideRows() {
   clearTimeout(rowTimer);
-  for (const el of document.querySelectorAll('#plan .row')) el.remove();
+  for (const el of document.querySelectorAll('#plan .row:not(.lesson)')) el.remove();
   $('status').style.minHeight = '';
 }
 
@@ -431,12 +464,20 @@ function render() {
   $('language').textContent =
     t === languages.de ? languages.en.languageName : languages.de.languageName;
   $('language').lang = language === 'de' ? 'en' : 'de';
-  const { free, day, number } = puzzle;
-  $('weekday').textContent = free ? t.levels[free] : `${t.week[weekday(day)]}, ${t.date(day)}`;
-  $('about').innerHTML =
-    (free ? `${t.free} ${number}` : t.puzzleNumber(number)) + stars(puzzle.stars);
+  const { free, day, number, tutorial } = puzzle;
+  const lesson = tutorial && !game.won ? lessonOf(game.seats) : null;
+  $('weekday').textContent = tutorial
+    ? t.tutorial.title
+    : free
+      ? t.levels[free]
+      : `${t.week[weekday(day)]}, ${t.date(day)}`;
+  $('about').innerHTML = tutorial
+    ? t.tutorial.step(lesson?.number ?? STEPS.length, STEPS.length)
+    : (free ? `${t.free} ${number}` : t.puzzleNumber(number)) + stars(puzzle.stars);
+  for (const id of ['previous', 'following']) $(id).hidden = !!tutorial;
+  $('open-calendar').disabled = !!tutorial;
   $('calendar-icon').ariaLabel = t.calendar;
-  $('calendar-icon').toggleAttribute('hidden', !!free);
+  $('calendar-icon').toggleAttribute('hidden', !!free || !!tutorial);
   $('levels-icon').ariaLabel = t.chooseLevel;
   $('levels-icon').toggleAttribute('hidden', !free);
   $('previous').ariaLabel = free ? t.previousFree : t.previous;
@@ -450,7 +491,7 @@ function render() {
   $('desktop').style.setProperty('--clock', `${-performance.now() / 1000}s`);
   $('room').classList.toggle('party', !!endParty);
   /* Free puzzles have no weekday, there the colours change with the number. */
-  document.documentElement.dataset.weekday = free ? number % 7 : weekday(day);
+  document.documentElement.dataset.weekday = free ? number % 7 : weekday(day ?? today);
   renderWindows();
   $('edges').innerHTML = style.edges(puzzle.room, {
     selected,
@@ -458,7 +499,7 @@ function render() {
     formula: game.won ? t.formulas.won : selected ? t.formulas.who(name(selected)) : t.formulas.all,
     nowhere: t.formulas.nowhere,
     fax: [
-      free ? t.puzzleNumber(number) : t.date(day),
+      tutorial ? t.tutorial.title : free ? t.puzzleNumber(number) : t.date(day),
       t.fax.from,
       game.won ? t.fax.sent : t.fax.to(selected && name(selected)),
       t.fax.page(Object.keys(game.seats).length, puzzle.staff.length),
@@ -495,6 +536,11 @@ function render() {
         ${p ? style.draw(person(p, moodOf(p))) : ''}${style.draw(desk(p))}${p ? `<span>${name(p)}</span>` : ''}</button>`;
     })
     .join('');
+  if (lesson?.row !== undefined)
+    $('plan').insertAdjacentHTML(
+      'afterbegin',
+      `<div class="row lesson" style="--row: ${lesson.row}"></div>`,
+    );
   shown = { ...game.seats };
 
   $('tray').innerHTML = waiting()
@@ -505,15 +551,22 @@ function render() {
     .join('');
   $('tray').hidden = !waiting().length;
   $('desktop').classList.toggle('placing', !!selected);
+  $('desktop').classList.toggle('tutorial', !!tutorial);
   renderStatus();
 
   for (const id of ['undo', 'reset', 'hint', 'check']) $(id).textContent = t[id];
   if (clue() && !clue().solved) $('hint').textContent = t.solveHint;
   /* A solved plan needs no tools any more. */
-  for (const id of ['undo', 'reset', 'hint']) $(id).hidden = game.won;
-  $('more').hidden = !game.won;
-  $('more').textContent = free ? t.followingFree : t.playOn;
-  $('tools').classList.toggle('won', game.won);
+  for (const id of ['undo', 'reset', 'hint']) $(id).hidden = game.won || !!tutorial;
+  /* In the introduction this button leaves it at any time. */
+  $('more').hidden = !game.won && !tutorial;
+  $('more').textContent = tutorial
+    ? t.tutorial[game.won ? 'leave' : 'skip']
+    : free
+      ? t.followingFree
+      : t.playOn;
+  $('check').hidden = !!tutorial && game.won;
+  $('tools').classList.toggle('won', game.won || !!tutorial);
   $('undo').disabled = game.won || !undo.length;
   $('reset').disabled = game.won || waiting().length === puzzle.staff.length - game.fixed.length;
   $('hint').disabled = game.won;
@@ -535,7 +588,7 @@ function render() {
             ([
               w,
               i,
-            ]) => `<label class="${game.ticks.includes(i) ? 'ticked' : ''} ${broken.includes(i) ? 'broken' : ''} ${clue()?.wishes.includes(i) ? 'clue' : ''}">
+            ]) => `<label class="${game.ticks.includes(i) ? 'ticked' : ''} ${broken.includes(i) ? 'broken' : ''} ${pointedAt().includes(i) ? 'clue' : ''}">
           <input type="checkbox" id="wish-${i}" data-wish="${i}" aria-label="${t.tick}" ${game.ticks.includes(i) ? 'checked' : ''} />
           <span>${wishText(w)} <i>${jokeOf(t, w)}</i>${game.openShown && i === openWish(puzzle) ? ` <em>${t.staysOpen}</em>` : ''}</span></label>`,
           )
@@ -571,8 +624,18 @@ function openChangelog() {
 
 function showRules() {
   $('rules').innerHTML = `<h2>${t.rules}</h2><ul>${t.help.map((x) => `<li>${x}</li>`).join('')}</ul>
-    <form method="dialog"><button class="main">${t.close}</button></form>`;
+    <form method="dialog"><button class="main">${t.close}</button><button type="button" id="to-tutorial">${t.tutorial.play}</button></form>`;
+  $('to-tutorial').onclick = startTutorial;
   $('rules').showModal();
+}
+
+/* Only on the very first visit. The puzzle is already open behind it. */
+function showWelcome() {
+  $('welcome').innerHTML = `<h2 id="welcome-title">${t.title}</h2>
+    ${t.tutorial.welcome.map((x) => `<p>${x}</p>`).join('')}
+    <form method="dialog"><button type="button" id="play-tutorial" class="main">${t.tutorial.play}</button><button>${t.tutorial.skip}</button></form>`;
+  $('play-tutorial').onclick = startTutorial;
+  $('welcome').showModal();
   save('seenRules', true);
 }
 
@@ -656,14 +719,25 @@ function shareText() {
 
 function showWon() {
   const mood = (p) => (moodOf(p) === 'sad' ? 'sad' : 'cheer');
+  const team = `<div class="team">${puzzle.staff.map((p) => style.draw(person(p, mood(p)))).join('')}</div>`;
+  if (puzzle.tutorial) {
+    $('won').innerHTML = `${team}<h2>${t.tutorial.wonTitle}</h2>
+      <p>${wonText()}</p><p>${t.tutorial.after}</p>
+      <form method="dialog"><button type="button" id="play-on" class="main">${t.tutorial.leave}</button></form>`;
+    $('play-on').onclick = () => {
+      $('won').close();
+      playOn();
+    };
+    $('won').showModal();
+    return;
+  }
   const facts = [
     [t.time, clock(game.seconds)],
     [t.attempts, game.results.length],
     [t.hints, game.hints],
     ...(puzzle.free ? [] : [[t.streak, streak()]]),
   ];
-  $('won').innerHTML =
-    `<div class="team">${puzzle.staff.map((p) => style.draw(person(p, mood(p)))).join('')}</div>
+  $('won').innerHTML = `${team}
     <h2>${t.wonTitle}</h2>
     <p>${wonText()}</p>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -831,4 +905,4 @@ window.addEventListener('hashchange', () => {
 });
 wear(style);
 openLink();
-if (!load('seenRules')) showRules();
+if (!load('seenRules')) showWelcome();

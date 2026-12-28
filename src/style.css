@@ -190,6 +190,14 @@ nav button {
   stroke-width: 2;
 }
 
+/* The introduction has no other days to go to. */
+#day:has(> [hidden]) {
+  justify-content: center;
+}
+#open-calendar:disabled {
+  opacity: 1;
+}
+
 /* The plan stays in view while the wishes scroll. */
 #desktop {
   background: var(--wall);
@@ -318,6 +326,18 @@ nav button {
   padding-block: 6px;
   text-align: center;
   font-weight: 600;
+}
+#status.lesson {
+  margin-block: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: start;
+  font-weight: 400;
+}
+#status.lesson b {
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
 }
 #tools {
   display: grid;
@@ -478,6 +498,9 @@ dialog::backdrop {
 dialog li {
   padding-block: 7px;
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+}
+dialog p + p {
+  margin-top: 8px;
 }
 dialog h2 {
   margin-bottom: 8px;
@@ -918,7 +941,8 @@ textarea {
   h1 {
     font-size: 27px;
   }
-  #tray span {
+  /* The introduction has room for the names, and new players need them. */
+  #desktop:not(.tutorial) #tray span {
     display: none;
   }
   .samples {
@@ -948,6 +972,10 @@ textarea {
   }
   #plan {
     --row-height: clamp(270px / var(--rows), 49.5vh / var(--rows), 150px);
+  }
+  /* Two rows only, so that the explanation fits below them */
+  .tutorial #plan {
+    --row-height: 118px;
   }
   #requests {
     padding-top: 6px;

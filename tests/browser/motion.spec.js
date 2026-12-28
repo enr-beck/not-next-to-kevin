@@ -10,7 +10,7 @@ const { staff, seats, wishes, room } = puzzle;
 const start = async (page) => {
   await page.clock.install({ time: new Date(`${DAY}T10:00:00`) });
   await page.goto('/');
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
 };
 const cell = (page, n) => page.locator(`[data-cell="${n}"]`);
 const fill = async (page, plan) => {

@@ -210,6 +210,41 @@ export default {
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' },
     close: 'Schließen',
   },
+  tutorial: {
+    title: 'Einführung',
+    step: (n, all) => `Schritt ${n} von ${all}`,
+    welcome: [
+      'Alle im Büro haben Wünsche, wo sie sitzen wollen. Du verteilst die Tische so, dass es passt.',
+      'Neu hier? Ein kleines Übungsrätsel mit drei Personen zeigt dir in einer Minute, wie es geht. Du findest es auch später noch oben unter „Regeln“.',
+    ],
+    play: 'Einführung spielen',
+    skip: 'Überspringen',
+    leave: 'Weiter zum Rätsel',
+    steps: {
+      row: {
+        text: 'Gisela will ans Fenster, Yusuf in dieselbe <b>Reihe</b>. Reihen gehen von links nach rechts. Wer bleibt für den Tisch unten? Tippe die Person an, dann den Tisch.',
+        wrong:
+          'Gisela und Yusuf brauchen beide Tische oben, denn eine <b>Reihe</b> geht von links nach rechts, nicht von oben nach unten. Setz Kevin an den Tisch unten.',
+      },
+      next: {
+        text: 'Kevin will <b>neben</b> Gisela. Neben heißt links, rechts, davor oder dahinter. Schräg zählt nicht. An welchen Tisch gehört Gisela?',
+        wrong:
+          'Von hier aus sitzt Kevin nur schräg, und schräg ist nicht <b>neben</b>. Setz Gisela an den anderen Tisch oben.',
+      },
+      all: {
+        text: 'Yusuf hat zwei Wünsche, und <b>beide zählen</b>: in dieselbe Reihe wie Gisela und nicht neben Kevin. Der letzte Tisch passt zu beiden. Setz Yusuf dorthin.',
+        wrong:
+          'Yusuf hat zwei Wünsche, und <b>beide zählen</b>: in dieselbe Reihe wie Gisela und nicht neben Kevin. Setz Yusuf an den anderen Tisch oben.',
+      },
+      check: {
+        text: 'Alle sitzen. Yusuf ist in einer Reihe mit Gisela und nur schräg von Kevin, also sind <b>beide Wünsche</b> erfüllt. Tippe jetzt auf „Prüfen“.',
+      },
+    },
+    wonTitle: 'So geht das',
+    won: 'Jeder Wunsch ist erfüllt, und du kennst die wichtigsten Regeln.',
+    after:
+      'In den richtigen Rätseln sind es mehr Personen. Kommst du nicht weiter, hilft ein Tipp. Mittwochs und sonntags bleibt genau ein Wunsch offen, das steht dann über den Wünschen.',
+  },
   toToday: 'Zum Tagesrätsel',
   newVersion: 'Es gibt eine neue Version.',
   reload: 'Neu laden',

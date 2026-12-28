@@ -11,7 +11,7 @@ const start = async (page) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date(`${DAY}T10:00:00`) });
   await page.goto('/');
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
   return errors;
 };
 const choose = async (page, style) => {

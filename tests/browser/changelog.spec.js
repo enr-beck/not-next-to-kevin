@@ -32,7 +32,7 @@ const items = (page) => page.locator('#versions details');
 
 test('on the very first visit everything counts as read', async ({ page }) => {
   await start(page, { saved: {} });
-  await page.locator('#rules button').click();
+  await page.locator('#welcome button').last().click();
   await expect(badge(page)).toBeHidden();
   await expect(button(page)).toHaveAccessibleName(de.changelog.title);
   await page.reload();

@@ -24,6 +24,7 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 - **A new puzzle every day:** Everyone gets the same one. The arrows and the calendar lead to past days, back to 1 December 2026.
 - **Harder through the week:** It usually goes from 6 people on Monday to 9 on Saturday. On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
 - **Hints that explain:** A hint first marks the wishes to look at. A second tap shows what follows from them.
+- **An introduction:** On the first visit, a small practice puzzle with three people explains “next to”, “row” and several wishes while you solve it. You can skip it, and find it again under “Rules”.
 - **Help with rows:** Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
 - **Sharing:** The copied result links to the puzzle of its day, so friends get the same one.
 - **Free play:** After a solved puzzle there are as many more as you like, in four difficulties. They do not count for the calendar or the streak.
@@ -77,6 +78,7 @@ npm run dev
 | `src/puzzle.js`                             | Computes the daily and free puzzles                        |
 | `src/solver.js`                             | Counts solutions and rates the difficulty                  |
 | `src/hints.js`                              | Finds the next step and the wishes that explain it         |
+| `src/tutorial.js`                           | The introduction: its practice puzzle and its steps        |
 | `src/lang/`                                 | All texts, one file per language, plus one for the jokes   |
 | `src/art.js`, `src/belongings.js`           | People, objects, and what everyone has on their desk       |
 | `src/windows.js`                            | View out of the windows: time of day, season and weather   |
