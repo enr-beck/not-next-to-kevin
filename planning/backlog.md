@@ -4,7 +4,7 @@ Ideas that are not decided yet. Nothing here is promised.
 
 ## Art styles
 
-The game has three: classic, stationery and paper collage. Further ideas, the most promising first:
+The game has three: stationery, classic and paper collage. Further ideas, the most promising first:
 
 | Style          | Idea                                                                                                                                        | Good to know                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

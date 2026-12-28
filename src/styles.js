@@ -1,26 +1,30 @@
 /* The art styles to choose from. A style draws the SVG text of the drawings again and brings its own
-   style sheet, which only applies below :root[data-style='…']. The others are only loaded when needed. */
+   style sheet, which only applies below :root[data-style='…']. The default one is part of the page, and
+   src/index.html already wears it, so that nothing else flashes up. Paper collage is loaded when needed. */
+import * as pen from './pen.js';
+
+export const DEFAULT = 'pen';
 const LOADERS = {
+  pen: async () => pen,
   classic: async () => ({ draw: (html) => html }),
-  pen: () => import('./pen.js'),
   collage: () => import('./collage.js'),
 };
 /* The colour of the browser around the page, in light and dark mode */
 const COLORS = {
-  classic: ['#f5b82e', '#12302f'],
   pen: ['#fdfdf8', '#18265c'],
+  classic: ['#f5b82e', '#12302f'],
   collage: ['#f5b82e', '#12302f'],
 };
 export const STYLES = Object.keys(LOADERS);
 /* auto: as the device or the browser wants it */
 export const THEMES = ['auto', 'light', 'dark'];
 
-/* An unknown style or one that cannot be loaded becomes the classic one. */
+/* An unknown style or one that cannot be loaded becomes the default. */
 export async function loadStyle(id) {
   try {
     return { id, title: (text) => text, ...(await LOADERS[id]()) };
   } catch {
-    return loadStyle('classic');
+    return loadStyle(DEFAULT);
   }
 }
 

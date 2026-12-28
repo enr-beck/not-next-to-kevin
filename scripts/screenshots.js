@@ -2,7 +2,7 @@
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { addDays, puzzleOf } from '../src/puzzle.js';
-import { STYLES } from '../src/styles.js';
+import en from '../src/lang/en.js';
 
 /* A past day, so that no picture gives away a puzzle that is still to come. */
 const DAY = '2026-12-18';
@@ -30,7 +30,7 @@ function saves(seated, style) {
   };
 }
 
-async function shoot(file, { viewport, seated = 3, style = 'classic', dark, act, part }) {
+async function shoot(file, { viewport, seated = 3, style, dark, act, part }) {
   const page = await browser.newPage({
     viewport,
     deviceScaleFactor: 2,
@@ -69,7 +69,7 @@ await Promise.all([
     seated: everyone,
     act: (page) => page.locator('#check').click(),
   }),
-  ...STYLES.map((style) =>
+  ...Object.keys(en.styles).map((style) =>
     shoot(`style-${style}`, {
       viewport: PHONE,
       seated: everyone,

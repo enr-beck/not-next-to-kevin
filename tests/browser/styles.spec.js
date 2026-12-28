@@ -24,13 +24,14 @@ const seat = async (page, who) => {
 };
 const kevin = (page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
-for (const style of ['pen', 'collage'])
+for (const style of ['classic', 'collage'])
   test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
     const errors = await start(page);
-    const classic = await kevin(page);
+    await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
+    const before = await kevin(page);
     await seat(page, staff[0]);
     await choose(page, style);
-    expect(await kevin(page)).not.toBe(classic);
+    expect(await kevin(page)).not.toBe(before);
     await expect(page.locator('.taken')).toHaveCount(1);
     await expect(page.locator('#title')).toHaveAccessibleName('Nicht neben Kevin');
 
@@ -46,16 +47,16 @@ for (const style of ['pen', 'collage'])
     await expect(page.locator('#won')).toBeVisible();
     await page.locator('#won form button').last().click();
 
-    await choose(page, 'classic');
+    await choose(page, 'pen');
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-style', 'classic');
+    await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
     expect(errors).toEqual([]);
   });
 
 test('every style blinks, and moves do not restart the snow', async ({ page }) => {
   await start(page);
   await seat(page, staff[0]);
-  for (const style of ['classic', 'pen', 'collage']) {
+  for (const style of ['pen', 'classic', 'collage']) {
     await choose(page, style);
     const names = await page
       .locator('.taken')
@@ -71,10 +72,10 @@ test('every style blinks, and moves do not restart the snow', async ({ page }) =
   }
 });
 
-test('an unknown style in the save becomes the classic one', async ({ page }) => {
+test('an unknown style in the save becomes the default', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('not-next-to-kevin.style', '"comic"'));
   const errors = await start(page);
-  await expect(page.locator('html')).toHaveAttribute('data-style', 'classic');
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
   await page.locator('#open-styles').click();
   await expect(page.locator('.samples svg')).toHaveCount(6);
   expect(errors).toEqual([]);

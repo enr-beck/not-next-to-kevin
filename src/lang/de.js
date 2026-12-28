@@ -154,7 +154,7 @@ export default {
   followingFree: 'Nächstes Rätsel',
   chooseLevel: 'Schwierigkeit wählen',
   chooseStyle: 'Stil wählen',
-  styles: { classic: 'Klassisch', pen: 'Büromaterial', collage: 'Papier-Collage' },
+  styles: { pen: 'Büromaterial', classic: 'Klassisch', collage: 'Papier-Collage' },
   theme: 'Helligkeit',
   themes: { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' },
   toToday: 'Zum Tagesrätsel',
