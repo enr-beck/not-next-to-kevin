@@ -10,7 +10,7 @@
   --accent: light-dark(#c81f38, #ff9aa8);
   --on-accent: light-dark(#ffffff, #18265c);
   --display: 'Caveat Brush', 'Arial Narrow', sans-serif;
-  --grid: light-dark(#a9c6e480, #ffffff14);
+  --grid: light-dark(#a9c6e480, #a9c0ff4d);
   --squares:
     linear-gradient(var(--grid) 1px, transparent 0) 0 0 / 18px 18px,
     linear-gradient(90deg, var(--grid) 1px, transparent 0) 0 0 / 18px 18px, var(--wall);
@@ -129,7 +129,11 @@
   /* The colour of the weekday is a line of highlighter along the walls. */
   #plan {
     border-radius: 0;
-    background: light-dark(transparent, #4460b8);
+    /* In the dark the plan is a lighter blue than the page and needs squares of its own. */
+    background:
+      linear-gradient(light-dark(transparent, #c9d6ff47) 1px, transparent 0) 0 0 / 18px 18px,
+      linear-gradient(90deg, light-dark(transparent, #c9d6ff47) 1px, transparent 0) 0 0 / 18px 18px,
+      light-dark(transparent, #4460b8);
     box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--carpet) 38%, transparent);
   }
   #plan::after {
