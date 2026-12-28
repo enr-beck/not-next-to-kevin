@@ -1,0 +1,452 @@
+/* Fax machine: black toner on thermal paper, wishes on forms. Only the stamp is not black, because
+   somebody in the office put it there by hand. */
+
+:root[data-style='fax'] {
+  --wall: light-dark(#efede6, #141417);
+  --ink: light-dark(#1b1a1f, #f1efe8);
+  --paper: light-dark(#fbfaf5, #26262b);
+  --paper-edge: transparent;
+  --soft: light-dark(#4c4a50, #c4c1ba);
+  --frame: transparent;
+  --accent: light-dark(#1b1a1f, #f1efe8);
+  --on-accent: light-dark(#fbfaf5, #141417);
+  --display: 'Courier New', ui-monospace, 'Liberation Mono', monospace;
+  --sheet: light-dark(#fbfaf5, #26262b);
+  --toner: light-dark(#1b1a1f38, #f1efe840);
+  --stamp: light-dark(#c4161c, #ff8078);
+  /* A coarse grey, for everything that is marked */
+  --screen: repeating-conic-gradient(var(--toner) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+  /* The hem of the carpet has a pattern for each weekday, since there are no colours. */
+  --hem: repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+}
+:root[data-style='fax'][data-weekday='1'] {
+  --hem: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 0 5px);
+}
+:root[data-style='fax'][data-weekday='2'] {
+  --hem: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 0 5px);
+}
+:root[data-style='fax'][data-weekday='3'] {
+  --hem: radial-gradient(circle, var(--ink) 1.6px, transparent 2px) 0 0 / 6px 6px;
+}
+:root[data-style='fax'][data-weekday='4'] {
+  --hem: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 0 5px);
+}
+:root[data-style='fax'][data-weekday='5'] {
+  --hem: repeating-linear-gradient(var(--ink) 0 2px, transparent 0 4px);
+}
+:root[data-style='fax'][data-weekday='6'] {
+  --hem:
+    repeating-linear-gradient(var(--ink) 0 1px, transparent 0 5px),
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 0 5px);
+}
+
+[data-style='fax'] {
+  /* Two streaks from a dirty roller */
+  body {
+    background:
+      linear-gradient(90deg, var(--toner) 1px, transparent 0 5px, var(--toner) 0 7px, transparent 0)
+        calc(100% - 5px) 0 / 8px 100% no-repeat,
+      var(--wall);
+    font-family: 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+    font-size: 15px;
+  }
+  button,
+  textarea {
+    font-family: 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+    font-size: 15px;
+  }
+  h1,
+  h2 {
+    font-size: 27px;
+    letter-spacing: -0.04em;
+  }
+  #title {
+    text-transform: uppercase;
+  }
+  #day b {
+    letter-spacing: -0.03em;
+  }
+
+  /* --- The page with the plan --- */
+
+  #room {
+    padding: 0 6px 6px;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background: var(--sheet);
+    box-shadow: none;
+  }
+  .sender {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 -6px 5px;
+    padding-inline: 6px;
+    border-bottom: 1px solid var(--ink);
+    font: 700 12px/20px var(--display);
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sender span {
+    overflow: hidden;
+  }
+  #windows {
+    padding-inline: 0;
+  }
+  #windows span,
+  #windows b {
+    border-width: 2px;
+  }
+  #windows span {
+    --sky: #fbfaf5, #fbfaf5;
+    border-color: light-dark(#1b1a1f, #f1efe8);
+    box-shadow: none;
+  }
+  #windows span::after {
+    background: #1b1a1f;
+  }
+  #windows:is([data-light='dawn'], [data-light='dusk']) span {
+    background: repeating-linear-gradient(#1b1a1f 0 1px, #fbfaf5 0 4px);
+  }
+  #windows[data-light='night'] span {
+    --sky: #1b1a1f, #1b1a1f;
+  }
+  #windows[data-light='night'] span::after {
+    background: #fbfaf5;
+  }
+  #windows:not([data-light='day']) :is(.scenery, .cloud) {
+    filter: none;
+  }
+  #windows .panes {
+    fill: #1b1a1f;
+  }
+  #windows:not([data-light='day']) .panes {
+    fill: #fbfaf5;
+  }
+  #windows .snow {
+    background-image:
+      radial-gradient(circle at 5px 8px, #fff 1.4px, #1b1a1f 1.6px 2.2px, transparent 2.5px),
+      radial-gradient(circle at 16px 20px, #fff 1.1px, #1b1a1f 1.3px 1.9px, transparent 2.2px),
+      radial-gradient(circle at 10px 34px, #fff 1.6px, #1b1a1f 1.8px 2.4px, transparent 2.7px);
+  }
+  #windows .rain {
+    background-image:
+      linear-gradient(90deg, #1b1a1f 1px, transparent 0),
+      linear-gradient(90deg, #1b1a1f 1px, transparent 0),
+      linear-gradient(90deg, #1b1a1f 1px, transparent 0);
+  }
+  #windows[data-light='night'] .rain {
+    filter: invert(1);
+  }
+  #windows .leaves {
+    background-image:
+      radial-gradient(ellipse 2.6px 1.5px at 8px 10px, #1b1a1f 90%, transparent),
+      radial-gradient(ellipse 1.5px 2.4px at 30px 32px, #1b1a1f 90%, transparent);
+  }
+  #windows .fog {
+    background: repeating-linear-gradient(#fbfaf5 0 2px, transparent 0 4px);
+  }
+
+  #plan {
+    border-radius: 0;
+    background:
+      linear-gradient(var(--sheet) 0 0) 50% 50% / calc(100% - 14px) calc(100% - 14px) no-repeat,
+      var(--hem),
+      var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  #plan > * {
+    border-radius: 0;
+  }
+  #plan > :not(.gap)::before {
+    inset: auto 14% 15px;
+    height: 8px;
+    background: repeating-linear-gradient(var(--ink) 0 1px, transparent 0 3px);
+    opacity: 0.6;
+  }
+  #plan .object svg {
+    filter: none;
+  }
+  #plan span {
+    justify-self: center;
+    padding-inline: 4px;
+    background: var(--sheet);
+    color: var(--ink);
+    font: 700 14px/17px var(--display);
+    letter-spacing: -0.04em;
+  }
+  .desk:not(.taken) {
+    opacity: 1;
+  }
+  .placing .desk:not(.taken) {
+    background: none;
+    box-shadow: none;
+    outline: 2px dashed var(--ink);
+    outline-offset: -4px;
+  }
+  #plan .desk:is(.over, .marked, .selected) {
+    background: var(--screen);
+    box-shadow: inset 0 0 0 3px var(--ink);
+  }
+  #plan .desk.selected span,
+  #tray .selected span {
+    background: var(--ink);
+    color: var(--sheet);
+  }
+  #plan > .row {
+    background: var(--screen);
+    box-shadow: inset 0 0 0 3px var(--ink);
+  }
+  #plan > .row::before {
+    content: none;
+  }
+  #plan :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -1px;
+  }
+
+  /* --- Below and beside the plan --- */
+
+  #tray button {
+    border-radius: 0;
+  }
+  #tray span {
+    font: 700 13px/18px var(--display);
+    letter-spacing: -0.05em;
+  }
+  #tray .selected {
+    background: var(--screen);
+    box-shadow: inset 0 0 0 3px var(--ink);
+    color: var(--ink);
+  }
+  #tools button,
+  dialog button:not(.month button) {
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+  }
+
+  /* Every wish is a line on a form. */
+  #wishes {
+    gap: 14px;
+  }
+  #wishes li {
+    padding: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #wishes li.selected {
+    outline-offset: 0;
+  }
+  .face {
+    padding: 6px 10px 0;
+    background: repeating-linear-gradient(var(--toner) 0 1px, transparent 0 4px);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .face span {
+    padding: 1px 6px;
+    margin-inline-start: -6px;
+    background: var(--paper);
+  }
+  .face b {
+    font-size: 21px;
+    letter-spacing: -0.04em;
+  }
+  #wishes label {
+    position: relative;
+    isolation: isolate;
+    padding: 9px 10px;
+  }
+  #wishes label + label {
+    border-top: 1px dotted var(--ink);
+  }
+  /* The names stand out like in a negative. */
+  #wishes label b {
+    padding: 0 0.3em 1px;
+    background: var(--ink);
+    color: var(--paper);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  #wishes i {
+    font-style: normal;
+  }
+  #wishes input {
+    appearance: none;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+  }
+  #wishes input:checked {
+    background:
+      linear-gradient(45deg, transparent 46%, var(--ink) 0 54%, transparent 0),
+      linear-gradient(-45deg, transparent 46%, var(--ink) 0 54%, transparent 0), var(--paper);
+  }
+  /* The stamp lies below the words, so that they stay readable. */
+  #wishes label::after {
+    content: var(--done) / '';
+    position: absolute;
+    z-index: -1;
+    top: calc(50% - 16px);
+    right: 10px;
+    padding: 0 8px;
+    border: 3px double var(--stamp);
+    border-radius: 4px;
+    color: var(--stamp);
+    font: 700 21px/26px var(--display);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    rotate: -7deg;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #wishes label:nth-of-type(even)::after {
+    right: 26px;
+    rotate: 4deg;
+  }
+  #wishes label.ticked::after {
+    opacity: 0.55;
+  }
+  /* A hint covers it, because now the words matter again. */
+  #wishes label.clue::after {
+    opacity: 0;
+  }
+  .ticked span {
+    opacity: 1;
+  }
+  #wishes .clue {
+    margin-inline: 0;
+    padding-inline: 10px;
+    border-radius: 0;
+    background: var(--screen);
+    box-shadow: inset 0 0 0 3px var(--ink);
+  }
+  #wishes .clue > span {
+    justify-self: start;
+    padding-inline: 4px;
+    background: var(--paper);
+  }
+  #wishes .broken {
+    box-shadow: inset 7px 0 0 var(--ink);
+    padding-left: 16px;
+  }
+  .broken > span {
+    text-decoration: underline wavy 1px;
+    text-underline-offset: 4px;
+  }
+  .broken i {
+    font-weight: 400;
+  }
+  #wishes em {
+    text-decoration: underline double;
+  }
+
+  /* --- The party --- */
+
+  #confetti i {
+    background: #1b1a1f !important;
+    border: 1px solid #fbfaf5;
+    border-radius: 0;
+  }
+  #confetti i:nth-of-type(even) {
+    background: #fbfaf5 !important;
+    border-color: #1b1a1f;
+  }
+
+  /* --- Dialogs --- */
+
+  dialog {
+    --paper: light-dark(#fbfaf5, #303036);
+    --soft: light-dark(#4c4a50, #cfccc5);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background: light-dark(#efede6, #1d1d21);
+  }
+  dialog::backdrop {
+    background: #000000a8;
+  }
+  .team {
+    background: var(--screen);
+    border-bottom: 2px solid var(--ink);
+  }
+  .days button {
+    border-radius: 0;
+  }
+  dialog .days button:disabled {
+    background: none;
+    border-color: transparent;
+  }
+  .days button.solved {
+    background: var(--ink);
+    color: var(--on-accent);
+  }
+  .days [aria-current] {
+    box-shadow:
+      inset 0 0 0 2px var(--ink),
+      inset 0 0 0 4px var(--paper);
+  }
+  .themes label:nth-of-type(n) span {
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+  }
+  .themes label + label span {
+    margin-left: -1.5px;
+  }
+  textarea,
+  #update,
+  #update button {
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only a transition: whatever has been stamped before stays still when the wishes are drawn again. */
+  [data-style='fax'] #wishes label::after {
+    scale: 1.7;
+    transition:
+      scale 0.16s ease-in,
+      opacity 0.1s;
+  }
+  [data-style='fax'] #wishes label.ticked::after {
+    scale: 1;
+  }
+  [data-style='fax'] .lamp {
+    animation-name: fax-lamp;
+  }
+}
+@keyframes fax-lamp {
+  0%,
+  10%,
+  20%,
+  30% {
+    fill: #fbfaf5;
+  }
+  5%,
+  15%,
+  25%,
+  35%,
+  100% {
+    fill: #1b1a1f;
+  }
+}
+@media (max-width: 859px) {
+  /* The line above the windows takes the height that the rows give up. */
+  [data-style='fax'] #plan {
+    --row-height: clamp(222px / var(--rows), 32.5vh / var(--rows), 128px);
+  }
+}
+@media (max-width: 480px) {
+  [data-style='fax'] #title {
+    font-size: 17px;
+  }
+  [data-style='fax'] #day b {
+    font-size: 15px;
+  }
+  [data-style='fax'] .sender {
+    font-size: 11px;
+    line-height: 17px;
+  }
+  [data-style='fax'] #plan span {
+    font-size: 13px;
+  }
+}

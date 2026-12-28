@@ -33,9 +33,9 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 
 The game starts in stationery, and the palette at the top changes the style. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
 
-| Stationery                                                                         | Classic                                                         | Paper collage                                                | Spreadsheet                                                            | Seventies                                                                 |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) | ![The same office in the cells of a table](docs/style-spreadsheet.png) | ![The same office in orange, brown and mustard](docs/style-seventies.png) |
+| Stationery                                                                         | Classic                                                         | Paper collage                                                | Spreadsheet                                                            | Fax machine                                                        | Seventies                                                                 |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) | ![The same office in the cells of a table](docs/style-spreadsheet.png) | ![The same office in black and white on a fax](docs/style-fax.png) | ![The same office in orange, brown and mustard](docs/style-seventies.png) |
 
 ### Installing
 
@@ -84,6 +84,7 @@ npm run dev
 | `src/pen.js`, `src/pen.css`                 | Stationery, the default: pen and highlighters              |
 | `src/collage.js`, `src/collage.css`         | Paper collage                                              |
 | `src/spreadsheet.js`, `src/spreadsheet.css` | Spreadsheet                                                |
+| `src/fax.js`, `src/fax.css`                 | Fax machine: hatchings instead of colours                  |
 | `src/seventies.js`, `src/seventies.css`     | Seventies: few inks and a coarse screen                    |
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.js`, `src/motion.css`           | All movement, and the party after a solved puzzle          |

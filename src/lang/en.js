@@ -102,6 +102,7 @@ export default {
   check: 'Check',
   wishesTitle: 'Wishes',
   tick: 'Tick off wish',
+  done: 'Done',
   list: (names) => names.join(', ').replace(/, ([^,]*)$/, ' and $1'),
   where: (name, authors, n) =>
     n
@@ -163,6 +164,7 @@ export default {
     classic: 'Classic',
     collage: 'Paper collage',
     spreadsheet: 'Spreadsheet',
+    fax: 'Fax machine',
     seventies: 'Seventies',
   },
   formulas: {
@@ -170,6 +172,12 @@ export default {
     who: (name) => `=SEAT("${name}")`,
     nowhere: '#N/A',
     won: '=GO_HOME()',
+  },
+  fax: {
+    from: 'From: Office',
+    to: (name) => `To: ${name ?? 'all'}`,
+    page: (n, all) => `P. ${n}/${all}`,
+    sent: 'Sent: OK',
   },
   theme: 'Brightness',
   themes: { auto: 'Automatic', light: 'Light', dark: 'Dark' },

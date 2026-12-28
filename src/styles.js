@@ -1,7 +1,7 @@
 /* The art styles to choose from. A style draws the SVG text of the drawings again and brings its own
    style sheet, which only applies below :root[data-style='…']. The default one is part of the page, and
-   src/index.html already wears it, so that nothing else flashes up. All others with
-   drawings of their own are loaded when needed. */
+   src/index.html already wears it, so that nothing else flashes up. The others are
+   loaded when needed. */
 import * as pen from './pen.js';
 
 export const DEFAULT = 'pen';
@@ -10,6 +10,7 @@ const LOADERS = {
   classic: async () => ({ draw: (html) => html }),
   collage: () => import('./collage.js'),
   spreadsheet: () => import('./spreadsheet.js'),
+  fax: () => import('./fax.js'),
   seventies: () => import('./seventies.js'),
 };
 /* The colour of the browser around the page, in light and dark mode */
@@ -18,6 +19,7 @@ const COLORS = {
   classic: ['#f5b82e', '#12302f'],
   collage: ['#f5b82e', '#12302f'],
   spreadsheet: ['#17703f', '#10402a'],
+  fax: ['#efede6', '#141417'],
   seventies: ['#f7e8c9', '#2a170f'],
 };
 export const STYLES = Object.keys(LOADERS);
