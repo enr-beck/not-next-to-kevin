@@ -1,0 +1,294 @@
+/* Seventies: orange, brown and mustard, wood veneer and a carpet full of circles. */
+
+:root[data-style='seventies'] {
+  --wall: light-dark(#f7e8c9, #2a170f);
+  --ink: light-dark(#3b1d10, #fbe9c6);
+  --paper: light-dark(#fffaec, #47291a);
+  --paper-edge: light-dark(#d9b778, #160a05);
+  --soft: light-dark(#70482f, #dcc095);
+  --frame: #8a5128;
+  --accent: light-dark(#aa390e, #ff9d4d);
+  --on-accent: light-dark(#fffaec, #2a170f);
+  --display: 'Caprasimo', 'Cooper Black', Georgia, serif;
+  --stripes: #b23c10 0 33.3%, #ec7a1c 0 66.6%, #e9b12c 0;
+  /* Wallpaper: faint, because text stands on it */
+  --petal: light-dark(#f1ddb3, #351e14);
+  --wallpaper:
+    radial-gradient(
+        circle,
+        var(--petal) 0 6px,
+        transparent 6.5px 12px,
+        var(--petal) 12.5px 20px,
+        transparent 20.5px
+      )
+      0 0 / 56px 56px,
+    radial-gradient(circle, var(--petal) 0 4px, transparent 4.5px) 28px 28px / 56px 56px,
+    var(--wall);
+  /* The veneer of the furniture: noise, pulled far apart in one direction */
+  --veneer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='160'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .16' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .08 0 0 0 0 .03 3.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='480' height='160' filter='url(%23v)'/%3E%3C/svg%3E");
+}
+
+/* The carpet has the colour of the weekday, as in every style, but in the colours of the time. The names
+   on it are white, so every one of its colours needs a contrast of at least 4.5 to that. */
+:root[data-style='seventies'] {
+  --carpet: light-dark(#28706e, #1d5250);
+  --carpet-2: light-dark(#205e5d, #174341);
+  --ring: light-dark(#6a6b1c, #4d4e18);
+}
+:root[data-style='seventies'][data-weekday='1'] {
+  --carpet: light-dark(#a9441a, #7c3113);
+  --carpet-2: light-dark(#933713, #69270d);
+  --ring: light-dark(#8d5f0c, #67450b);
+}
+:root[data-style='seventies'][data-weekday='2'] {
+  --carpet: light-dark(#666f20, #4a5119);
+  --carpet-2: light-dark(#575f19, #3d4313);
+  --ring: light-dark(#8d5f0c, #67450b);
+}
+:root[data-style='seventies'][data-weekday='3'] {
+  --carpet: light-dark(#84405a, #602d41);
+  --carpet-2: light-dark(#73344c, #512336);
+  --ring: light-dark(#a9441a, #7c3113);
+}
+:root[data-style='seventies'][data-weekday='4'] {
+  --carpet: light-dark(#8d5f0c, #67450b);
+  --carpet-2: light-dark(#7b5109, #573908);
+  --ring: light-dark(#a9441a, #7c3113);
+}
+:root[data-style='seventies'][data-weekday='5'] {
+  --carpet: light-dark(#41688a, #2f4c66);
+  --carpet-2: light-dark(#365977, #263f56);
+  --ring: light-dark(#28706e, #1d5250);
+}
+:root[data-style='seventies'][data-weekday='6'] {
+  --carpet: light-dark(#7b4a2c, #5a3520);
+  --carpet-2: light-dark(#693d23, #4a2a18);
+  --ring: light-dark(#a9441a, #7c3113);
+}
+
+[data-style='seventies'] {
+  body {
+    background: var(--wallpaper);
+  }
+  h1,
+  h2,
+  #day b,
+  .face b,
+  .levels b,
+  dd {
+    font-weight: 400;
+  }
+  h1,
+  h2 {
+    font-size: 29px;
+  }
+  #title {
+    color: var(--accent);
+  }
+  /* Three stripes below the header, across the whole page */
+  header {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    inset: 100% calc(50% - 50vw) auto;
+    height: 12px;
+    background: linear-gradient(var(--stripes));
+  }
+
+  /* --- The room --- */
+
+  #desktop {
+    background: var(--wallpaper);
+  }
+  #room {
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--veneer), light-dark(#b06c36, #7a4522);
+    box-shadow:
+      inset 0 0 0 2px #3b1d10,
+      0 4px 0 light-dark(#3b1d10, #120804);
+  }
+  /* The sky has stripes too. */
+  #windows {
+    --sky: #8fc0b4 0 34%, #b9d6bd 0 64%, #f1e3bb 0;
+  }
+  #windows:is([data-weather='rain'], [data-weather='snow'], [data-weather='fog']) {
+    --sky: #8da39b 0 34%, #adbaa9 0 64%, #d9d2b8 0;
+  }
+  #windows[data-light='dawn'] {
+    --sky: #d9866a 0 30%, #eeab6c 0 60%, #f7d58c 0;
+  }
+  #windows[data-light='dusk'] {
+    --sky: #84405a 0 28%, #cf4420 0 52%, #ec7a1c 0 76%, #e9b12c 0;
+  }
+  #windows[data-light='night'] {
+    --sky: #2b1c33 0 36%, #3f2742 0 68%, #5c3348 0;
+  }
+  #windows span,
+  #windows b {
+    border-width: 3px;
+    border-radius: 12px;
+  }
+  #windows span {
+    border-color: #fdf0d3;
+    box-shadow: 0 0 0 1.5px #3b1d10;
+  }
+  #windows span::after {
+    background: #fdf0d3;
+  }
+  #plan {
+    border-radius: 10px;
+    background:
+      radial-gradient(
+          circle,
+          var(--ring) 0 7px,
+          var(--carpet-2) 7.5px 14px,
+          var(--carpet) 14.5px 20px,
+          var(--carpet-2) 20.5px 26px,
+          transparent 26.5px
+        )
+        0 0 / 58px 58px,
+      var(--carpet);
+    box-shadow: 0 0 0 2px #3b1d10;
+  }
+  #plan .object svg {
+    filter: none;
+  }
+  /* The shadows are part of the print as well. */
+  #plan > :not(.gap)::before {
+    background: radial-gradient(circle, #1d0c05a0 1.2px, transparent 1.6px) 0 0 / 4px 4px;
+    mask: radial-gradient(closest-side, #000 40%, transparent);
+  }
+  #plan span {
+    font: 400 15px/18px var(--display);
+    color: #fffaec;
+  }
+  .desk:not(.taken) {
+    opacity: 1;
+  }
+  .placing .desk:not(.taken),
+  .desk.over {
+    background: #fdf0d338;
+    box-shadow: inset 0 0 0 2px #fdf0d3c0;
+  }
+  #tray button,
+  #plan > * {
+    border-radius: 14px;
+  }
+
+  /* --- Below and beside the plan --- */
+
+  #tray span {
+    font: 400 14px/18px var(--display);
+  }
+  #tools button,
+  dialog button:not(.month button, .samples button, .levels button, .days button) {
+    border-radius: 22px;
+  }
+  #tools button {
+    box-shadow: inset 0 0 0 2px light-dark(#c98240, #a8714a);
+  }
+  #tools #check {
+    box-shadow: none;
+  }
+  #wishes {
+    gap: 12px;
+  }
+  /* Every card carries the three stripes on its side. */
+  #wishes li {
+    padding-inline-start: 26px;
+    border-radius: 14px;
+    background:
+      linear-gradient(90deg, var(--stripes)) 0 0 / 15px 100% no-repeat,
+      var(--paper);
+    overflow: hidden;
+  }
+  .face b {
+    font-size: 21px;
+  }
+  #wishes i {
+    font-style: normal;
+  }
+  #wishes input {
+    appearance: none;
+    border: 2px solid light-dark(#a0622f, #d39a5f);
+    border-radius: 7px;
+    background: light-dark(#ffffff, #2a170f);
+  }
+  #wishes input:checked {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fffaec' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500l3.500 3.500L14 5'/%3E%3C/svg%3E")
+      #b23c10;
+  }
+  #wishes label b ~ b {
+    color: light-dark(#1f6664, #8fd0c0);
+  }
+  #wishes .clue {
+    --accent: light-dark(#8f2c08, #ffd0a0);
+    border-radius: 10px;
+    background: light-dark(#f8d27a, #6d4a10);
+  }
+  #wishes .clue b ~ b {
+    color: light-dark(#17504e, #b5ead9);
+  }
+
+  /* --- Dialogs --- */
+
+  dialog {
+    --paper: light-dark(#fffaec, #6b4029);
+    --soft: light-dark(#70482f, #f0d9b0);
+    border-color: light-dark(#3b1d10, #c98240);
+    border-radius: 20px;
+    background: light-dark(#f7e8c9, #47291a);
+  }
+  .team {
+    padding-bottom: 12px;
+    background:
+      linear-gradient(var(--stripes)) 0 100% / 100% 12px no-repeat,
+      var(--carpet);
+  }
+  .samples button,
+  .levels button,
+  .days button {
+    border-radius: 12px;
+  }
+  .days .solved {
+    background: light-dark(#28706e, #e9b12c);
+    color: light-dark(#ffffff, #2a170f);
+  }
+  .themes label:first-of-type span {
+    border-radius: 22px 0 0 22px;
+  }
+  .themes label:last-of-type span {
+    border-radius: 0 22px 22px 0;
+  }
+}
+
+@media (min-width: 860px) {
+  /* Nothing scrolls below the plan here, and two patterns would not line up. */
+  [data-style='seventies'] #desktop {
+    background: none;
+  }
+}
+@media (max-width: 480px) {
+  [data-style='seventies'] #title {
+    font-size: 21px;
+  }
+  [data-style='seventies'] #day b {
+    font-size: 17px;
+  }
+  [data-style='seventies'] .month h2 {
+    font-size: 21px;
+  }
+  [data-style='seventies'] header {
+    margin-bottom: 9px;
+  }
+  [data-style='seventies'] header::after {
+    height: 9px;
+  }
+  [data-style='seventies'] #plan span {
+    font-size: 13px;
+  }
+}

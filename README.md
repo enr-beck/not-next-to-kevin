@@ -29,13 +29,13 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 - **Free play:** After a solved puzzle there are as many more as you like, in four difficulties. They do not count for the calendar or the streak.
 - **A living office:** Everyone has their own things on their desk and their own reasons for their wishes. Outside the windows it is as late as on your clock, and the season follows the date. None of this has anything to do with the solution.
 
-### Four art styles
+### Art styles
 
 The game starts in stationery, and the palette at the top changes the style. It also switches between light and dark, which otherwise follows the device. Both choices are saved in the browser.
 
-| Stationery                                                                         | Classic                                                         | Paper collage                                                | Spreadsheet                                                            |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) | ![The same office in the cells of a table](docs/style-spreadsheet.png) |
+| Stationery                                                                         | Classic                                                         | Paper collage                                                | Spreadsheet                                                            | Seventies                                                                 |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![The solved office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office in the classic style](docs/style-classic.png) | ![The same office made of cut paper](docs/style-collage.png) | ![The same office in the cells of a table](docs/style-spreadsheet.png) | ![The same office in orange, brown and mustard](docs/style-seventies.png) |
 
 ### Installing
 
@@ -84,6 +84,7 @@ npm run dev
 | `src/pen.js`, `src/pen.css`                 | Stationery, the default: pen and highlighters              |
 | `src/collage.js`, `src/collage.css`         | Paper collage                                              |
 | `src/spreadsheet.js`, `src/spreadsheet.css` | Spreadsheet                                                |
+| `src/seventies.js`, `src/seventies.css`     | Seventies: few inks and a coarse screen                    |
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.js`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
 | `src/calendar.js`                           | Calendar and statistics                                    |
@@ -92,7 +93,7 @@ npm run dev
 
 Every push is checked, unless it only changes Markdown files. On `main`, the checked build is then published.
 
-New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all four. If the game looks different afterwards, take the pictures in `docs` again.
+New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all styles. If the game looks different afterwards, take the pictures in `docs` again.
 
 **Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.
 
@@ -100,4 +101,4 @@ New people, objects and belongings are only drawn once, in the classic style. Th
 
 [MIT](LICENSE): you may use, change and share everything here, including the characters and texts, as long as you keep the copyright notice.
 
-The fonts are not part of that. Barlow, Barlow Semi Condensed, Caveat Brush, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.
+The fonts are not part of that. Barlow, Barlow Semi Condensed, Caprasimo, Caveat Brush, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.

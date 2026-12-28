@@ -4,14 +4,13 @@ Ideas that are not decided yet. Nothing here is promised.
 
 ## Art styles
 
-The game has four: stationery, classic, paper collage and spreadsheet. Further ideas, the most promising first:
+The game already has stationery, classic, paper collage, spreadsheet and seventies. Further ideas, the most promising first:
 
 | Style          | Idea                                                                                                                                        | Good to know                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Fax machine    | Black and white on thermal paper with a coarse screen, stripes and a fax header. Wishes are forms and get a stamp once they are ticked off. | Without colours, people have to be told apart by hair and belongings.                       |
 | Cross-stitch   | Everything is embroidered on fabric, like a picture in Gisela's living room.                                                                | Small belongings get coarse.                                                                |
 | Pixel art      | An office on a computer of the nineties, every wish in a window of its own.                                                                 | There is a mockup. Faces have to be set by hand, belongings blur, the font is hard to read. |
-| Seventies      | Orange, brown and mustard, a coarse printing screen and wood veneer.                                                                        | Mostly colours and patterns, so the least work.                                             |
 | Clay           | Round, shiny figures with fingerprints, like in a stop-motion film.                                                                         | Cute, but a lot of work. It may not be possible to make it from the drawings.               |
 | Technical plan | Thin white lines on blue, with dimension arrows and numbers on the furniture.                                                               | Quick to make, but close to stationery in dark mode.                                        |
 | Stained glass  | Glowing panes with thick lead frames, and Kevin with a halo.                                                                                | Splendid, but the worst for small details.                                                  |

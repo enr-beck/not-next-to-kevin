@@ -159,6 +159,7 @@ export default {
     classic: 'Klassisch',
     collage: 'Papier-Collage',
     spreadsheet: 'Tabellen\u00adkalkulation',
+    seventies: '70er-Büro',
   },
   /* In the bar above the plan, only in the style of a spreadsheet */
   formulas: {

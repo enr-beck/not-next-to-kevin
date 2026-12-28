@@ -163,6 +163,7 @@ export default {
     classic: 'Classic',
     collage: 'Paper collage',
     spreadsheet: 'Spreadsheet',
+    seventies: 'Seventies',
   },
   formulas: {
     all: '=NOT(NEXT_TO("Kevin"))',
