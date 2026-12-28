@@ -1,0 +1,237 @@
+/* All movement. Before a check nothing here may depend on the wishes, that would be a free hint. */
+
+/* Colleagues who have moved away from Kevin glance back at him. */
+.desk.away {
+  translate: calc(var(--dx) * 8px) calc(var(--dy) * 5px);
+}
+.away .eyes {
+  translate: calc(var(--dx) * -1.6px) calc(var(--dy) * -1.2px);
+}
+.team .person:first-child {
+  margin-inline-end: 16px;
+}
+/* Waving hands may leave the drawing. */
+.person:has(.arm) {
+  overflow: visible;
+}
+#confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#room {
+  position: relative;
+}
+#confetti svg {
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% - 32px);
+  width: 64px;
+}
+#confetti i {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .person {
+    transform-origin: 50% 100%;
+  }
+  .head {
+    transform-origin: 40px 58px;
+  }
+  .eyes,
+  .sheet {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  /* --- Always --- */
+
+  #desktop .eyes {
+    animation: blink calc(4s + var(--beat) * 0.37s) calc(var(--clock) - var(--beat) * 1.3s) infinite;
+  }
+  .steam path {
+    animation: steam 3.6s var(--clock) infinite ease-out;
+  }
+  .steam path:nth-child(2) {
+    animation-delay: calc(var(--clock) - 1.3s);
+  }
+  .steam path:nth-child(3) {
+    animation-delay: calc(var(--clock) - 2.4s);
+  }
+  .sheet {
+    transform-origin: 50% 0;
+    animation: print 9s var(--clock) infinite;
+  }
+  .lamp {
+    animation: lamp 9s var(--clock) infinite step-end;
+  }
+
+  /* --- Sitting down --- */
+
+  .landing {
+    z-index: 1;
+  }
+  .landing .person {
+    animation: land 0.55s;
+  }
+  .landing .person + svg {
+    animation: jolt 0.3s 0.22s;
+  }
+
+  /* --- After a check --- */
+
+  .upset .head {
+    animation: shake 0.45s calc(0.1s + var(--beat) * 0.02s) 3 ease-in-out;
+  }
+  .upset .look {
+    animation: look 0.45s calc(0.1s + var(--beat) * 0.02s) 3 ease-in-out;
+  }
+
+  .party .away {
+    animation: move-away 0.5s 1.6s backwards ease-in-out;
+  }
+  .party .desk:not(.upset) .person,
+  .team .person:has(.arm) {
+    animation: cheer 0.46s calc(var(--beat) * -0.11s) 7 ease-in-out;
+  }
+  .arm {
+    transform-origin: 16px 72px;
+    animation: wave 0.46s calc(var(--beat) * -0.07s) 7 ease-in-out;
+  }
+  .arm + .arm {
+    transform-origin: 64px 72px;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-13px);
+  }
+}
+@keyframes print {
+  0%,
+  8% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  14%,
+  16% {
+    transform: scaleY(0.35);
+  }
+  22%,
+  24% {
+    transform: scaleY(0.7);
+  }
+  30%,
+  92% {
+    transform: none;
+    opacity: 1;
+  }
+  98%,
+  100% {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+}
+@keyframes lamp {
+  0%,
+  10%,
+  20%,
+  30% {
+    fill: #7ee08a;
+  }
+  5%,
+  15%,
+  25% {
+    fill: #2c7a3d;
+  }
+  35%,
+  100% {
+    fill: #e8462f;
+  }
+}
+@keyframes land {
+  0% {
+    transform: translateY(-65%) scale(0.95, 1.06);
+    animation-timing-function: ease-in;
+  }
+  42% {
+    transform: scale(1, 1);
+  }
+  54% {
+    transform: scale(1.16, 0.8);
+  }
+  74% {
+    transform: scale(0.95, 1.07);
+  }
+  88% {
+    transform: scale(1.03, 0.97);
+  }
+}
+@keyframes jolt {
+  40% {
+    transform: translateY(2px);
+  }
+  70% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-3px) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(3px) rotate(3deg);
+  }
+}
+@keyframes look {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+@keyframes cheer {
+  50% {
+    transform: scale(0.97, 1.12);
+  }
+}
+@keyframes wave {
+  25% {
+    transform: rotate(-9deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes move-away {
+  from {
+    translate: 0 0;
+  }
+}

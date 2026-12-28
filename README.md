@@ -60,6 +60,7 @@ npm run dev
 | `src/art.js`, `src/belongings.js`     | People, objects, and what everyone has on their desk       |
 | `src/windows.js`                      | View out of the windows: time of day, season and weather   |
 | `src/room.css`                        | Colours of each weekday, windows, carpet and shadows       |
+| `src/motion.js`, `src/motion.css`     | All movement, and the party after a solved puzzle          |
 | `src/calendar.js`                     | Calendar and statistics                                    |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`       | The page and its interface                                 |

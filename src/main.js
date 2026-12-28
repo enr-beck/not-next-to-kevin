@@ -3,6 +3,7 @@ import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-700.css';
 import './style.css';
 import './room.css';
+import './motion.css';
 import { desk, objects, person } from './art.js';
 import { clock, showCalendar } from './calendar.js';
 import { jokeOf, languages } from './lang/index.js';
@@ -19,7 +20,8 @@ import {
   weekday,
 } from './puzzle.js';
 import { nextStep, openWish } from './hints.js';
-import { fulfilled, involved } from './rules.js';
+import { calmly, throwParty } from './motion.js';
+import { adjacent, fulfilled, involved } from './rules.js';
 import { startServiceWorker } from './pwa.js';
 import { dayKey, load, save } from './store.js';
 import { drawWindows, sceneOf } from './windows.js';
@@ -43,6 +45,12 @@ let undo = [];
 let selected = null;
 let broken = [];
 let message = '';
+/* The seats that were drawn last. Whoever sits elsewhere now drops onto the chair. */
+let shown = {};
+/* True only while drawing the result of a check */
+let checked = false;
+/* Ends the party after a solved puzzle, null when there is none */
+let endParty = null;
 
 const fresh = () => ({
   seats: {},
@@ -64,6 +72,8 @@ const name = (p) => t.names[p];
 
 /* id: a day or the id of a free puzzle */
 function open(id) {
+  endParty?.();
+  endParty = null;
   const free = parseFree(id);
   puzzle = free ? freePuzzle(free.level, free.number, free.edition) : puzzleOf(id);
   const saved = load(dayKey(id));
@@ -73,6 +83,7 @@ function open(id) {
   selected = null;
   message = '';
   broken = game.won ? unfulfilled() : [];
+  shown = { ...game.seats };
   updateAddress();
   render();
 }
@@ -193,8 +204,21 @@ function check() {
   }
   selected = null;
   persist();
+  if (game.won) celebrate();
+  checked = true;
   render();
-  if (game.won) showWon();
+  checked = false;
+  if (game.won && !endParty) showWon();
+}
+
+/* The office celebrates before the result covers it. */
+function celebrate() {
+  if (calmly()) return;
+  endParty = throwParty($('room'), () => {
+    endParty = null;
+    render();
+    if (!document.querySelector('dialog[open]')) showWon();
+  });
 }
 
 function wonText() {
@@ -280,8 +304,24 @@ function markedDesks() {
 
 const moodOf = (p) => {
   if (broken.some((i) => puzzle.wishes[i].who === p)) return 'sad';
+  if (endParty) return 'cheer';
   return game.won ? 'happy' : 'calm';
 };
+
+/* Once the puzzle is solved, everyone next to Kevin moves away from him, except those who wanted
+   to sit there. Returns the direction as columns and rows. */
+function awayFromKevin(p) {
+  const { cols } = puzzle.room;
+  const [me, kevin] = [game.seats[p], game.seats.kevin];
+  if (!game.won || !adjacent(me, kevin, cols)) return null;
+  const likesHim = (w, i) =>
+    w.who === p &&
+    ['next', 'between'].includes(w.type) &&
+    involved(w).includes('kevin') &&
+    !broken.includes(i);
+  if (puzzle.wishes.some(likesHim)) return null;
+  return [(me % cols) - (kevin % cols), Math.floor(me / cols) - Math.floor(kevin / cols)];
+}
 
 function wishText(w) {
   return t.wishes[w.type](
@@ -344,6 +384,9 @@ function render() {
 
   const { cols, cells } = puzzle.room;
   const marked = markedDesks();
+  /* Drawing again must not start blinking and steam from the beginning. */
+  $('desktop').style.setProperty('--clock', `${-performance.now() / 1000}s`);
+  $('room').classList.toggle('party', !!endParty);
   /* Free puzzles have no weekday, there the colours change with the number. */
   document.documentElement.dataset.weekday = free ? number % 7 : weekday(day);
   renderWindows();
@@ -362,18 +405,23 @@ function render() {
       const p = at(i);
       const r = Math.floor(i / cols) + 1;
       const c = (i % cols) + 1;
+      const away = p && awayFromKevin(p);
       const classes = [
         'desk',
         p && 'taken',
         p && p === selected && 'selected',
         p && game.fixed.includes(p) && 'fixed',
         marked.includes(i) && 'marked',
+        p && shown[p] !== i && 'landing',
+        p && checked && moodOf(p) === 'sad' && 'upset',
+        away && 'away',
       ];
-      return `<button type="button" class="${classes.filter(Boolean).join(' ')}" data-cell="${i}" ${p ? `data-drag="${p}"` : ''}
+      return `<button type="button" class="${classes.filter(Boolean).join(' ')}" data-cell="${i}" ${away ? `style="--dx: ${away[0]}; --dy: ${away[1]}"` : ''} ${p ? `data-drag="${p}"` : ''}
         aria-label="${p ? t.takenDesk(name(p), r, c) : t.emptyDesk(r, c)}${marked.includes(i) ? `, ${t.markedDesk}` : ''}" aria-pressed="${!!p && p === selected}">
         ${p ? person(p, moodOf(p)) : ''}${desk(p)}${p ? `<span>${name(p)}</span>` : ''}</button>`;
     })
     .join('');
+  shown = { ...game.seats };
 
   $('tray').innerHTML = waiting()
     .map(
@@ -473,6 +521,7 @@ function shareText() {
 }
 
 function showWon() {
+  const mood = (p) => (moodOf(p) === 'sad' ? 'sad' : 'cheer');
   const facts = [
     [t.time, clock(game.seconds)],
     [t.attempts, game.results.length],
@@ -480,7 +529,7 @@ function showWon() {
     ...(puzzle.free ? [] : [[t.streak, streak()]]),
   ];
   $('won').innerHTML =
-    `<div class="team">${puzzle.staff.map((p) => person(p, moodOf(p))).join('')}</div>
+    `<div class="team">${puzzle.staff.map((p) => person(p, mood(p))).join('')}</div>
     <h2>${t.wonTitle}</h2>
     <p>${wonText()}</p>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
