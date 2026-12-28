@@ -104,9 +104,6 @@ nav button {
   justify-content: space-between;
   padding-bottom: 6px;
 }
-#day p {
-  text-align: center;
-}
 #day b {
   display: block;
   font: 700 20px/1.1 var(--display);
@@ -130,19 +127,34 @@ nav button {
 #about .on {
   fill: currentColor;
 }
-#day button {
+#day > button:not(#open-calendar),
+.month button {
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
 }
-#day button svg {
+#day > button > svg,
+.month svg {
   width: 28px;
   fill: none;
   stroke: currentColor;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+#open-calendar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 8px;
+  font-weight: 400;
+}
+#day #calendar-icon {
+  flex: none;
+  width: 26px;
+  stroke-width: 2;
 }
 
 /* The plan stays in view while the wishes scroll. */
@@ -456,6 +468,70 @@ dt {
 }
 dd {
   font: 700 30px/1 var(--display);
+}
+#calendar dl {
+  grid-template-columns: repeat(3, auto);
+  padding-block: 18px 10px;
+}
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -8px -8px 8px;
+}
+.month button {
+  padding: 0;
+  background: none;
+}
+.month h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.days span {
+  font-size: 14px;
+  text-align: center;
+}
+.days button {
+  display: grid;
+  grid-template-rows: 20px 12px;
+  align-content: center;
+  justify-items: center;
+  align-items: center;
+  height: 46px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--paper);
+}
+.days button:disabled {
+  background: none;
+}
+.days .solved {
+  background: var(--carpet);
+  color: #fff;
+}
+.days .today {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.days [aria-current] {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.days svg {
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.note {
+  font-size: 14px;
 }
 textarea {
   width: 100%;

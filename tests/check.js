@@ -4,6 +4,8 @@ import { languages } from '../src/lang/index.js';
 import { FIRST_DAY, addDays, localDay, numberOf, puzzleOf, weekday } from '../src/puzzle.js';
 import { nextStep, openWish } from '../src/hints.js';
 import { OBJECTS, PEOPLE, TYPES, WEEK, fulfilled, involved } from '../src/rules.js';
+import { dayKey, save } from '../src/store.js';
+import { statistics } from '../src/calendar.js';
 import { difficulty, solutions } from '../src/solver.js';
 
 const DAYS = 366;
@@ -115,6 +117,14 @@ assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
 assert.equal(numberOf('2027-01-01'), 32);
 assert.equal(localDay(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+
+/* Days 1 to 3 and 6 to 7 on time, day 4 later, day 5 only started. The fastest ones used hints. */
+assert.deepEqual(statistics('2026-12-08'), { solved: 0, best: undefined, longest: 0 });
+const won = (seconds, onTime = true, fixed = []) => ({ won: true, seconds, onTime, fixed });
+const games = [won(90), won(20, true, ['kevin']), won(75), won(80, false)];
+games.push({ won: false, seconds: 5, fixed: [] }, won(300), { ...won(30), hints: 1 });
+games.forEach((game, i) => save(dayKey(addDays(FIRST_DAY, i)), game));
+assert.deepEqual(statistics('2026-12-08'), { solved: 6, best: 75, longest: 3 });
 
 const keys = (o, path = '') =>
   Object.entries(o).flatMap(([k, v]) =>

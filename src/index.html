@@ -32,7 +32,12 @@
           <button id="previous" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
-          <p><b id="weekday"></b><span id="about"></span></p>
+          <button id="open-calendar" type="button" aria-haspopup="dialog">
+            <svg id="calendar-icon" viewBox="0 0 24 24" role="img">
+              <path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5" />
+            </svg>
+            <span><b id="weekday"></b><span id="about"></span></span>
+          </button>
           <button id="following" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
           </button>
@@ -64,6 +69,7 @@
     </div>
     <dialog id="rules"></dialog>
     <dialog id="won"></dialog>
+    <dialog id="calendar" aria-labelledby="month"></dialog>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

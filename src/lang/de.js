@@ -173,6 +173,18 @@ export default {
   copied: 'Kopiert',
   look: 'Plan ansehen',
   close: 'Verstanden',
+  month: (d) =>
+    `${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
+  calendar: 'Kalender',
+  previousMonth: 'Einen Monat zurück',
+  followingMonth: 'Einen Monat vor',
+  dayStates: { solved: 'gelöst', started: 'angefangen', unsolved: 'offen' },
+  solvedDays: 'Gelöst',
+  best: 'Bestzeit',
+  longest: 'Längste Serie',
+  statisticsNote:
+    'Die Bestzeit zählt nur ohne Tipps, die Serie nur Rätsel, die am selben Tag gelöst wurden.',
+  closeCalendar: 'Schließen',
   newVersion: 'Es gibt eine neue Version.',
   reload: 'Neu laden',
   shareText: (n, day, time, tries, hints) =>

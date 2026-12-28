@@ -12,6 +12,7 @@ This is an early prototype.
 
 - Tap someone and then a desk, or drag them there. Tapping two seated people swaps them.
 - Everyone gets the same puzzle each day. The arrows lead to past days, back to 1 December 2026.
+- Tapping the date opens a calendar with solved and open days, your best time and your longest streak.
 - It usually gets harder from Monday (6 people) to Saturday (9 people).
 - On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
 - A hint first marks the wishes to look at. A second tap shows what follows from them.
@@ -52,6 +53,7 @@ npm run dev
 | `src/hints.js`                        | Finds the next step and the wishes that explain it         |
 | `src/lang/`                           | All texts, one file per language                           |
 | `src/art.js`                          | All drawings                                               |
+| `src/calendar.js`                     | Calendar and statistics                                    |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`       | The page and its interface                                 |
 

@@ -148,3 +148,40 @@ test('language, other days, ticks, and nothing is wider than the screen', async 
   const wider = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(wider).toBe(false);
 });
+
+test('the calendar shows solved and open days, statistics, and opens a day', async ({ page }) => {
+  const errors = await start(page, '2027-01-02');
+  const puzzle = puzzleOf('2027-01-02');
+  const day = (date) => page.locator(`[data-day="${date}"]`);
+  const facts = page.locator('#calendar dd');
+  await page.locator('#open-calendar').click();
+  await expect(page.locator('#month')).toHaveText('Januar 2027');
+  await expect(facts).toHaveText(['0', '–', '0']);
+  await expect(page.locator('#month-following')).toBeDisabled();
+  await expect(day('2027-01-03')).toBeDisabled();
+  await page.locator('#calendar .main').click();
+
+  await solve(page, puzzle);
+  await page.locator('#check').click();
+  await page.locator('#won form button').last().click();
+  await page.locator('#open-calendar').click();
+  await expect(day('2027-01-02')).toHaveAccessibleName('Samstag, 2.1.2027, gelöst');
+  await expect(day('2027-01-01')).toHaveAccessibleName('Freitag, 1.1.2027, offen');
+  await expect(facts).toHaveText(['1', /^\d+:\d\d$/, '1']);
+
+  await page.locator('#month-previous').click();
+  await expect(page.locator('#month')).toHaveText('Dezember 2026');
+  await expect(page.locator('#month-previous')).toBeDisabled();
+  await expect(page.locator('#days button')).toHaveCount(31);
+  const wider = await page.locator('#calendar').evaluate((d) => d.scrollWidth > d.clientWidth);
+  expect(wider).toBe(false);
+  await day('2026-12-28').click();
+  await expect(page.locator('#calendar')).toBeHidden();
+  await expect(page.locator('#weekday')).toHaveText('Montag, 28.12.2026');
+
+  await page.locator('#tray button').first().click();
+  await page.locator('.desk:not(.taken)').first().click();
+  await page.locator('#open-calendar').click();
+  await expect(day('2026-12-28')).toHaveAccessibleName('Montag, 28.12.2026, angefangen');
+  expect(errors).toEqual([]);
+});
