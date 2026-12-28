@@ -97,6 +97,7 @@ npm run dev
 | `src/changelog.js`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.js`, `src/service-worker.js`       | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`             | The page and its interface                                 |
+| `public/softcap-splash.js`                  | Animated logo before the game, once per session            |
 
 All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
 

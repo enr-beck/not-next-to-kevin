@@ -905,4 +905,5 @@ window.addEventListener('hashchange', () => {
 });
 wear(style);
 openLink();
-if (!load('seenRules')) showWelcome();
+/* An open dialog would lie on top of the logo */
+if (!load('seenRules')) window.softCapSplash.done.then(showWelcome);
