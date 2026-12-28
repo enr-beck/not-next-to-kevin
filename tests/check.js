@@ -1,7 +1,7 @@
 /* Checks every puzzle of a year and all texts, without a browser. */
 import assert from 'node:assert/strict';
 import { languages } from '../src/lang/index.js';
-import { FIRST_DAY, addDays, localDay, numberOf, puzzleOf, weekday } from '../src/puzzle.js';
+import { FIRST_DAY, addDays, isDay, localDay, numberOf, puzzleOf, weekday } from '../src/puzzle.js';
 import { nextStep, openWish } from '../src/hints.js';
 import { OBJECTS, PEOPLE, TYPES, WEEK, fulfilled, involved } from '../src/rules.js';
 import { dayKey, save } from '../src/store.js';
@@ -115,6 +115,9 @@ for (let i = 0; i < DAYS; i++) {
 assert.deepEqual([...used].sort(), [...TYPES].sort(), 'every kind of wish appears');
 assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
+for (const day of ['2026-12-28', '2028-02-29']) assert.ok(isDay(day), day);
+for (const day of ['2026-02-29', '2026-12-32', '2026-00-10', '2026-99-99', 'free'])
+  assert.ok(!isDay(day), day);
 assert.equal(numberOf('2027-01-01'), 32);
 assert.equal(localDay(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 

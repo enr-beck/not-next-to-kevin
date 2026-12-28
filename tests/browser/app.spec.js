@@ -85,6 +85,11 @@ test('starts without a network and offers a new version', async ({ page, server 
   await page.reload();
   expect(await version(page)).toBe('new');
   await expect(page.locator('.taken')).toHaveCount(1);
+
+  /* A shared link also works without a network. */
+  await page.goto('about:blank');
+  await page.goto(`${server.url}#2026-12-01`);
+  await expect(page.locator('#weekday')).toContainText('1.12.2026');
 });
 
 test('the manifest is complete and follows the language', async ({ page, server }) => {
