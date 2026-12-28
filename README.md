@@ -53,7 +53,7 @@ npm run dev
 | `src/lang/`                           | All texts, one file per language                           |
 | `src/art.js`                          | All drawings                                               |
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
-| `src/main.js`                         | The interface                                              |
+| `src/index.html`, `src/main.js`       | The page and its interface                                 |
 
 Every push is checked. On `main`, the checked build is then published.
 
