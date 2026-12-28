@@ -2,25 +2,42 @@
 
 [![CI](https://github.com/enr-beck/not-next-to-kevin/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/not-next-to-kevin/actions/workflows/ci.yml)
 
-A daily logic puzzle about an office. Everyone gets a desk, everyone has wishes, and there is exactly one seating plan that works. It is available in English and German (_Nicht neben Kevin_) and starts in the preferred language of your browser, or in English if there is no translation.
+A daily logic puzzle about an office. Everyone gets a desk, everyone has wishes, and there is exactly one seating plan that works.
+
+**[Play it in the browser](https://enr-beck.github.io/not-next-to-kevin/)**, free and without an account, in English or German (_Nicht neben Kevin_).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/game-dark.png">
+  <img src="docs/game.png" alt="The office plan with three people at their desks, five more waiting for one, and the list of wishes next to it">
+</picture>
 
 This is an early prototype.
 
 ## Playing
 
-**<https://enr-beck.github.io/not-next-to-kevin/>**
+Tap someone and then a desk, or drag them there. Tapping two seated people swaps them. When everyone has a desk, check the plan.
 
-- Tap someone and then a desk, or drag them there. Tapping two seated people swaps them.
-- Everyone gets the same puzzle each day. The arrows lead to past days, back to 1 December 2026.
-- The copied result links to the puzzle of its day, so friends get the same one.
-- Tapping the date opens a calendar with solved and open days, your best time and your longest streak.
-- It usually gets harder from Monday (6 people) to Saturday (9 people).
-- On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
-- Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
-- After a solved puzzle, free play offers as many more as you like, in four difficulties. They do not count for the calendar or the streak.
-- Outside the windows it is as late as on your clock. The season follows the date, the weather is made up. Neither has anything to do with the wishes.
-- The palette at the top changes the art style: classic, stationery or paper collage. The choice is saved in the browser.
-- A hint first marks the wishes to look at. A second tap shows what follows from them.
+| A hint when you are stuck                                                          | A result to share                                                                     | A calendar with your streak                                                                    |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| ![A hint asks where Svetlana can sit and names the wish that helps](docs/hint.png) | ![Everyone cheers above the time, the attempts and a result to copy](docs/solved.png) | ![December with solved and open days, the best time and the longest streak](docs/calendar.png) |
+
+- **A new puzzle every day:** Everyone gets the same one. The arrows and the calendar lead to past days, back to 1 December 2026.
+- **Harder through the week:** It usually goes from 6 people on Monday to 9 on Saturday. On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
+- **Hints that explain:** A hint first marks the wishes to look at. A second tap shows what follows from them.
+- **Help with rows:** Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
+- **Sharing:** The copied result links to the puzzle of its day, so friends get the same one.
+- **Free play:** After a solved puzzle there are as many more as you like, in four difficulties. They do not count for the calendar or the streak.
+- **A living office:** Everyone has their own things on their desk and their own reasons for their wishes. Outside the windows it is as late as on your clock, and the season follows the date. None of this has anything to do with the solution.
+
+### Three art styles
+
+The palette at the top changes the style. The choice is saved in the browser, and each style also has a dark mode.
+
+| Classic                                                           | Stationery                                                                       | Paper collage                                                |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| ![The solved office in the classic style](docs/style-classic.png) | ![The same office drawn with ballpoint pen and highlighters](docs/style-pen.png) | ![The same office made of cut paper](docs/style-collage.png) |
+
+### Installing
 
 The game can be installed as an app and then also runs offline:
 
@@ -29,7 +46,7 @@ The game can be installed as an app and then also runs offline:
 
 ## How it works
 
-There is no server. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
+There is no server. The language is the preferred one of your browser, or English if there is no translation. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
 
 A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. It does not rate Wednesdays and Sundays yet.
 
@@ -50,6 +67,7 @@ npm run dev
 | `npm test`             | Checks all puzzles of a year (exactly one solution, right difficulty) and all texts |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size                |
 | `npm run icons`        | Draws the app icons again, for example after changing Kevin                         |
+| `npm run screenshots`  | Takes the pictures in this file again, after `npm run build`                        |
 | `npm run format`       | Formats the code                                                                    |
 
 | File                                  | Content                                                    |
@@ -71,9 +89,9 @@ npm run dev
 | `src/pwa.js`, `src/service-worker.js` | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`       | The page and its interface                                 |
 
-Every push is checked. On `main`, the checked build is then published.
+Every push is checked, unless it only changes Markdown files. On `main`, the checked build is then published.
 
-New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all three.
+New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all three. If the game looks different afterwards, take the pictures in `docs` again.
 
 **Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.
 
