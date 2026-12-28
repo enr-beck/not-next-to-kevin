@@ -1,6 +1,4 @@
 /* Saves in this browser. Without storage the game still runs, it only forgets. */
-import { VERSION } from './puzzle.js';
-
 const PREFIX = 'not-next-to-kevin.';
 const memory = {};
 
@@ -19,5 +17,5 @@ export function save(key, value) {
     /* full or blocked */
   }
 }
-/* id: a day or the id of a free puzzle */
-export const dayKey = (id) => `v${VERSION}.${id}`;
+/* id: a day or the id of a free puzzle. Its puzzle never changes, so neither does the key. */
+export const dayKey = (id) => `v1.${id}`;

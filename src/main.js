@@ -65,7 +65,7 @@ const name = (p) => t.names[p];
 /* id: a day or the id of a free puzzle */
 function open(id) {
   const free = parseFree(id);
-  puzzle = free ? freePuzzle(free.level, free.number) : puzzleOf(id);
+  puzzle = free ? freePuzzle(free.level, free.number, free.edition) : puzzleOf(id);
   const saved = load(dayKey(id));
   /* Older saves only know the people placed by hints. */
   game = { ...fresh(), hints: saved?.fixed?.length ?? 0, ...saved };
@@ -350,12 +350,15 @@ function render() {
   $('windows').ariaLabel = t.window;
   $('plan').ariaLabel = t.plan;
   $('plan').style.setProperty('--cols', cols);
+  $('plan').style.setProperty('--rows', cells.length / cols);
   $('windows').style.setProperty('--cols', cols);
   $('plan').innerHTML = cells
     .map((kind, i) => {
       if (kind === 'gap') return '<div class="gap"></div>';
+      /* The meeting room is one object across two cells. */
+      if (kind === 'meeting' && i % cols && cells[i - 1] === 'meeting') return '';
       if (kind !== 'desk')
-        return `<div class="object">${objects[kind]}<span>${t.objects[kind]}</span></div>`;
+        return `<div class="object ${kind}">${objects[kind]}<span>${t.objects[kind]}</span></div>`;
       const p = at(i);
       const r = Math.floor(i / cols) + 1;
       const c = (i % cols) + 1;

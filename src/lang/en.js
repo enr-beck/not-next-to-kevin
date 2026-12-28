@@ -5,6 +5,7 @@ const beside = {
   coffee: 'next to the coffee machine',
   palm: 'next to the potted palm',
   boss: "next to the boss's office",
+  meeting: 'next to the meeting room',
 };
 const number = [
   'no colleagues',
@@ -44,7 +45,13 @@ export default {
     horst: 'Caretaker',
     mei: 'Development',
   },
-  objects: { printer: 'Printer', coffee: 'Coffee', palm: 'Palm', boss: 'Boss' },
+  objects: {
+    printer: 'Printer',
+    coffee: 'Coffee',
+    palm: 'Palm',
+    boss: 'Boss',
+    meeting: 'Meeting room',
+  },
   wishes: {
     window: () => 'I want to sit by the window.',
     noWindow: () => 'Not by the window, please.',
@@ -63,6 +70,9 @@ export default {
     rightOf: (n) => `I want to sit further right than ${n[1]}.`,
     closer: (n) => `I want to be closer to the window than ${n[1]}.`,
     between: (n) => `I want to sit directly between ${n[1]} and ${n[2]}.`,
+    back: () => 'I want to sit in the back row.',
+    apart: (n) => `Not next to ${n[1]}, please, and not diagonally either.`,
+    diagonal: (n) => `I want to sit directly diagonal to ${n[1]}.`,
   },
   jokes,
   week: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -152,7 +162,9 @@ export default {
   help: [
     'Everyone gets a desk, and everyone has wishes. There is always exactly one solution, so you never have to guess.',
     '<b>Next to</b> means left, right, in front or behind. Diagonal does not count.',
-    'The <b>window row</b> is at the top. A <b>corner</b> is one of the four corners of the whole room.',
+    '<b>Directly diagonal</b> means one row further and one place to the side.',
+    'The <b>meeting room</b> is two places wide. Sitting next to either of them is next to it.',
+    'The <b>window row</b> is at the top, the <b>back row</b> at the bottom. A <b>corner</b> is one of the four corners of the whole room.',
     'A <b>row</b> runs from left to right, also across printers and gaps.',
     'Somebody who wants to be “further left” or “closer to the window” need not be in the same row.',
     'If somebody has several wishes, <b>all of them</b> count. Only on Wednesdays and Sundays does <b>exactly one wish</b> in the whole office stay open. You have to find out which.',

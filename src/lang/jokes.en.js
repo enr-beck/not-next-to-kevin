@@ -50,6 +50,21 @@ export default {
       'That way I get all the gossip.',
       'They would never talk otherwise.',
     ],
+    back: [
+      'Nobody sees me yawn there.',
+      'I always sat at the back of the bus, too.',
+      'I like to have an overview.',
+    ],
+    apart: [
+      'The safety distance has proved itself.',
+      'I can hear the chewing.',
+      'We used to share a car to work.',
+    ],
+    diagonal: [
+      'Like a bishop in chess.',
+      'Straight ahead would be too direct for me.',
+      'I like things a little crooked.',
+    ],
   },
   aboutKevin: {
     next: [
@@ -96,6 +111,16 @@ export default {
       'You cannot leave anyone alone with Kevin.',
       'I catch whatever Kevin throws.',
       'Kevin needs supervision, and I need entertainment.',
+    ],
+    apart: [
+      'I measured how far his humming carries.',
+      'He does not throw far, but in all directions.',
+      'His radius is larger than you think.',
+    ],
+    diagonal: [
+      'That way he can only hit me off the wall.',
+      'The corner of my eye is enough for him.',
+      'He is learning chess and needs a role model.',
     ],
   },
   own: {
@@ -185,6 +210,21 @@ export default {
         'That way I get biscuits from both sides.',
         'I am the filling.',
       ],
+      back: [
+        'It was my regular spot at school, too.',
+        'Nobody notices me tipping my chair there.',
+        'Paper planes fly the furthest from there.',
+      ],
+      apart: [
+        'It was the compromise after the thing with the glue.',
+        'I have to keep my distance. There is a sketch.',
+        'My sneezes do not reach that far. I tested it.',
+      ],
+      diagonal: [
+        'I cannot play chess, but I can do diagonal.',
+        'I flick notes best around a corner.',
+        'Then you can only see half of me.',
+      ],
     },
     gisela: {
       window: ['Faded receipts can only be read in daylight.', 'Daylight is tax-free.'],
@@ -210,6 +250,12 @@ export default {
       rightOf: ['Credit goes on the right.', 'The total is on the right. Always.'],
       closer: ['Seniority. I brought the paperwork.', 'My glasses need the light more urgently.'],
       between: ['I am the balance carried forward.', 'Then the books balance on both sides.'],
+      back: ['The reckoning always comes at the end.', 'I check the last line myself.'],
+      apart: [
+        'Distance is the cheapest insurance.',
+        'Somebody there used a felt pen in the cash book.',
+      ],
+      diagonal: ['We strike out empty fields diagonally, too.', 'I call it cross-checking.'],
     },
     yusuf: {
       window: ['If the cloud goes down, I will see it first.', 'My screensaver is broken.'],
@@ -241,6 +287,9 @@ export default {
         'My doctor recommends a brightness update.',
       ],
       between: ['I am the router.', 'Somebody has to connect those two.'],
+      back: ['The back end is my home.', 'Nobody can look at my screen there.'],
+      apart: ['Out of Bluetooth range, please.', 'Viruses spread. So do colds.'],
+      diagonal: ['I never lay a cable straight.', 'It is the best angle for my signal.'],
     },
     ingrid: {
       window: [
@@ -272,6 +321,12 @@ export default {
       rightOf: ['My headset microphone is on the other side.', 'Right is my best profile.'],
       closer: ['I report the weather. Somebody has to.', 'I can tell visitors by how they park.'],
       between: ['I will put you through.', 'Please hold the line, both of you.'],
+      back: ['I have been at the front long enough.', 'Every rumour gets there in the end.'],
+      apart: ['I passed something on. By accident.', 'Callers can hear the giggling.'],
+      diagonal: [
+        'I can listen in without looking.',
+        'One sidelong glance says more than ten calls.',
+      ],
     },
     bjoern: {
       window: [
@@ -306,6 +361,12 @@ export default {
       rightOf: ['Every success curve ends on the right.', 'My handshake needs a run-up.'],
       closer: ['I sell visions, so I need a view.', 'My teeth look better in daylight.'],
       between: ['I am the broker. There is a commission.', 'Two contacts in one go.'],
+      back: ['The best comes last.', 'It turns my walk to the desk into an entrance.'],
+      apart: ['My ego needs a buffer zone.', 'Somebody beat down my price. In front of clients.'],
+      diagonal: [
+        'My sales curve runs exactly like that.',
+        'I like to enter a conversation from the side.',
+      ],
     },
     aylin: {
       window: ['Under neon light every blue is a lie.', 'I need real light for real colours.'],
@@ -328,6 +389,9 @@ export default {
       rightOf: ['Artists sign at the bottom right.', 'It balances the picture.'],
       closer: ['I urgently need to compare two whites.', 'My colour swatches have priority.'],
       between: ['I take care of the spacing.', 'Sometimes centred really is right.'],
+      back: ['I prefer background to foreground.', 'You only see the whole picture from the back.'],
+      apart: ['It is the clear space. Like around a logo.', 'Neon yellow shirts give off a glow.'],
+      diagonal: ['Diagonals make a picture dynamic.', '45 degrees is a beautiful angle.'],
     },
     dieter: {
       window: [
@@ -365,6 +429,12 @@ export default {
       ],
       closer: ['Daylight saves the most with me.', 'I negotiated that. Hard.'],
       between: ['Take three, pay for two.', 'That way I get two quotes to compare.'],
+      back: ['Clearance items are always at the back.', 'I reach for the back of the shelf, too.'],
+      apart: ['I keep being asked for small change.', 'Distance is free.'],
+      diagonal: [
+        'Short cuts save shoe leather.',
+        'Bread looks like more when you cut it at an angle.',
+      ],
     },
     chantal: {
       window: [
@@ -399,6 +469,12 @@ export default {
       rightOf: ['I want to be the right hand for once.', 'It feels right to me.'],
       closer: ['I will pass the light on as feedback.', 'Self-care. There is a leaflet.'],
       between: ['I will moderate.', 'Those two need a safe space. Me.'],
+      back: ['Good leaders let others go first.', 'I can feel the mood of the room from there.'],
+      apart: ['We respect our comfort zones.', 'The mediator recommended it.'],
+      diagonal: [
+        'Talking across a corner is less confrontational.',
+        'It takes the pressure off eye contact.',
+      ],
     },
     timo: {
       window: ['Natural light doubles my reach.', 'I need a background for my stories.'],
@@ -427,6 +503,9 @@ export default {
         'I am closer to the market. It is out there.',
       ],
       between: ['I am the overlap.', 'Sandwich content is doing great right now.'],
+      back: ['The real content happens backstage.', 'I believe in the long tail.'],
+      apart: ['Our brands need to be clearly distinct.', 'Every selfie gets photobombed there.'],
+      diagonal: ['Having an angle is my core brand.', 'My camera angle is perfect from there.'],
     },
     svetlana: {
       window: [
@@ -455,6 +534,9 @@ export default {
       rightOf: ['Results go on the right.', 'My forecasts improve towards the right.'],
       closer: ['My need for lux is documented.', 'I ranked everybody by priority. I won.'],
       between: ['I am the median.', 'Two reference values are the minimum.'],
+      back: ['The bottom line is where I belong.', 'Footers are underrated.'],
+      apart: ['The effect of distance is significant.', 'Too much noise in the surrounding data.'],
+      diagonal: ['My trend line runs the same way.', 'The main diagonal matters most.'],
     },
     horst: {
       window: ['The handle sticks. Only I know how.', 'Somebody has to see who parks on the lawn.'],
@@ -489,6 +571,12 @@ export default {
         'I want to keep an eye on my lawn.',
       ],
       between: ['I am the wall plug.', 'There is no draught between two people.'],
+      back: ['Nobody hears me snore there.', 'The fuse box is not far from there.'],
+      apart: ['Sawdust flies there. And words.', 'My ladder needs room to fall over.'],
+      diagonal: [
+        'You set a brace at an angle, too. It holds.',
+        'The floor is crooked, so it evens out.',
+      ],
     },
     mei: {
       window: [
@@ -517,6 +605,9 @@ export default {
         'My priority is higher. It is in the code.',
       ],
       between: ['I am the interface.', 'I feel safe in brackets.'],
+      back: ['I prefer to run in the background.', 'My process is not interrupted there.'],
+      apart: ['I do not want any side effects.', 'I run more stable in isolation.'],
+      diagonal: ['Off by one, in both directions. A classic.', 'It is what a slash looks like.'],
     },
   },
 };
