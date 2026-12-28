@@ -6,7 +6,7 @@ import './room.css';
 import './motion.css';
 import { desk, objects, person, punch } from './art.js';
 import { clock, showCalendar } from './calendar.js';
-import { jokeOf, languages } from './lang/index.js';
+import { jokeOf, languages, preferredLanguage } from './lang/index.js';
 import {
   FIRST_DAY,
   LEVELS,
@@ -32,9 +32,7 @@ let today = localDay();
 
 let language = languages[load('language')]
   ? load('language')
-  : navigator.language?.startsWith('de')
-    ? 'de'
-    : 'en';
+  : preferredLanguage(navigator.languages);
 let t = languages[language];
 setTheme(load('theme'));
 /* The art style, see styles.js */
