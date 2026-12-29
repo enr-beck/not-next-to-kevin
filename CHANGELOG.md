@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.29] - 2026-12-29 00:02 UTC - Intro
+
+### Added
+
+- The game now starts with the short intro of Soft Cap Games. A click, a tap or any key skips it. ([#33](https://github.com/enr-beck/not-next-to-kevin/pull/33))
+
 ## [0.1.28] - 2026-12-28 22:45 UTC - Introduction
 
 ### Added

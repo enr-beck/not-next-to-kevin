@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.29] - 2026-12-29 00:02 UTC - Intro
+
+### Neu
+
+- Das Spiel beginnt jetzt mit dem kurzen Intro von Soft Cap Games. Ein Klick, ein Tippen oder eine beliebige Taste überspringt es.
+
 ## [0.1.28] - 2026-12-28 22:45 UTC - Einführung
 
 ### Neu

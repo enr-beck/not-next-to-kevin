@@ -65,6 +65,8 @@ test('starts without a network and offers a new version', async ({ page, server 
 
   server.online = false;
   await page.reload();
+  /* The intro is part of the offline copy. */
+  expect(await page.evaluate(() => typeof softCapSplash)).toBe('object');
   await page.locator('#tray button').first().click();
   await page.locator('.desk:not(.taken)').first().click();
   await expect(page.locator('.taken')).toHaveCount(1);

@@ -887,16 +887,31 @@ $('reload').onclick = () => {
 };
 startServiceWorker(() => ($('update').hidden = false));
 
-/* Time only runs while the page is visible and no dialog is open. */
+/* Time only runs while the page is visible, no dialog is open and the intro is over. */
 setInterval(() => {
   if (!document.hidden) {
     checkDay();
     renderWindows();
   }
   if (game.won || document.hidden || document.querySelector('dialog[open]')) return;
+  if (softCapSplash.active) return;
   game.seconds++;
   if (game.seconds % 5 === 0) persist();
 }, 1000);
+
+/* Whoever skips the intro with a key may still hold it when the welcome opens. Its repetitions
+   would press the button there, so they do not count until a key goes down or up again. */
+function ignoreHeldKey() {
+  const ignore = (e) => {
+    if (e.type === 'keydown' && e.repeat) return e.preventDefault();
+    removeEventListener('keydown', ignore, true);
+    removeEventListener('keyup', ignore, true);
+  };
+  softCapSplash.done.then(() => {
+    addEventListener('keydown', ignore, true);
+    addEventListener('keyup', ignore, true);
+  });
+}
 
 /* A link can also arrive while the game is already open. */
 window.addEventListener('hashchange', () => {
@@ -905,4 +920,6 @@ window.addEventListener('hashchange', () => {
 });
 wear(style);
 openLink();
-if (!load('seenRules')) showWelcome();
+/* The intro (public/softcap-splash.js) lies on top of the game until it is `done`. */
+if (softCapSplash.active) ignoreHeldKey();
+if (!load('seenRules')) softCapSplash.done.then(showWelcome);
