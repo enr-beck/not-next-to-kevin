@@ -245,6 +245,9 @@
   background: radial-gradient(closest-side, #0006, transparent);
 }
 /* As wide as what stands there, no matter how wide the cell is */
+#plan .desk::before {
+  inset-inline: calc(50% - min(46%, var(--row-height) * var(--reach, 0.58)));
+}
 #plan .object::before {
   inset-inline: calc(50% - min(var(--size), 100%) * var(--reach, 0.5));
 }

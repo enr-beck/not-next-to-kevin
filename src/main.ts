@@ -445,13 +445,15 @@ function renderStatus() {
   }
   const text = message
     ? message
-    : selected
-      ? t.place(name(selected))
-      : clue()
-        ? clueText()
-        : waiting().length
-          ? t.pick
-          : t.allSeated;
+    : game.won
+      ? wonText()
+      : selected
+        ? t.place(name(selected))
+        : clue()
+          ? clueText()
+          : waiting().length
+            ? t.pick
+            : t.allSeated;
   $('status').textContent = text;
   const said = remark();
   if (!said) return;
@@ -504,7 +506,7 @@ function showRows(w: Wish) {
   const found = rowsOf(w);
   if (!found) return;
   /* The wishes below must not jump while the shorter text is there. */
-  $('status').style.minHeight = `${$('status').offsetHeight}px`;
+  $('status').style.minHeight = `${$('status').getBoundingClientRect().height}px`;
   $('status').textContent = found.text;
   $('plan').insertAdjacentHTML(
     'afterbegin',
@@ -713,8 +715,10 @@ function openChangelog() {
   renderNews();
 }
 
+/* The focus starts at the title. On the button at the end, small screens would open scrolled down. */
 function showRules() {
-  $('rules').innerHTML = `<h2>${t.rules}</h2><ul>${t.help.map((x) => `<li>${x}</li>`).join('')}</ul>
+  $('rules').innerHTML =
+    `<h2 tabindex="-1" autofocus>${t.rules}</h2><ul>${t.help.map((x) => `<li>${x}</li>`).join('')}</ul>
     <form method="dialog"><button class="main">${t.close}</button><button type="button" id="to-tutorial">${t.tutorial.play}</button></form>
     ${legalLinks(t, language)}`;
   $('to-tutorial').onclick = startTutorial;

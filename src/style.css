@@ -287,6 +287,12 @@ nav button {
   background: #ffd45c88;
   box-shadow: inset 0 0 0 3px #ffd45c;
 }
+/* White would not be readable on the yellow. */
+#plan .desk.selected span {
+  background: #ffd45c;
+  color: #2a1c10;
+  border-radius: 0 0 8px 8px;
+}
 .desk.fixed span {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -404,6 +410,8 @@ dialog button.main {
 .face b {
   font: 700 20px/1.1 var(--display);
   margin-inline-end: 8px;
+  /* A long job moves below the name instead of out of the card. */
+  display: inline-block;
 }
 .face span {
   color: var(--soft);
@@ -509,6 +517,9 @@ dialog li {
 dialog p + p {
   margin-top: 8px;
 }
+dialog h2:focus {
+  outline: none;
+}
 dialog h2 {
   margin-bottom: 8px;
 }
@@ -532,6 +543,8 @@ dl {
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: space-between;
+  /* The numbers stay in line when a label needs two lines. */
+  align-items: end;
   gap: 10px;
   padding-block: 14px;
 }
@@ -852,6 +865,8 @@ dialog #awarded {
   color: var(--soft);
 }
 #awarded b {
+  /* Fonts with a single weight stay as they are. */
+  font-synthesis-weight: none;
   font: 700 20px/1.15 var(--display);
 }
 /* Each sample keeps the look of its own style, whichever is chosen. */
@@ -1057,6 +1072,14 @@ textarea {
   }
   .samples b {
     font-size: 13px;
+  }
+  /* So that weekday and date fit in one line, and a long hint button leaves room for the last one */
+  #day #open-calendar {
+    gap: 6px;
+    padding-inline: 2px;
+  }
+  #tools button {
+    padding-inline: 8px;
   }
   nav {
     flex: none;

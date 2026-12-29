@@ -293,6 +293,9 @@
     font-size: 24px;
     gap: 0 7px;
   }
+  [data-style='clay'] #day b {
+    font-size: 17px;
+  }
   [data-style='clay'] #room {
     padding: 7px;
   }

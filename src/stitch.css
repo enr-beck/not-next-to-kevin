@@ -276,6 +276,9 @@
       --stitch: 2.6px;
     }
   }
+  [data-style='stitch'] #day b {
+    font-size: 17px;
+  }
   [data-style='stitch'] #plan span {
     font-size: 14px;
   }

@@ -219,6 +219,10 @@
     box-shadow: inset 0 0 0 2px light-dark(#a86a00, #ffd45c);
     background: light-dark(#ffe89a, #ffd45c38);
   }
+  #plan .desk.selected span {
+    background: none;
+    color: var(--ink);
+  }
   /* The handle to fill further cells */
   .desk.selected::after {
     content: '';
@@ -354,6 +358,13 @@
 @media (max-width: 480px) {
   [data-style='spreadsheet'] #title {
     font-size: 17px;
+  }
+  [data-style='spreadsheet'] #day b {
+    /* The font comes from the device, and some are wide. */
+    font-size: 15px;
+  }
+  [data-style='spreadsheet'] .samples b {
+    font-size: 12px;
   }
   [data-style='spreadsheet'] .formula {
     height: 22px;
