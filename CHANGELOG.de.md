@@ -2,12 +2,18 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
-## [0.1.32] - 2026-12-29 04:06 UTC - Spielstand mitnehmen
+## [0.1.33] - 2026-12-29 04:06 UTC - Spielstand mitnehmen
 
 ### Neu
 
 - Mit einem Code nimmst du deinen Spielstand auf ein anderes Gerät mit, oder aus dem Browser in die App auf dem Home-Bildschirm eines iPhones. Du findest ihn im Kalender und beim ersten Besuch in der Begrüßung.
 - Hast du auf beiden Geräten schon gespielt, zählt bei jedem Rätsel der bessere Stand.
+
+## [0.1.32] - 2026-12-29 03:49 UTC - Schatten am richtigen Platz
+
+### Behoben
+
+- Palme, Drucker, Kaffeemaschine, Chefbüro und Besprechungsraum stehen jetzt auf dem Boden, direkt auf ihrem Schatten.
 
 ## [0.1.31] - 2026-12-29 03:22 UTC - Mehr Sprüche
 

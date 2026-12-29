@@ -244,8 +244,15 @@
   height: 20px;
   background: radial-gradient(closest-side, #0006, transparent);
 }
+/* As wide as what stands there, no matter how wide the cell is */
 #plan .object::before {
-  inset-inline: 16% 10%;
+  inset-inline: calc(50% - min(var(--size), 100%) * var(--reach, 0.5));
+}
+#plan .palm::before {
+  --reach: 0.36;
+}
+#plan .meeting::before {
+  --reach: 1.05;
 }
 #plan .object svg {
   filter: drop-shadow(2px 3px 2px #0004);
