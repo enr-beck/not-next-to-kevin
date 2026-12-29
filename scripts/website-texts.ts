@@ -60,7 +60,7 @@ export const texts: Record<Language, WebsiteTexts> = {
     },
     gallery: {
       title: `Ein Büro, ${styles} Stile`,
-      text: 'Die Palette oben im Spiel wechselt den Stil, hell oder dunkel.',
+      text: 'Die Palette oben im Spiel wechselt den Stil, hell oder dunkel. Die Farben im Büro ändern sich außerdem mit dem Wochentag.',
     },
   },
   en: {
@@ -100,7 +100,7 @@ export const texts: Record<Language, WebsiteTexts> = {
     },
     gallery: {
       title: `One office, ${styles} styles`,
-      text: 'The palette at the top of the game changes the style, light or dark.',
+      text: 'The palette at the top of the game changes the style, light or dark. The colours of the office also change with the weekday.',
     },
   },
 };

@@ -2,8 +2,9 @@
    highlights from the changelogs. It is published with the game, and the website fetches it every night. The format is
    described in the README of softcapgames-website. The service worker does not know these files, players never load them. */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import { highlights, parseChangelog } from '../src/changelog.ts';
-import { languages, type Language } from '../src/lang/index.ts';
+import { languages, type Language, type Texts } from '../src/lang/index.ts';
 import {
   DESKTOP,
   PHONE,
@@ -20,6 +21,23 @@ import { texts } from './website-texts.ts';
 const OUT = 'dist/website';
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
+
+/* The colours in the office change with the weekday. If all styles showed the same one, several would look alike.
+   0 is Monday. */
+const WEEKDAYS: Record<keyof Texts['styles'], number> = {
+  pen: 5,
+  classic: 0,
+  collage: 3,
+  spreadsheet: 2,
+  fax: 4,
+  stitch: 1,
+  seventies: 1,
+  clay: 6,
+};
+const inColours = (weekday: number) => async (page: Page) => {
+  await solve(page);
+  await page.evaluate((day) => (document.documentElement.dataset.weekday = day), `${weekday}`);
+};
 
 /* The browser turns the pictures into WebP, which is much smaller. */
 const converter = await browser.newPage();
@@ -51,7 +69,8 @@ const changelogs: Record<Language, string> = {
 
 async function pageOf(language: Language) {
   const { alt, screens, gallery, ...rest } = texts[language];
-  const styles = Object.entries(languages[language].styles);
+  const labels = languages[language].styles;
+  const styles = Object.keys(labels) as (keyof typeof labels)[];
   const phone = (name: keyof typeof screens, shot: Partial<Shot>) =>
     take(`${name}-${language}`, { viewport: PHONE, language, ...shot }).then((picture) => ({
       ...picture,
@@ -66,10 +85,16 @@ async function pageOf(language: Language) {
       phone('calendar', { act: (page) => page.locator('#open-calendar').click() }),
     ]),
     Promise.all(
-      styles.map(async ([style, label]) => {
-        const name = label.replaceAll('\u00ad', '');
+      styles.map(async (style) => {
+        const name = labels[style].replaceAll('\u00ad', '');
         const file = `style-${style}-${language}`;
-        const shot = { viewport: PHONE, language, seated: everyone, style, act: solve };
+        const shot = {
+          viewport: PHONE,
+          language,
+          seated: everyone,
+          style,
+          act: inColours(WEEKDAYS[style]),
+        };
         return { ...(await take(file, { ...shot, part: '#room' })), alt: name, caption: name };
       }),
     ),
