@@ -2,6 +2,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { puzzleOf } from '../../src/puzzle.ts';
 import { adjacent, fulfilled, type Person, type Seats } from '../../src/rules.ts';
+import { MOVING } from './moving.ts';
+
+test.use(MOVING);
 
 const DAY = '2026-12-28';
 const puzzle = puzzleOf(DAY);

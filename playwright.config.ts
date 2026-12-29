@@ -4,12 +4,16 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/browser',
   fullyParallel: true,
+  /* On GitHub one per core, instead of only half of them. */
+  workers: process.env.CI ? '100%' : undefined,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4174/',
     locale: 'de-DE',
     screenshot: 'only-on-failure',
+    /* Nobody waits for animations. Tests about movement switch it on with MOVING. */
+    contextOptions: { reducedMotion: 'reduce' },
     /* Where the installed Chromium does not match this Playwright version. */
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
