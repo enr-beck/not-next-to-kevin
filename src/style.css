@@ -865,6 +865,8 @@ dialog #awarded {
   color: var(--soft);
 }
 #awarded b {
+  /* Fonts with a single weight stay as they are. */
+  font-synthesis-weight: none;
   font: 700 20px/1.15 var(--display);
 }
 /* Each sample keeps the look of its own style, whichever is chosen. */

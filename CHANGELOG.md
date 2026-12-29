@@ -4,6 +4,17 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.35] - 2026-12-29 04:21 UTC - Tidied up in every style
+
+### Fixed
+
+- The rules open at the beginning on a phone, no longer at the end. ([#42](https://github.com/enr-beck/not-next-to-kevin/pull/42))
+- Solved days in the calendar are readable again in the paper collage. ([#42](https://github.com/enr-beck/not-next-to-kevin/pull/42))
+- A solved puzzle still says so when you come back to it, instead of asking you to check the plan. ([#42](https://github.com/enr-beck/not-next-to-kevin/pull/42))
+- The name of the selected person is easy to read in every art style, and dark hair stands out in the dark stationery. ([#42](https://github.com/enr-beck/not-next-to-kevin/pull/42))
+- On narrow phones, long jobs stay on their card, the date fits in one line and buttons have enough room. ([#42](https://github.com/enr-beck/not-next-to-kevin/pull/42))
+- The shadows of the desks are only as wide as the desks, also in landscape format. ([#42](https://github.com/enr-beck/not-next-to-kevin/pull/42))
+
 ## [0.1.34] - 2026-12-29 04:13 UTC - Achievements
 
 ### Added
