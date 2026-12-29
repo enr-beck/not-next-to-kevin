@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.30] - 2026-12-29 00:29 UTC - New cap in the intro
+
+### Changed
+
+- The mascot in the intro of Soft Cap Games now wears a cap with controller buttons. ([#34](https://github.com/enr-beck/not-next-to-kevin/pull/34))
+
 ## [0.1.29] - 2026-12-29 00:02 UTC - Intro
 
 ### Added
