@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.32] - 2026-12-29 03:49 UTC - Shadows in place
+
+### Fixed
+
+- The palm, the printer, the coffee machine, the boss’s office and the meeting room now stand on the floor, right on their shadows. ([#39](https://github.com/enr-beck/not-next-to-kevin/pull/39))
+
 ## [0.1.31] - 2026-12-29 03:22 UTC - More to say
 
 ### Added

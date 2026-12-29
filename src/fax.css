@@ -159,8 +159,11 @@
   #plan > * {
     border-radius: 0;
   }
+  #plan .desk::before {
+    inset-inline: 14%;
+  }
   #plan > :not(.gap)::before {
-    inset: auto 14% 15px;
+    bottom: 15px;
     height: 8px;
     background: repeating-linear-gradient(var(--ink) 0 1px, transparent 0 3px);
     opacity: 0.6;

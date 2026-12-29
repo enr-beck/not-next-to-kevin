@@ -83,3 +83,28 @@ test('nothing moves outside for those who prefer it that way', async ({ page }) 
     .evaluate((el) => el.getAnimations({ subtree: true }).length);
   expect(moving).toBe(0);
 });
+
+test('everything in the office stands on the floor and meets its shadow', async ({ page }) => {
+  await start(page, '2027-02-28T12:00:00');
+  const seen = new Set<string>();
+  for (const day of ['2027-02-28', '2026-12-29']) {
+    await page.goto(`/#${day}`);
+    await expect(page.locator('#plan .palm')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => location.hash || '#2027-02-28')).toBe(`#${day}`);
+    const objects = await page.locator('#plan .object').evaluateAll((all) =>
+      all.map((el) => {
+        const drawing = [...el.querySelectorAll('svg path, svg rect')];
+        const foot = Math.max(...drawing.map((part) => part.getBoundingClientRect().bottom));
+        const shadow = getComputedStyle(el, '::before');
+        const end = el.getBoundingClientRect().bottom - parseFloat(shadow.bottom);
+        return { kind: el.classList[1]!, foot, top: end - parseFloat(shadow.height), end };
+      }),
+    );
+    for (const { kind, foot, top, end } of objects) {
+      seen.add(kind);
+      expect(foot, kind).toBeGreaterThan(top);
+      expect(foot, kind).toBeLessThan(end);
+    }
+  }
+  expect([...seen].sort()).toEqual(['boss', 'coffee', 'meeting', 'palm', 'printer']);
+});
