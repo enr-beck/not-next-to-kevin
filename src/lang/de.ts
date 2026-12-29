@@ -270,6 +270,17 @@ const de = {
   reload: 'Neu laden',
   shareText: (n: number, day: string, time: string, tries: number, hints: number) =>
     `Nicht neben Kevin ${n} (${day})\n${time} Min., ${tries === 1 ? '1 Versuch' : `${tries} Versuche`}, ${hints ? `${hints} ${hints === 1 ? 'Tipp' : 'Tipps'}` : 'ohne Tipp'}`,
+  legal: { imprint: 'Impressum', privacy: 'Datenschutz' },
+  /* The page at the old address, see src/move */
+  moved: {
+    title: 'Kevin ist umgezogen',
+    text: 'Das Spiel hat jetzt eine eigene Adresse. Dein Spielstand kommt mit einem Tipp mit.',
+    go: 'Mit Spielstand umziehen',
+    plain: 'Zur neuen Adresse',
+    failed:
+      'Dein Spielstand ließ sich hier nicht einpacken. Er bleibt an dieser Adresse gespeichert.',
+    app: 'Hast du das Spiel installiert? Dann installiere es an der neuen Adresse noch einmal und entferne die alte App. Auf dem iPhone kopierst du vorher diesen Code und fügst ihn in der neuen App im Kalender ein.',
+  },
   help: [
     'Jeder bekommt einen Tisch, und alle haben Wünsche. Es gibt immer genau eine Lösung, du musst nie raten.',
     '<b>Neben</b> heißt links, rechts, davor oder dahinter. Schräg zählt nicht.',

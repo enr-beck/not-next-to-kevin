@@ -1,0 +1,90 @@
+/* Paper, ballpoint pen and highlighter, like the stationery style of the game */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fdfdf8, #18265c);
+  --lines: light-dark(#b9cdee66, #5f78c84d);
+  --ink: light-dark(#1c2a80, #eef2ff);
+  --marker: light-dark(#ffe94a, #7a6a00);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background:
+    linear-gradient(var(--lines) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--lines) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--paper);
+  color: var(--ink);
+  font:
+    20px/1.4 'Patrick Hand',
+    system-ui,
+    sans-serif;
+}
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+  overflow-wrap: anywhere;
+}
+main > svg {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+h1 {
+  display: inline;
+  padding: 0 0.15em;
+  background: linear-gradient(transparent 40%, var(--marker) 40% 92%, transparent 92%);
+  font:
+    400 44px/1.2 'Caveat Brush',
+    'Patrick Hand',
+    sans-serif;
+}
+p {
+  margin: 16px 0;
+}
+a {
+  color: inherit;
+}
+#go,
+button {
+  display: inline-block;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px 7px 5px 8px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#go {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 24px;
+  text-decoration: none;
+}
+#app {
+  margin-top: 32px;
+  border-top: 2px dashed var(--lines);
+  font-size: 18px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: inherit;
+  font:
+    16px/1.3 ui-monospace,
+    monospace;
+  resize: none;
+}
+.legal a {
+  display: inline-block;
+  margin-right: 16px;
+  padding-block: 8px;
+}

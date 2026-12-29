@@ -4,7 +4,7 @@
 
 A daily logic puzzle about an office. Everyone gets a desk, everyone has wishes, and there is exactly one seating plan that works.
 
-**[Play it in the browser](https://enr-beck.github.io/not-next-to-kevin/)**, free and without an account, in English or German (_Nicht neben Kevin_).
+**[Play it in the browser](https://not-next-to-kevin.softcapgames.com/)**, free and without an account, in English or German (_Nicht neben Kevin_).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/game-dark.png">
@@ -54,7 +54,7 @@ If both devices have progress, nothing gets lost: for each puzzle the better res
 
 ## How it works
 
-There is no server. The language is the first one in your browser's list that has a translation, or else English. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
+The game needs no server of its own, it only consists of files. The language is the first one in your browser's list that has a translation, or else English. The puzzle is computed from the date, or in free play from difficulty and number, and progress stays in the browser.
 
 A puzzle starts with a random room and seating. Wishes that are true for it are added until only one seating is left, then all unnecessary ones are dropped. A second solver works like a person, one wish at a time, and rejects puzzles that are too easy or too hard for the weekday. On Wednesdays and Sundays it also looks at how many wishes you have to compare to find the open one: two or three on Wednesdays, three or four on Sundays.
 
@@ -74,6 +74,7 @@ npm run dev
 | `npm run build`        | Builds the game into `dist`                                                         |
 | `npm test`             | Checks all puzzles of a year (exactly one solution, right difficulty) and all texts |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size                |
+| `npm run test:deploy`  | Checks publishing on the server, also with Caddy if `CADDY` is the path to it       |
 | `npm run typecheck`    | Checks all types, and that every language has the same texts                        |
 | `npm run icons`        | Draws the app icons again, for example after changing Kevin or the stationery style |
 | `npm run screenshots`  | Takes the pictures in this file again, after `npm run build`                        |
@@ -104,12 +105,14 @@ npm run dev
 | `src/transfer.ts`                           | The code that takes the progress to another device         |
 | `src/changelog.ts`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.ts`, `src/service-worker.ts`       | Installable app, offline use and updates                   |
+| `src/address.ts`, `src/move`                | New address, and the page at the old one                   |
+| `deploy`                                    | Setup of the server, and publishing there                  |
 | `src/index.html`, `src/main.ts`             | The page and its interface                                 |
 | `public/softcap-splash.js`                  | The intro of Soft Cap Games, an unchanged copy             |
 
 All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
 
-Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published.
+Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published, see [Publishing](#publishing).
 
 The types of the texts come from `src/lang/de.ts`, so a text that is missing in another language or left over there fails the type check. The service worker has a `tsconfig.worker.json` of its own, because it does not run in the page.
 
@@ -118,6 +121,33 @@ New people, objects and belongings are only drawn once, in the classic style. Th
 The intro comes from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand). Change it there first and then copy it here. It stays away when a script controls the browser, so tests and pictures get to the game directly.
 
 **Careful:** changes to `src/rules.ts`, `src/puzzle.ts`, `src/solver.ts` or `src/random.ts` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.ts` that begins on a day in the future.
+
+## Publishing
+
+The game runs at <https://not-next-to-kevin.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign) on the same server. The old address <https://enr-beck.github.io/not-next-to-kevin/> shows the page from `src/move`. It hands the progress over in the link, as the code from `src/transfer.ts`. That part of a link is not sent to any server.
+
+Setting it up, once:
+
+1. **DNS:** `not-next-to-kevin.softcapgames.com` has an A record with the address of the server.
+2. **Server:** The key belongs only to GitHub Actions and may only publish this game.
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C not-next-to-kevin-deploy -f deploy_key
+   scp deploy/setup.sh root@<server>:/root/kevin-setup.sh
+   scp deploy_key.pub root@<server>:/root/kevin_deploy_key.pub
+   ssh root@<server> bash /root/kevin-setup.sh /root/kevin_deploy_key.pub
+   ```
+
+3. **GitHub**, under Settings → Secrets and variables → Actions:
+
+   | Name               | Kind     | Content                                                                                                 |
+   | ------------------ | -------- | ------------------------------------------------------------------------------------------------------- |
+   | `GAME_HOST`        | variable | address of the server                                                                                   |
+   | `GAME_SSH_KEY`     | secret   | content of `deploy_key`, delete the file afterwards                                                     |
+   | `GAME_KNOWN_HOSTS` | secret   | output of `ssh-keyscan -t ed25519 <server>`; compare the fingerprint with the known one first           |
+   | `MOVED`            | variable | `true` as soon as the game works at the new address. Until then, the game also stays at the old address |
+
+4. Actions → CI → Run workflow, after each change to these settings.
 
 ## License
 

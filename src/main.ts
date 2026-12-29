@@ -6,6 +6,7 @@ import './room.css';
 import './motion.css';
 import english from '../CHANGELOG.md?raw';
 import german from '../CHANGELOG.de.md?raw';
+import { legalLinks, takeFromAddress } from './address.ts';
 import { desk, objects, person, punch, type Mood } from './art.ts';
 import { clock, showCalendar } from './calendar.ts';
 import { markRead, parseChangelog, showChangelog, unread, type Version } from './changelog.ts';
@@ -81,6 +82,8 @@ const closest = (e: Event, selector: string) =>
   (e.target as Element).closest?.<HTMLElement>(selector);
 let today = localDay();
 
+/* First of all, because the settings below may come with it */
+const brought = await takeFromAddress();
 const saved = load('language');
 let language: Language = isLanguage(saved) ? saved : preferredLanguage(navigator.languages);
 let t = languages[language];
@@ -705,7 +708,8 @@ function openChangelog() {
 
 function showRules() {
   $('rules').innerHTML = `<h2>${t.rules}</h2><ul>${t.help.map((x) => `<li>${x}</li>`).join('')}</ul>
-    <form method="dialog"><button class="main">${t.close}</button><button type="button" id="to-tutorial">${t.tutorial.play}</button></form>`;
+    <form method="dialog"><button class="main">${t.close}</button><button type="button" id="to-tutorial">${t.tutorial.play}</button></form>
+    ${legalLinks(t, language)}`;
   $('to-tutorial').onclick = startTutorial;
   $('rules').showModal();
 }
@@ -1041,4 +1045,12 @@ wear(style);
 openLink();
 /* The intro (public/softcap-splash.js) lies on top of the game until it is `done`. */
 if (softCapSplash.active) ignoreHeldKey();
+if (brought) {
+  save('seenRules', true);
+  message = t.transfer.taken(brought);
+  render();
+} else if (brought === null) {
+  message = t.transfer.wrong;
+  render();
+}
 if (!load('seenRules')) softCapSplash.done.then(showWelcome);
