@@ -249,7 +249,7 @@
       linear-gradient(var(--stripes)) 0 100% / 100% 12px no-repeat,
       var(--carpet);
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border-radius: 12px;
   }
   .samples button,

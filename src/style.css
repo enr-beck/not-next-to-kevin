@@ -790,6 +790,83 @@ dd {
 #changelog .month {
   margin: 8px -8px -8px;
 }
+/* Only the list scrolls, so that the button below stays in view. */
+#achievements {
+  overflow: hidden;
+}
+#achievements[open] {
+  display: flex;
+  flex-direction: column;
+}
+#awards {
+  --card: var(--paper);
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Fonts with a single weight stay as they are. */
+  font-synthesis-weight: none;
+}
+#awards li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--card);
+}
+#awards li > svg {
+  flex: none;
+  width: 56px;
+}
+/* Only the face fades, the text stays easy to read. */
+#awards li:not(.earned) > svg {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+#awards h3 {
+  margin: 0;
+  font: 700 20px/1.15 var(--display);
+}
+#awards p + p {
+  margin-top: 2px;
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.earned .state {
+  color: light-dark(#1c6b3c, #a4ecb9);
+}
+.state svg {
+  width: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+dialog #awarded {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin-top: 14px;
+  padding-block: 9px;
+  text-align: start;
+}
+#awarded span {
+  font-size: 14px;
+  color: var(--soft);
+}
+#awarded b {
+  font: 700 20px/1.15 var(--display);
+}
 /* Each sample keeps the look of its own style, whichever is chosen. */
 .samples {
   display: grid;
@@ -917,6 +994,29 @@ textarea {
   font:
     16px/1.45 Barlow,
     sans-serif;
+}
+#transfer textarea {
+  margin-block: 10px 4px;
+  /* A code has no spaces. */
+  word-break: break-all;
+}
+#transfer textarea + button {
+  width: 100%;
+  margin-bottom: 14px;
+}
+#transfer ::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+#transfer #take-code {
+  margin-bottom: 0;
+}
+#transfer h2:focus-visible {
+  outline: none;
+}
+#transfer-status:not(:empty) {
+  margin-top: 12px;
+  font-weight: 600;
 }
 
 @media (max-width: 859px) {

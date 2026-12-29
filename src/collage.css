@@ -281,7 +281,7 @@
   .days button:disabled:disabled {
     background: none;
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border-radius: 0;
     background: var(--grain), var(--card);
     clip-path: var(--cut);

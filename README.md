@@ -28,6 +28,7 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 - **Help with rows:** Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
 - **Sharing:** The copied result links to the puzzle of its day, so friends get the same one.
 - **Free play:** After a solved puzzle there are as many more as you like, in four difficulties. They do not count for the calendar or the streak.
+- **Achievements:** The calendar leads to twelve small awards for daily puzzles. Past days count as well.
 - **What's new:** The megaphone at the top lists all changes since the first version and counts those you have not read yet.
 - **A living office:** Everyone has their own things on their desk and their own reasons for their wishes. They also have something to say on Mondays and Fridays, when they land next to Kevin and when the puzzle is solved. Outside the windows it is as late as on your clock, and the season follows the date. None of this has anything to do with the solution.
 
@@ -44,7 +45,13 @@ The game starts in stationery, and the palette at the top changes the style. It 
 The game can be installed as an app and then also runs offline:
 
 - **Android and computer (Chrome, Edge):** "Install app" or "Add to Home screen" in the browser menu
-- **iPhone and iPad:** in Safari "Share", then "Add to Home Screen". The app has its own save there, the one from Safari is not carried over.
+- **iPhone and iPad:** in Safari "Share", then "Add to Home Screen". The app has its own save there. Bring the one from Safari along with a code, see below.
+
+### Taking your progress along
+
+“Take your progress along” in the calendar shows a code with everything you have played. Paste it in the same window on another device, or choose “Bring your progress” on the first visit there. After a year of puzzles the code has about 5,000 characters.
+
+If both devices have progress, nothing gets lost: for each puzzle the better result counts. Solved on its own day comes first, then fewer hints, then less time. Language, style and brightness only come along where you have not chosen them yet.
 
 ## How it works
 
@@ -95,6 +102,8 @@ npm run dev
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.ts`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
 | `src/calendar.ts`                           | Calendar and statistics                                    |
+| `src/achievements.ts`                       | Achievements and their overview                            |
+| `src/transfer.ts`                           | The code that takes the progress to another device         |
 | `src/changelog.ts`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.ts`, `src/service-worker.ts`       | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.ts`             | The page and its interface                                 |

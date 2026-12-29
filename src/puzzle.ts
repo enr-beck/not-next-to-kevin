@@ -176,6 +176,7 @@ function generate(id: string, plan: Plan, edition: Edition) {
 
 /* There is no puzzle before the first edition. */
 const editionOf = (day: string) => EDITIONS.findLast((e) => e.from <= day)!;
+export const planOf = (day: string) => editionOf(day).week[weekday(day)]!;
 /* Only the tests ask for another edition than that of the day. */
 export const puzzleOf = (day: string, edition = editionOf(day)): DailyPuzzle => ({
   day,

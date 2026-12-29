@@ -375,7 +375,7 @@
   .days button {
     border-radius: 0;
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border: 1.5px solid var(--ink);
     border-radius: 0;
   }

@@ -325,7 +325,7 @@
       color-mix(in srgb, var(--carpet) 34%, var(--cells))
     );
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border: 1px solid var(--line);
     border-radius: 0;
   }

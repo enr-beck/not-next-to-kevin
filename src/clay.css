@@ -254,7 +254,7 @@
   dialog::backdrop {
     background: light-dark(#3a2430b0, #000000b8);
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border-radius: 15px;
     box-shadow: var(--relief);
     margin: 2px 3px 11px;
