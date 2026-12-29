@@ -98,3 +98,34 @@ test('the page fits the screen and offers the code for the app', async ({ page, 
   await expect(page.locator('textarea')).toHaveValue(/^KEVIN1-/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+test('imprint and privacy notice open outside, and the game stays', async ({ page, server }) => {
+  await page
+    .context()
+    .route('https://www.softcapgames.com/**', (route) => route.fulfill({ body: 'Soft Cap Games' }));
+  const follow = async () => {
+    const address = page.url();
+    for (const [name, path] of [
+      ['Impressum', 'imprint'],
+      ['Datenschutz', 'privacy'],
+    ] as const) {
+      const opened = page.waitForEvent('popup');
+      await page.getByRole('link', { name }).click();
+      const website = await opened;
+      await expect(website).toHaveURL(`https://www.softcapgames.com/de/${path}/`);
+      await website.close();
+      await expect(page).toHaveURL(address);
+    }
+  };
+
+  await page.goto(`${server.url}licenses.txt`);
+  await put(page, { 'v1.2026-12-01': won });
+  await page.goto(server.url);
+  await follow();
+
+  await page.goto(ADDRESS);
+  await page.locator('#welcome button').last().click();
+  await page.locator('#help').click();
+  await follow();
+  await expect(page.locator('#rules')).toBeVisible();
+});

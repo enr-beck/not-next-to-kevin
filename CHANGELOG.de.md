@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.37] - 2026-12-29 15:32 UTC - Rechtliches außerhalb des Spiels
+
+### Behoben
+
+- Impressum und Datenschutz öffnen sich jetzt im Browser und nicht mehr anstelle des Spiels.
+
 ## [0.1.36] - 2026-12-29 14:09 UTC - In allen Stilen aufgeräumt
 
 ### Behoben

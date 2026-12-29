@@ -22,5 +22,9 @@ export async function takeFromAddress() {
   return progress && merge(progress);
 }
 
-export const legalLinks = ({ legal }: Texts, language: Language) =>
-  `<p class="legal"><a href="${WEBSITE}${language}/imprint/">${legal.imprint}</a> <a href="${WEBSITE}${language}/privacy/">${legal.privacy}</a></p>`;
+/* In a tab of their own, so that the installed app does not turn into the website. */
+export const legalLinks = ({ legal }: Texts, language: Language) => {
+  const link = (page: string, text: string) =>
+    `<a href="${WEBSITE}${language}/${page}/" target="_blank" rel="noopener">${text}</a>`;
+  return `<p class="legal">${link('imprint', legal.imprint)} ${link('privacy', legal.privacy)}</p>`;
+};
