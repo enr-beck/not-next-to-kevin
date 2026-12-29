@@ -37,6 +37,7 @@ import {
   type Wish,
 } from './rules.ts';
 import { startServiceWorker } from './pwa.ts';
+import { likesKevin, momentOf, newNeighbour, speakerOf } from './remarks.ts';
 import { dayKey, load, loadGame, save, type Game } from './store.ts';
 import {
   DEFAULT,
@@ -92,6 +93,8 @@ let undo: string[] = [];
 let selected: Person | null = null;
 let broken: number[] = [];
 let message = '';
+/* Who comments on the last move, see remarks.ts */
+let landed: Person | null = null;
 /* The seats that were drawn last. Whoever sits elsewhere now drops onto the chair. */
 let shown: Seats = {};
 /* True only while drawing the result of a check */
@@ -132,6 +135,7 @@ function start(next: Puzzle, saved?: Partial<Game>) {
   undo = [];
   selected = null;
   message = '';
+  landed = null;
   broken = game.won ? unfulfilled() : [];
   shown = { ...game.seats };
   updateAddress();
@@ -237,6 +241,7 @@ function change(action: () => void) {
     if (game.clue?.solved) game.clue = null;
     broken = [];
     message = '';
+    landed = newNeighbour(puzzle, JSON.parse(before) as Seats, game.seats);
   }
   selected = null;
   persist();
@@ -397,12 +402,7 @@ function awayFromKevin(p: Person) {
   /* Kevin is in every puzzle, and in a solved one everyone sits. */
   const [me, kevin] = [game.seats[p]!, game.seats.kevin!];
   if (!game.won || !adjacent(me, kevin, cols)) return null;
-  const likesHim = (w: Wish, i: number) =>
-    w.who === p &&
-    ['next', 'between'].includes(w.type) &&
-    involved(w).includes('kevin') &&
-    !broken.includes(i);
-  if (puzzle.wishes.some(likesHim)) return null;
+  if (puzzle.wishes.some((w, i) => likesKevin(w, p) && !broken.includes(i))) return null;
   return [(me % cols) - (kevin % cols), Math.floor(me / cols) - Math.floor(kevin / cols)];
 }
 
@@ -436,6 +436,24 @@ function renderStatus() {
           ? t.pick
           : t.allSeated;
   $('status').textContent = text;
+  const said = remark();
+  if (!said) return;
+  /* Whoever sees this has just placed somebody and needs no explanation of how to do that. */
+  if (text === t.pick) $('status').textContent = '';
+  $('status').insertAdjacentHTML('beforeend', ` <span class="remark">${said}</span>`);
+}
+
+const quote = (p: Person, text: string) => `<b>${name(p)}:</b> <i>${text}</i>`;
+
+/* What somebody adds to the line below the plan, if anything. Messages and hints come first. */
+function remark() {
+  if (puzzle.tutorial || game.won || message) return null;
+  if (selected) {
+    const moment = momentOf(puzzle.day ?? today);
+    if (!moment || game.seats[selected] !== undefined) return null;
+    return quote(selected, t.jokes.moments[selected][moment]);
+  }
+  return landed && !clue() ? quote(landed, t.jokes.moments[landed].nextToKevin) : null;
 }
 
 /* --- Rows --- */
@@ -796,9 +814,11 @@ function showWon() {
     [t.hints, game.hints],
     ...(puzzle.free ? [] : [[t.streak, streak()] satisfies [string, number]]),
   ];
+  const { who, line } = speakerOf(puzzle, puzzle.wishes[broken[0]!]?.who);
   $('won').innerHTML = `${team}
     <h2>${t.wonTitle}</h2>
     <p>${wonText()}</p>
+    <p class="remark">${quote(who, t.jokes.moments[who].solved[line]!)}</p>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <textarea id="result" readonly rows="${Math.min(game.results.length, 6) + 2}" aria-label="${t.share}">${shareText(puzzle)}</textarea>
     <form method="dialog"><button type="button" id="copy" class="main">${t.share}</button><button type="button" id="play-on">${puzzle.free ? t.followingFree : t.playOn}</button><button>${t.look}</button></form>`;
@@ -913,6 +933,7 @@ $('undo').onclick = () => {
   game.seats = JSON.parse(undo.pop()!) as Seats;
   broken = [];
   message = '';
+  landed = null;
   if (game.clue?.solved) game.clue = null;
   selected = null;
   persist();

@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.31] - 2026-12-29 03:22 UTC - More to say
+
+### Added
+
+- Everyone in the office has five new lines: on Mondays and Fridays, when they land next to Kevin, and when the puzzle is solved. ([#38](https://github.com/enr-beck/not-next-to-kevin/pull/38))
+
 ## [0.1.30] - 2026-12-29 00:29 UTC - New cap in the intro
 
 ### Changed

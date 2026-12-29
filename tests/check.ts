@@ -21,6 +21,7 @@ import {
   type Level,
 } from '../src/puzzle.ts';
 import { nextStep, openWish, type Notes } from '../src/hints.ts';
+import { momentOf, newNeighbour, speakerOf } from '../src/remarks.ts';
 import {
   EDITIONS,
   OBJECTS,
@@ -313,21 +314,28 @@ function checkJokes({ jokes, names, objects }: Texts, code: string) {
   ];
   assert.deepEqual(Object.keys(jokes.own).sort(), [...PEOPLE].sort());
   const own: string[] = [];
+  const checkLine = (group: string, line: string) => {
+    assert.ok(line.length <= 70 && !/[<>&]/.test(line), `${code}: ${line}`);
+    const words = line.toLowerCase().split(/[^\p{L}]+/u);
+    for (const clue of Object.values({ ...names, ...objects }))
+      assert.ok(
+        (group === 'aboutKevin' && clue === names.kevin) || !words.includes(clue.toLowerCase()),
+        `${code}: ${line}`,
+      );
+    if (group !== 'any') own.push(line);
+  };
   for (const [group, lines, types, n] of groups) {
     assert.deepEqual(Object.keys(lines).sort(), [...types].sort(), `${code} ${group}`);
     for (const type of types) {
       assert.equal(lines[type]!.length, n, `${code} ${group} ${type}`);
-      for (const line of lines[type]!) {
-        assert.ok(line.length <= 70 && !/[<>&]/.test(line), `${code}: ${line}`);
-        const words = line.toLowerCase().split(/[^\p{L}]+/u);
-        for (const clue of Object.values({ ...names, ...objects }))
-          assert.ok(
-            (group === 'aboutKevin' && clue === names.kevin) || !words.includes(clue.toLowerCase()),
-            `${code}: ${line}`,
-          );
-      }
-      if (group !== 'any') own.push(...lines[type]!);
+      for (const line of lines[type]!) checkLine(group, line);
     }
+  }
+  assert.deepEqual(Object.keys(jokes.moments).sort(), [...PEOPLE].sort());
+  for (const p of PEOPLE) {
+    const { monday, friday, solved, nextToKevin } = jokes.moments[p];
+    assert.equal(solved.length, 2, `${code} ${p}`);
+    for (const line of [monday, friday, ...solved, nextToKevin]) checkLine(p, line);
   }
   assert.equal(new Set(own).size, own.length, `${code}: no joke twice`);
 }
@@ -368,6 +376,35 @@ for (const [code, t] of all) {
       for (const p of involved(w).slice(1)) assert.ok(text.includes(t.names[p]), text);
     }
 }
+/* Who says something when, see remarks.ts. The room: three desks side by side, three behind them. */
+assert.deepEqual(['2026-12-28', '2026-12-29', '2027-01-01', '2027-01-03'].map(momentOf), [
+  'monday',
+  null,
+  'friday',
+  null,
+]);
+const small = {
+  room: { cols: 3, cells: Array(6).fill('desk') },
+  staff: ['kevin', 'gisela', 'yusuf'] as Person[],
+  wishes: [{ type: 'next', who: 'yusuf', other: 'kevin', line: 0 }] as (Wish & { line: number })[],
+};
+for (const [before, after, who] of [
+  [{ kevin: 0 }, { kevin: 0, gisela: 1 }, 'gisela'],
+  /* Diagonal is not next to him. */
+  [{ kevin: 0 }, { kevin: 0, gisela: 4 }, null],
+  [{ gisela: 1 }, { gisela: 1, kevin: 0 }, 'kevin'],
+  /* Yusuf asked for it. */
+  [{ kevin: 0 }, { kevin: 0, yusuf: 1 }, null],
+  /* Gisela already sat there. */
+  [{ kevin: 0, gisela: 1 }, { kevin: 0, gisela: 1, yusuf: 5 }, null],
+  [{ kevin: 0, gisela: 1 }, { gisela: 1 }, null],
+] as [Seats, Seats, Person | null][])
+  assert.equal(newNeighbour(small, before, after), who, JSON.stringify(after));
+const spoken = Array.from({ length: 6 }, (_, number) => speakerOf({ ...small, number }, undefined));
+assert.equal(new Set(spoken.map(({ who, line }) => who + line)).size, 6, 'everyone gets a turn');
+for (let number = 0; number < 6; number++)
+  assert.notEqual(speakerOf({ ...small, number }, 'gisela').who, 'gisela', 'nobody who sulks');
+
 /* The changelogs, which the game shows. Every line has to be one that the game understands. */
 const readChangelog = (file: string) =>
   readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');

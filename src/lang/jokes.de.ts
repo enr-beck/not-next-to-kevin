@@ -1131,5 +1131,174 @@ const jokes = {
       diagonal: ['Schräge Dehnung ist die beste.', 'So schaue ich in den Hals, ohne zu fragen.'],
     },
   },
+  /* What everyone says at certain moments, see remarks.ts. nextToKevin: when they land next to him,
+     and what Kevin says when he lands next to somebody. It must not sound as if the desk were wrong. */
+  moments: {
+    kevin: {
+      monday: 'Der Feueralarm war ich. Aber diesmal aus Versehen.',
+      friday: 'Ich habe allen geantwortet. Allen. Schönes Wochenende!',
+      solved: [
+        'Ich habe auch geholfen. Ich habe nichts angefasst.',
+        'Stark! Was genau haben wir gemacht?',
+      ],
+      nextToKevin: 'Hurra, Gesellschaft! Ich habe meine Blockflöte dabei.',
+    },
+    gisela: {
+      monday: 'Für das Wochenende fehlt mir noch ein Beleg.',
+      friday: 'Mir fehlen 3 Cent. Niemand geht nach Hause.',
+      solved: [
+        'Geht auf. Ich rechne trotzdem noch mal nach.',
+        'Null Differenz. Mir ist ganz warm geworden.',
+      ],
+      nextToKevin: 'Er hat meinen Taschenrechner gefragt, wie es ihm geht.',
+    },
+    yusuf: {
+      monday: 'Am Wochenende ist nichts abgestürzt. Verdächtig.',
+      friday: 'Freitags fasse ich nichts an. Nicht mal die Maus.',
+      solved: [
+        'Läuft. Ich mache schnell eine Kopie davon.',
+        'Ich habe nichts gemacht, und plötzlich ging es.',
+      ],
+      nextToKevin: 'Sein Passwort ist „Passwort“. Er hat es mir vorgesungen.',
+    },
+    ingrid: {
+      monday: 'Ich weiß schon, was ihr am Wochenende gemacht habt.',
+      friday: 'Ab 15 Uhr bin ich nur noch ein Anrufbeantworter.',
+      solved: [
+        'In fünf Minuten wissen es alle. Ich telefoniere schon.',
+        'Ich habe es ja gleich gesagt. Nur eben nicht euch.',
+      ],
+      nextToKevin: 'Er meldet sich am Telefon mit „Wer da?“.',
+    },
+    bjoern: {
+      monday: 'Ich habe den Montag heute schon dreimal verkauft.',
+      friday: 'Das Wochenende ist so gut wie unterschrieben.',
+      solved: ['Das war Teamarbeit. Vor allem meine.', 'Ich hätte euch das auch teurer verkauft.'],
+      nextToKevin: 'Er hat meinem besten Kunden die Wahrheit gesagt.',
+    },
+    aylin: {
+      monday: 'Montag ist kein Tag. Montag ist ein Grauton.',
+      friday: 'Die Datei heißt „final_final_7“. Schönes Wochenende.',
+      solved: [
+        'Endlich mal ein Entwurf ohne Korrekturschleife.',
+        'Das rahme ich mir ein. Mit viel Rand.',
+      ],
+      nextToKevin: 'Er hat meinem Logo ein Gesicht gemalt. Es zwinkert.',
+    },
+    dieter: {
+      monday: 'Montage gibt es nur im 52er-Pack. Ohne Rückgabe.',
+      friday: 'Zwei Tage frei, und das ohne Aufpreis.',
+      solved: [
+        'Und das Ganze ohne Versandkosten!',
+        'Gute Arbeit. Dafür gibt es drei Prozent Skonto.',
+      ],
+      nextToKevin: 'Er hat 500 Luftschlangen bestellt. Per Express!',
+    },
+    chantal: {
+      monday: 'Wir starten mit einer Runde: Welches Wetter bist du?',
+      friday: 'Loslassen ist auch eine Kompetenz. Bis Montag.',
+      solved: [
+        'Ich bin stolz auf uns. Das kommt in die Akte.',
+        'Wer mag, darf jetzt klatschen. Achtsam.',
+      ],
+      nextToKevin: 'Im Feedbackgespräch hat er mir eine Drei gegeben.',
+    },
+    timo: {
+      monday: 'Der Montag braucht dringend ein Rebranding.',
+      friday: 'Das Wochenende ist mein stärkstes Format.',
+      solved: [
+        'Das geht viral. Mindestens bis in den Flur.',
+        'Kann das noch mal jemand in Zeitlupe machen?',
+      ],
+      nextToKevin: 'Er hat mehr Likes als ich. Für ein Foto von Toast.',
+    },
+    svetlana: {
+      monday: '14,3 Prozent aller Tage sind Montage. Gefühlt 40.',
+      friday: 'Die Arbeitslust sinkt seit 11 Uhr exponentiell.',
+      solved: [
+        '100 Prozent. Das hatte ich nicht prognostiziert.',
+        'Ich habe kurz gelächelt. Bitte nicht ins Protokoll.',
+      ],
+      nextToKevin: 'Er hat meine Zahlen nach Schönheit sortiert.',
+    },
+    horst: {
+      monday: 'Die Heizung hatte Wochenende. Ich nicht.',
+      friday: 'Um vier mache ich das Licht aus. Egal, wer noch da ist.',
+      solved: ['Sitzt, wackelt und hat Luft.', 'Passt. Und ganz ohne Hammer. Respekt.'],
+      nextToKevin: 'Den Kleber habe ich schon mal weggeschlossen.',
+    },
+    mei: {
+      monday: 'Ich fahre noch hoch. Bitte nicht ausschalten.',
+      friday: 'Nur noch ein kleines Update, dann Feierabend. Haha.',
+      solved: [
+        'Auf meinem Rechner ging es schon gestern.',
+        'Alle Tests sind grün. Ich traue der Sache nicht.',
+      ],
+      nextToKevin: 'Er drückt auf alles, was blinkt. Guter Tester.',
+    },
+    renate: {
+      monday: 'Montags gibt es Auflauf. Also Freitag mit Käse drüber.',
+      friday: 'Vegetarisch ist der Fisch, wenn man nicht fragt.',
+      solved: ['Darauf eine Kelle extra!', 'Alles gar, nichts angebrannt.'],
+      nextToKevin: 'Er wollte das Rezept für mein Leitungswasser.',
+    },
+    juergen: {
+      monday: 'Neues Projekt? Schön. Schickt mir eine Postkarte.',
+      friday: 'Für euch ist Freitag. Für mich ist Generalprobe.',
+      solved: [
+        'Schön. Dann kann ich ja jetzt gehen.',
+        'So etwas habe ich früher auch gemacht. Vor 1995.',
+      ],
+      nextToKevin: 'Er fragt, ob es zu meiner Zeit schon Farben gab.',
+    },
+    priya: {
+      monday: 'Mein Wochenende? Dazu liegt keine Einwilligung vor.',
+      friday: 'Meine Pläne fürs Wochenende sind verschlüsselt.',
+      solved: ['Ich freue mich. Anonym.', 'Gut gemacht. Bitte sofort wieder vergessen.'],
+      nextToKevin: 'Er hat mir sein Tagebuch vorgelesen. Ungeschwärzt.',
+    },
+    torben: {
+      monday: 'Ich habe den Montag analysiert. Er kommt zu früh.',
+      friday: 'Das ist kein Feierabend, das ist eine Skalierungspause.',
+      solved: [
+        'Ich habe das Problem gelöst. Es heißt jetzt Potenzial.',
+        'Genau das stand auf meiner Folie. Auf der leeren.',
+      ],
+      nextToKevin: 'Er fragt ständig „Warum?“. Das ist eigentlich mein Beruf.',
+    },
+    olaf: {
+      monday: 'Ich streike nicht. Ich sitze nur sehr grundsätzlich.',
+      friday: 'Freitag ab eins macht jeder seins. Das ist Tarifrecht.',
+      solved: [
+        'Einstimmig angenommen. Ich bin fast enttäuscht.',
+        'Das feiern wir. Während der Arbeitszeit.',
+      ],
+      nextToKevin: 'Er will für mehr Gummibärchen streiken. Ich prüfe das.',
+    },
+    fatou: {
+      monday: 'Den Montag fechte ich an. Formfehler.',
+      friday: 'Das Wochenende ist hiermit rechtskräftig.',
+      solved: ['Ich sage ja. Mit elf Fußnoten.', 'Die Beweislage ist eindeutig. Wie langweilig.'],
+      nextToKevin: 'Er hat alles gestanden. Ich hatte nur Hallo gesagt.',
+    },
+    leif: {
+      monday: 'Die Würmer hatten auch ein schönes Wochenende.',
+      friday: 'Am Wochenende schalte ich ganz ab. Kein Stand-by.',
+      solved: [
+        'Und das ganz ohne Papier. Ich bin gerührt.',
+        'So viel gute Energie, und keiner speichert sie.',
+      ],
+      nextToKevin: 'Er hat den Würmern Namen gegeben. Sie hören schon darauf.',
+    },
+    beate: {
+      monday: 'Guten Morgen! Ich habe Ihren Rücken bis hierher gehört.',
+      friday: 'Das Wochenende bitte zweimal täglich, nach dem Essen.',
+      solved: [
+        'Puls normal, Stimmung erhöht. So soll das sein.',
+        'Sehr gut. Und jetzt alle einmal ausatmen.',
+      ],
+      nextToKevin: 'Er ist kerngesund. Ich verstehe es auch nicht.',
+    },
+  },
 };
 export default jokes;

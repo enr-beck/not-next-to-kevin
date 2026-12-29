@@ -327,6 +327,13 @@ nav button {
   text-align: center;
   font-weight: 600;
 }
+/* What somebody says, see remarks.ts */
+.remark {
+  font-weight: 400;
+}
+#status .remark {
+  display: block;
+}
 #status.lesson {
   margin-block: 10px;
   padding: 10px 12px;

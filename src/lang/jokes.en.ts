@@ -929,5 +929,160 @@ const jokes: typeof german = {
       diagonal: ['A diagonal stretch is the best one.', 'I can look down throats without asking.'],
     },
   },
+  moments: {
+    kevin: {
+      monday: 'The fire alarm was me. But by accident this time.',
+      friday: 'I replied to everyone. Everyone. Have a nice weekend!',
+      solved: ['I helped, too. I did not touch anything.', 'Awesome! What exactly did we do?'],
+      nextToKevin: 'Hooray, company! I brought my recorder.',
+    },
+    gisela: {
+      monday: 'I am still missing a receipt for the weekend.',
+      friday: 'I am 3 cents short. Nobody goes home.',
+      solved: [
+        'It adds up. I will check it again anyway.',
+        'Zero difference. I feel all warm inside.',
+      ],
+      nextToKevin: 'He asked my calculator how it was feeling.',
+    },
+    yusuf: {
+      monday: 'Nothing crashed over the weekend. Suspicious.',
+      friday: 'I touch nothing on Fridays. Not even the mouse.',
+      solved: ['It works. Quick, let me make a copy.', 'I did nothing, and suddenly it worked.'],
+      nextToKevin: 'His password is “password”. He sang it to me.',
+    },
+    ingrid: {
+      monday: 'I already know what you all did at the weekend.',
+      friday: 'From 3 pm I am only an answering machine.',
+      solved: [
+        'Everyone will know in five minutes. I am already dialling.',
+        'I said so all along. Just not to you.',
+      ],
+      nextToKevin: 'He answers the phone with “Who goes there?”.',
+    },
+    bjoern: {
+      monday: 'I have already sold this Monday three times.',
+      friday: 'The weekend is as good as signed.',
+      solved: ['That was teamwork. Mostly mine.', 'I could have sold you that for more.'],
+      nextToKevin: 'He told my best client the truth.',
+    },
+    aylin: {
+      monday: 'Monday is not a day. Monday is a shade of grey.',
+      friday: 'The file is called “final_final_7”. Have a nice weekend.',
+      solved: [
+        'Finally a draft without a round of corrections.',
+        'I am going to frame this. With a wide margin.',
+      ],
+      nextToKevin: 'He drew a face on my logo. It is winking.',
+    },
+    dieter: {
+      monday: 'Mondays only come in packs of 52. No returns.',
+      friday: 'Two days off at no extra charge.',
+      solved: [
+        'And all of that with free shipping!',
+        'Good work. That earns you three percent off.',
+      ],
+      nextToKevin: 'He ordered 500 paper streamers. By express!',
+    },
+    chantal: {
+      monday: 'Let us start with a check-in: what weather are you?',
+      friday: 'Letting go is a skill, too. See you Monday.',
+      solved: [
+        'I am proud of us. It is going on file.',
+        'You may clap now if you like. Mindfully.',
+      ],
+      nextToKevin: 'In his feedback talk he gave me a C.',
+    },
+    timo: {
+      monday: 'Monday urgently needs a rebranding.',
+      friday: 'The weekend is my strongest format.',
+      solved: [
+        'This will go viral. At least as far as the hallway.',
+        'Can somebody do that again in slow motion?',
+      ],
+      nextToKevin: 'He gets more likes than me. For a photo of toast.',
+    },
+    svetlana: {
+      monday: '14.3 percent of all days are Mondays. It feels like 40.',
+      friday: 'Motivation has been falling exponentially since 11 am.',
+      solved: [
+        '100 percent. I did not forecast that.',
+        'I smiled briefly. Please keep it out of the minutes.',
+      ],
+      nextToKevin: 'He sorted my figures by beauty.',
+    },
+    horst: {
+      monday: 'The heating had the weekend off. I did not.',
+      friday: 'Lights out at four. No matter who is still here.',
+      solved: ['If it wobbles, it fits.', 'It fits. And without a hammer. Respect.'],
+      nextToKevin: 'I have locked away the glue, just in case.',
+    },
+    mei: {
+      monday: 'I am still booting. Please do not turn off.',
+      friday: 'Just one tiny update, then I am off. Haha.',
+      solved: ['It worked on my machine yesterday.', 'All tests are green. I do not trust it.'],
+      nextToKevin: 'He presses everything that blinks. Great tester.',
+    },
+    renate: {
+      monday: 'Monday is casserole day. That is Friday with cheese on top.',
+      friday: 'The fish is vegetarian if you do not ask.',
+      solved: ['That calls for an extra ladle!', 'All cooked through, nothing burnt.'],
+      nextToKevin: 'He asked for the recipe for my tap water.',
+    },
+    juergen: {
+      monday: 'A new project? Lovely. Send me a postcard.',
+      friday: 'For you it is Friday. For me it is a dress rehearsal.',
+      solved: ['Lovely. Then I can go now.', 'I used to do things like that, too. Before 1995.'],
+      nextToKevin: 'He asks if there were colours back in my day.',
+    },
+    priya: {
+      monday: 'My weekend? You have no consent for that.',
+      friday: 'My plans for the weekend are encrypted.',
+      solved: ['I am delighted. Anonymously.', 'Well done. Please forget it immediately.'],
+      nextToKevin: 'He read me his diary. Unredacted.',
+    },
+    torben: {
+      monday: 'I have analysed Monday. It comes too early.',
+      friday: 'I am not going home, I am pausing to scale.',
+      solved: [
+        'I solved the problem. It is now called potential.',
+        'That is exactly what my slide said. The blank one.',
+      ],
+      nextToKevin: 'He keeps asking “Why?”. That is supposed to be my job.',
+    },
+    olaf: {
+      monday: 'I am not on strike. I am just sitting on principle.',
+      friday: 'Friday afternoon is a human right. Look it up.',
+      solved: [
+        'Passed unanimously. I am almost disappointed.',
+        'We will celebrate this. During working hours.',
+      ],
+      nextToKevin: 'He wants to strike for more gummy bears. I am looking into it.',
+    },
+    fatou: {
+      monday: 'I am contesting this Monday. On a technicality.',
+      friday: 'The weekend is hereby legally binding.',
+      solved: ['I say yes. With eleven footnotes.', 'The evidence is conclusive. How boring.'],
+      nextToKevin: 'He confessed to everything. I had only said hello.',
+    },
+    leif: {
+      monday: 'The worms had a nice weekend, too.',
+      friday: 'I switch off completely at weekends. No standby.',
+      solved: [
+        'And all without paper. I am touched.',
+        'So much good energy, and nobody is storing it.',
+      ],
+      nextToKevin: 'He gave the worms names. They already answer to them.',
+    },
+    beate: {
+      monday: 'Good morning! I could hear your back from here.',
+      friday: 'Take the weekend twice a day, after meals.',
+      solved: [
+        'Pulse normal, spirits raised. Just as it should be.',
+        'Very good. And now everybody breathe out.',
+      ],
+      nextToKevin: 'He is perfectly healthy. I do not understand it either.',
+    },
+  },
 };
 export default jokes;
