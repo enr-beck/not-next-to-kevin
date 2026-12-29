@@ -4,7 +4,16 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { desk, person } from '../src/art.ts';
-import { KINDS, entryHtml, newer, parseChangelog, unread, type Version } from '../src/changelog.ts';
+import {
+  HIGHLIGHT,
+  KINDS,
+  entryHtml,
+  highlights,
+  newer,
+  parseChangelog,
+  unread,
+  type Version,
+} from '../src/changelog.ts';
 import { jokeOf, languages, preferredLanguage, type Texts } from '../src/lang/index.ts';
 import {
   FIRST_DAY,
@@ -632,7 +641,9 @@ const readChangelog = (file: string) =>
 function checkChangelog(file: string, names: string[]) {
   const text = readChangelog(file);
   const lines = text.slice(text.indexOf('\n## ')).split('\n').filter(Boolean);
-  for (const line of lines) {
+  for (const [i, line] of lines.entries()) {
+    /* Only in the English file, directly below a heading */
+    if (line === HIGHLIGHT && names.includes('Added') && lines[i - 1]!.startsWith('## ')) continue;
     if (line.startsWith('## '))
       assert.match(
         line,
@@ -680,6 +691,20 @@ assert.deepEqual(
   'both changelogs have the same versions, times, groups and numbers of entries',
 );
 assert.ok(!/\(\[#\d/.test(readChangelog('CHANGELOG.de.md')), 'links only in the English changelog');
+
+/* What softcapgames.com shows: the marked versions, in both languages */
+const shown = highlights(readChangelog('CHANGELOG.md'), readChangelog('CHANGELOG.de.md'));
+assert.ok(shown.length > 0 && shown.length <= 3);
+assert.deepEqual(
+  shown.map(({ time }) => time),
+  highlights(readChangelog('CHANGELOG.md'), readChangelog('CHANGELOG.md')).map(({ time }) => time),
+);
+const release = (n: number, mark = '') =>
+  `## [0.1.${n}] - 2026-12-24 09:3${n} UTC - V${n}\n${mark}\n### Added\n\n- **A** [b](c) ${n}\n\n`;
+const marked = `# Changelog\n\n${release(3)}${release(2, `\n${HIGHLIGHT}\n`)}${release(1)}`;
+assert.deepEqual(highlights(marked, marked), [
+  { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
+]);
 
 const [sample] = parseChangelog(
   '# Changelog\n\n## [0.1.1] - 2026-12-24 09:30 UTC - A & <i>b</i>\n\n### Fixed\n\n' +
