@@ -360,7 +360,8 @@
     font-size: 17px;
   }
   [data-style='spreadsheet'] #day b {
-    font-size: 16px;
+    /* The font comes from the device, and some are wide. */
+    font-size: 15px;
   }
   [data-style='spreadsheet'] .samples b {
     font-size: 12px;
