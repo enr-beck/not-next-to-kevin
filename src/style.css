@@ -1088,3 +1088,12 @@ textarea {
     padding-top: 6px;
   }
 }
+.legal {
+  margin-top: 16px;
+}
+.legal a {
+  display: inline-block;
+  margin-right: 16px;
+  padding-block: 8px;
+  color: inherit;
+}

@@ -312,6 +312,15 @@ const en: Texts = {
   reload: 'Reload',
   shareText: (n, day, time, tries, hints) =>
     `Not Next to Kevin ${n} (${day})\n${time} min, ${tries === 1 ? '1 attempt' : `${tries} attempts`}, ${hints ? `${hints} ${hints === 1 ? 'hint' : 'hints'}` : 'no hints'}`,
+  legal: { imprint: 'Imprint', privacy: 'Privacy' },
+  moved: {
+    title: 'Kevin has moved',
+    text: 'The game now has an address of its own. One tap takes your progress along.',
+    go: 'Move with my progress',
+    plain: 'To the new address',
+    failed: 'Your progress could not be packed here. It stays saved at this address.',
+    app: 'Have you installed the game? Then install it again at the new address and remove the old app. On an iPhone, copy this code first and paste it in the calendar of the new app.',
+  },
   help: [
     'Everyone gets a desk, and everyone has wishes. There is always exactly one solution, so you never have to guess.',
     '<b>Next to</b> means left, right, in front or behind. Diagonal does not count.',
