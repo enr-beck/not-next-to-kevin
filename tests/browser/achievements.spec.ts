@@ -82,3 +82,32 @@ test('the overview fits on the screen in both languages', async ({ page }) => {
     await page.locator('#language').click();
   }
 });
+
+test('the achievements come along to another device', async ({ page, browser }) => {
+  await start(page, 6);
+  await solve(page, puzzleOf(DAY));
+  await page.locator('#won form button').last().click();
+  const overview = async (on: Page) => {
+    await on.locator('#open-calendar').click();
+    await on.locator('#open-achievements').click();
+    const text = await on.locator('#awards').innerText();
+    await on.locator('#achievements .main').click();
+    return text;
+  };
+  const here = await overview(page);
+  expect(here).toContain('Eine Woche ohne Tipp');
+  await page.locator('#to-transfer').click();
+  const code = await page.locator('#code').inputValue();
+
+  const context = await browser.newContext({ locale: 'de-DE' });
+  const other = await context.newPage();
+  await start(other);
+  expect(await overview(other)).not.toBe(here);
+  await other.locator('#to-transfer').click();
+  await other.locator('#pasted').fill(code);
+  await other.locator('#take-code').click();
+  await expect(other.locator('#transfer-status')).not.toBeEmpty();
+  await other.locator('#transfer form button').click();
+  expect(await overview(other)).toBe(here);
+  await context.close();
+});

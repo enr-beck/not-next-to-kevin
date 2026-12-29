@@ -43,6 +43,21 @@ export function save(key: string, value: unknown) {
 }
 /* id: a day or the id of a free puzzle. Its puzzle never changes, so neither does the key. */
 export const dayKey = (id: string) => `v1.${id}`;
+/* The ids of all puzzles with a save */
+export function savedIds() {
+  const keys = new Set(Object.keys(memory));
+  try {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith(PREFIX)) keys.add(key.slice(PREFIX.length));
+  } catch {
+    /* blocked */
+  }
+  const start = dayKey('');
+  return [...keys]
+    .filter((key) => key.startsWith(start))
+    .map((key) => key.slice(start.length))
+    .sort();
+}
 /* Anything that is no object is as good as nothing saved. Games of older versions lack some fields. */
 export function loadGame(id: string): Partial<Game> | undefined {
   const game = load(dayKey(id));

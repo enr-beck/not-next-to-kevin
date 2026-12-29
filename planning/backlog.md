@@ -16,7 +16,3 @@ The game already has stationery, classic, paper collage, spreadsheet, fax machin
 A new style draws the shapes of the existing drawings again (`src/redraw.ts`) and is added in
 `src/styles.ts`. That should work for all of them except isometric. It has to work
 on a phone, in light and dark mode, and keep all movement.
-
-## Playing
-
-- **Taking the progress along:** Moving it to another device with a code, without a server. On the iPhone the installed app has its own save, so today the progress from Safari is lost there. Open: how long the code gets after a year of puzzles, and what happens if both devices already have progress.

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { desk, person } from '../src/art.ts';
 import { KINDS, entryHtml, newer, parseChangelog, unread, type Version } from '../src/changelog.ts';
 import { jokeOf, languages, preferredLanguage, type Texts } from '../src/lang/index.ts';
@@ -20,6 +21,7 @@ import {
   type BasicPuzzle,
   type Level,
 } from '../src/puzzle.ts';
+import { random } from '../src/random.ts';
 import { nextStep, openWish, type Notes } from '../src/hints.ts';
 import { momentOf, newNeighbour, speakerOf } from '../src/remarks.ts';
 import {
@@ -38,10 +40,11 @@ import {
   type Wish,
   type WishType,
 } from '../src/rules.ts';
-import { dayKey, save, type Game } from '../src/store.ts';
 import { ACHIEVEMENTS, achievements, earned } from '../src/achievements.ts';
+import { dayKey, load, loadGame, save, savedIds, type Game } from '../src/store.ts';
 import { statistics } from '../src/calendar.ts';
 import { difficulty, openDifficulty, solutions } from '../src/solver.ts';
+import { merge, readCode, writeCode } from '../src/transfer.ts';
 import { STEPS, TUTORIAL, lessonOf } from '../src/tutorial.ts';
 import { sceneOf } from '../src/windows.ts';
 
@@ -319,6 +322,154 @@ for (let i = 0; i < 100; i++) {
 }
 assert.equal(before, ACHIEVEMENTS.length);
 clear();
+
+/* Taking the progress along, see transfer.ts. Without a browser, saves are only kept in memory. */
+{
+  const clear = () => savedIds().forEach((id) => save(dayKey(id), null));
+  const receive = async (code: string) => {
+    const progress = await readCode(code);
+    assert.ok(progress, 'a complete code can be read');
+    return merge(progress);
+  };
+  const [first, second, third, free] = [
+    '2026-12-01',
+    '2026-12-02',
+    '2026-12-03',
+    freeId('hard', 7),
+  ] as const;
+  clear();
+  assert.equal(await writeCode(), '', 'nothing to take along');
+  save(dayKey(first), {
+    ...won(90),
+    results: [
+      [true, false],
+      [true, true],
+    ],
+  });
+  const started = { seats: { kevin: 3, gisela: 1 }, fixed: ['gisela'], ticks: [2], hints: 2 };
+  save(dayKey(second), { ...started, notes: { kevin: [3, 4] }, openShown: true, seconds: 44 });
+  save(dayKey(third), { seats: {}, seconds: 5, results: [] });
+  save(dayKey(free), won(200, false));
+  save('free', { hard: 7 });
+  save('style', 'clay');
+  save('theme', 'dark');
+  const code = await writeCode();
+  assert.match(code, /^KEVIN1-[A-Za-z0-9+/]+$/);
+
+  /* An empty device gets everything, except what was only looked at. */
+  clear();
+  save('free', { easy: 3, hard: 2 });
+  save('style', null);
+  save('theme', 'light');
+  assert.equal(await receive(` ${code.slice(0, 30)}\n${code.slice(30)} `), 3);
+  assert.deepEqual(loadGame(first), {
+    won: true,
+    onTime: true,
+    seconds: 90,
+    results: [
+      [true, false],
+      [true, true],
+    ],
+  });
+  assert.deepEqual(loadGame(second), {
+    ...started,
+    notes: { kevin: [3, 4] },
+    openShown: true,
+    seconds: 44,
+    results: [],
+  });
+  assert.equal(loadGame(third), undefined);
+  assert.deepEqual(load('free'), { easy: 3, hard: 7 });
+  assert.equal(load('style'), 'clay', 'nothing was chosen here');
+  assert.equal(load('theme'), 'light', 'the choice made here stays');
+  assert.equal(await receive(code), 0, 'the second time there is nothing new');
+
+  /* Both devices have progress: the better one counts, whichever way the code goes. */
+  const both: [better: Partial<Game>, worse: Partial<Game>][] = [
+    [won(300, false), { seats: { kevin: 1 } }],
+    [won(300), won(20, false)],
+    [won(300), { ...won(20), hints: 1 }],
+    [won(20), won(300)],
+    [{ seats: { kevin: 1, gisela: 2 } }, { seats: { kevin: 1 }, seconds: 900 }],
+  ];
+  for (const [better, worse] of both)
+    for (const [there, here] of [
+      [better, worse],
+      [worse, better],
+    ] as const) {
+      clear();
+      save(dayKey(first), there);
+      const other = await writeCode();
+      save(dayKey(first), here);
+      assert.equal(await receive(other), here === worse ? 1 : 0);
+      const { seats, seconds, won, hints } = { ...loadGame(first) };
+      assert.deepEqual(
+        [seats && Object.keys(seats).length, seconds, won, hints],
+        [
+          better.seats && Object.keys(better.seats).length,
+          better.seconds,
+          better.won,
+          better.hints,
+        ],
+      );
+    }
+
+  /* Codes that are cut off, changed or none at all */
+  const other = code[40] === 'A' ? 'B' : 'A';
+  for (const wrong of ['', 'KEVIN1-', 'Kevin', code.slice(7), code.slice(0, -6)])
+    assert.equal(await readCode(wrong), null, wrong);
+  assert.equal(await readCode(code.slice(0, 40) + other + code.slice(41)), null);
+
+  /* Nobody can smuggle in anything else with a code. */
+  const forge = (data: unknown) => `KEVIN1-${deflateSync(JSON.stringify(data)).toString('base64')}`;
+  clear();
+  const evil = '<img src=x>';
+  assert.equal(
+    await receive(
+      forge({
+        games: {
+          [first]: { won: true, hints: evil, seconds: -1, results: [evil], seats: { kevin: 0 } },
+          [second]: { seats: { kevin: evil, nobody: 1, gisela: 2, yusuf: 2 }, fixed: ['kevin'] },
+          '2026-02-30': won(1),
+          '2020-01-01': won(1),
+          [evil]: won(1),
+          'free-nobody-1': won(1),
+        },
+        free: { easy: evil, hard: -1, nobody: 3 },
+        settings: { theme: evil, style: 'constructor', seenVersion: '9.9.9' },
+      }),
+    ),
+    2,
+  );
+  assert.deepEqual(savedIds().filter(loadGame), [first, second]);
+  assert.deepEqual(loadGame(first), { won: true, results: [] });
+  /* Saves without a number of hints count the people placed by one. */
+  assert.deepEqual(loadGame(second), { seats: { gisela: 2 }, hints: 1, results: [] });
+  assert.deepEqual(load('free'), { easy: 3, hard: 7 });
+  assert.equal(load('seenVersion'), undefined);
+  for (const data of [null, 3, [], { games: [1, null] }])
+    assert.equal(await receive(forge(data)), 0);
+
+  /* A whole year still fits into a message. */
+  clear();
+  const rnd = random('a year of puzzles');
+  year.forEach(({ id, wishes, seats }) => {
+    const attempts = Array.from({ length: 1 + rnd.int(3) }, (_, i) =>
+      wishes.map(() => !i || rnd.int(4) > 0),
+    ).reverse();
+    save(dayKey(id), {
+      ...won(100 + rnd.int(900), rnd.int(7) > 0),
+      seats,
+      hints: rnd.int(3) ? 0 : 1 + rnd.int(5),
+      results: attempts,
+    });
+  });
+  const length = (await writeCode()).length;
+  assert.ok(length < 6000, `the code of a year has ${length} characters`);
+  clear();
+  save('theme', null);
+  save('style', null);
+}
 
 /* The view out of the windows */
 const scene = (day: string, time: string) => sceneOf(day, day, new Date(`${day}T${time}`));

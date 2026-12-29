@@ -43,15 +43,24 @@ const marks = {
 };
 
 /* t: texts, today: the last day that can be played, current: the day on the plan, open: opens a day,
-   openAchievements: shows the overview of them */
+   openAchievements: shows the overview of them,
+   transfer: opens the dialog that takes the progress to another device */
 interface CalendarOptions {
   t: Texts;
   today: string;
   current: string;
   open: (day: string) => void;
   openAchievements: () => void;
+  transfer: () => void;
 }
-export function showCalendar({ t, today, current, open, openAchievements }: CalendarOptions) {
+export function showCalendar({
+  t,
+  today,
+  current,
+  open,
+  openAchievements,
+  transfer,
+}: CalendarOptions) {
   const dialog = $<HTMLDialogElement>('calendar');
   const { solved, best, longest } = statistics(today);
   const awards = achievements(today);
@@ -70,8 +79,9 @@ export function showCalendar({ t, today, current, open, openAchievements }: Cale
     <div class="days" id="days"></div>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="note">${t.statisticsNote}</p>
-    <form method="dialog"><button class="main">${t.closeCalendar}</button><button type="button" id="open-achievements">${t.achievements.button(done, awards.length)}</button></form>`;
+    <form method="dialog"><button class="main">${t.closeCalendar}</button><button type="button" id="open-achievements">${t.achievements.button(done, awards.length)}</button><button type="button" id="to-transfer">${t.transfer.title}</button></form>`;
   $('open-achievements').onclick = openAchievements;
+  $('to-transfer').onclick = transfer;
 
   let month = monthOf(current);
   const draw = () => {
