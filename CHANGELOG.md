@@ -29,6 +29,8 @@ Every pull request with visible changes gets the next patch version, in the orde
 
 ## [0.1.35] - 2026-12-29 14:05 UTC - Achievements
 
+<!-- highlight -->
+
 ### Added
 
 - Achievements: twelve small awards for daily puzzles, such as “A week without a hint”. You find them in the calendar, and past days count as well. ([#41](https://github.com/enr-beck/not-next-to-kevin/pull/41))
@@ -76,6 +78,8 @@ Every pull request with visible changes gets the next patch version, in the orde
 
 ## [0.1.28] - 2026-12-28 22:45 UTC - Introduction
 
+<!-- highlight -->
+
 ### Added
 
 - An introduction for new players: a small practice puzzle with three people explains “next to”, “row” and several wishes step by step. You can skip it and find it at any time under “Rules”. ([#32](https://github.com/enr-beck/not-next-to-kevin/pull/32))
@@ -85,6 +89,8 @@ Every pull request with visible changes gets the next patch version, in the orde
 - On the first visit the game offers the introduction instead of showing all the rules. ([#32](https://github.com/enr-beck/not-next-to-kevin/pull/32))
 
 ## [0.1.27] - 2026-12-28 22:29 UTC - Eight new colleagues
+
+<!-- highlight -->
 
 ### Added
 
@@ -176,6 +182,8 @@ Every pull request with visible changes gets the next patch version, in the orde
 
 ## [0.1.15] - 2026-12-28 19:05 UTC - Three art styles
 
+<!-- highlight -->
+
 ### Added
 
 - The palette at the top lets you choose how the game looks. Besides the classic style there are stationery, drawn with pen and highlighters, and paper collage. ([#14](https://github.com/enr-beck/not-next-to-kevin/pull/14))
@@ -237,6 +245,8 @@ Every pull request with visible changes gets the next patch version, in the orde
 - Everyone now has reasons of their own for their wishes, matching their job. There are about 500 jokes instead of 51. ([#7](https://github.com/enr-beck/not-next-to-kevin/pull/7))
 
 ## [0.1.7] - 2026-12-28 17:47 UTC - Free play
+
+<!-- highlight -->
 
 ### Added
 

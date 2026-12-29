@@ -79,6 +79,7 @@ npm run dev
 | `npm run typecheck`    | Checks all types, and that every language has the same texts                        |
 | `npm run icons`        | Draws the app icons again, for example after changing Kevin or the stationery style |
 | `npm run screenshots`  | Takes the pictures in this file again, after `npm run build`                        |
+| `npm run website`      | Puts texts and pictures for softcapgames.com into `dist`, after `npm run build`     |
 | `npm run format`       | Formats the code                                                                    |
 
 | File                                        | Content                                                    |
@@ -108,6 +109,7 @@ npm run dev
 | `src/changelog.ts`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.ts`, `src/service-worker.ts`       | Installable app, offline use and updates                   |
 | `src/address.ts`, `src/move`                | New address, and the page at the old one                   |
+| `scripts/website-texts.ts`                  | What softcapgames.com says about the game                  |
 | `deploy`                                    | Setup of the server, and publishing there                  |
 | `src/index.html`, `src/main.ts`             | The page and its interface                                 |
 | `public/softcap-splash.js`                  | The intro of Soft Cap Games, an unchanged copy             |
@@ -125,6 +127,8 @@ The intro comes from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand
 **Careful:** changes to `src/rules.ts`, `src/puzzle.ts`, `src/solver.ts` or `src/random.ts` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.ts` that begins on a day in the future.
 
 ## Publishing
+
+Along with the game, CI publishes `website/`: texts, pictures and highlights for the page about the game on [softcapgames.com](https://www.softcapgames.com/), which fetches them every night.
 
 The game runs at <https://not-next-to-kevin.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign) on the same server. The old address <https://enr-beck.github.io/not-next-to-kevin/> shows the page from `src/move`. It hands the progress over in the link, as the code from `src/transfer.ts`. That part of a link is not sent to any server.
 
