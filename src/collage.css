@@ -274,7 +274,7 @@
     border-radius: 2px;
     background: var(--grain), light-dark(#edb545, #1d4a48);
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border-radius: 0;
     background: var(--grain), var(--card);
     clip-path: var(--cut);

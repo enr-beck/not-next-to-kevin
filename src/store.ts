@@ -48,3 +48,5 @@ export function loadGame(id: string): Partial<Game> | undefined {
   const game = load(dayKey(id));
   return typeof game === 'object' && game !== null ? game : undefined;
 }
+/* Saves have either the number of hints or only the people placed by one. */
+export const hintsIn = (game: Partial<Game>) => game.hints ?? game.fixed?.length ?? 0;

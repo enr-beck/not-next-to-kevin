@@ -28,6 +28,7 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 - **Help with rows:** Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
 - **Sharing:** The copied result links to the puzzle of its day, so friends get the same one.
 - **Free play:** After a solved puzzle there are as many more as you like, in four difficulties. They do not count for the calendar or the streak.
+- **Achievements:** The calendar leads to twelve small awards for daily puzzles. Past days count as well.
 - **What's new:** The megaphone at the top lists all changes since the first version and counts those you have not read yet.
 - **A living office:** Everyone has their own things on their desk and their own reasons for their wishes. They also have something to say on Mondays and Fridays, when they land next to Kevin and when the puzzle is solved. Outside the windows it is as late as on your clock, and the season follows the date. None of this has anything to do with the solution.
 
@@ -95,6 +96,7 @@ npm run dev
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.ts`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
 | `src/calendar.ts`                           | Calendar and statistics                                    |
+| `src/achievements.ts`                       | Achievements and their overview                            |
 | `src/changelog.ts`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.ts`, `src/service-worker.ts`       | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.ts`             | The page and its interface                                 |

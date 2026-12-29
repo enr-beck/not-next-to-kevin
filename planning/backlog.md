@@ -19,5 +19,4 @@ on a phone, in light and dark mode, and keep all movement.
 
 ## Playing
 
-- **Achievements:** Small awards such as “A week without a hint” or “Kevin sat alone”. Everything they need has to come from the saved games, so that past days count as well. Free play stays out of it, like in the calendar.
 - **Taking the progress along:** Moving it to another device with a code, without a server. On the iPhone the installed app has its own save, so today the progress from Safari is lost there. Open: how long the code gets after a year of puzzles, and what happens if both devices already have progress.

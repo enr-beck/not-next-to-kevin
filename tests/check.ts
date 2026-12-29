@@ -27,6 +27,7 @@ import {
   OBJECTS,
   PEOPLE,
   TYPES,
+  adjacent,
   allWishes,
   fulfilled,
   involved,
@@ -38,6 +39,7 @@ import {
   type WishType,
 } from '../src/rules.ts';
 import { dayKey, save, type Game } from '../src/store.ts';
+import { ACHIEVEMENTS, achievements, earned } from '../src/achievements.ts';
 import { statistics } from '../src/calendar.ts';
 import { difficulty, openDifficulty, solutions } from '../src/solver.ts';
 import { STEPS, TUTORIAL, lessonOf } from '../src/tutorial.ts';
@@ -249,6 +251,74 @@ games.forEach((game, i) => save(dayKey(addDays(FIRST_DAY, i)), game));
 /* Free puzzles do not count. */
 save(dayKey(freeId('easy', 1)), won(10));
 assert.deepEqual(statistics('2026-12-08'), { solved: 6, best: 75, longest: 3 });
+
+/* The achievements, from no game at all to one solved day after the other. The days above are cleared
+   first. Only days with a wish that stays open, or Saturdays, count for the achievements of those. */
+const clear = () => {
+  for (let i = 0; i < 200; i++) save(dayKey(addDays(FIRST_DAY, i)), undefined);
+};
+const haveOn = (today: string) =>
+  Object.fromEntries(achievements(today).map(({ id, have }) => [id, have]));
+/* The saves of so many days from the first one on */
+const play = (days: number, game: Partial<Game>) => {
+  clear();
+  for (let i = 0; i < days; i++) save(dayKey(addDays(FIRST_DAY, i)), game);
+  return haveOn(addDays(FIRST_DAY, days - 1));
+};
+const perfect: Partial<Game> = { ...won(100), hints: 0, results: [[true]] };
+clear();
+assert.deepEqual(earned('2026-12-31'), [], 'free puzzles bring no achievements');
+assert.deepEqual(play(1, { ...perfect, won: false, onTime: false }).first, 0, 'only solved days');
+{
+  const week = play(7, perfect);
+  assert.deepEqual(
+    [week.first, week.regular, week.streak, week.noHints, week.firstTry, week.fast, week.saturday],
+    [1, 7, 7, 7, 7, 1, 1],
+  );
+  /* 2 and 6 December 2026 are a Wednesday and a Sunday. */
+  assert.equal(week.open, 2);
+  assert.deepEqual([week.nearlyAlone, week.crowd], [1, 1]);
+  /* A gap ends both rows, a day solved later only the one of days in a row on time. */
+  save(dayKey('2026-12-04'), { ...perfect, onTime: false });
+  assert.deepEqual([haveOn('2026-12-07').streak, haveOn('2026-12-07').noHints], [3, 7]);
+  save(dayKey('2026-12-04'), undefined);
+  assert.deepEqual([haveOn('2026-12-07').streak, haveOn('2026-12-07').noHints], [3, 3]);
+}
+{
+  const helped = play(7, { ...perfect, hints: 1, results: [[false], [true]] });
+  assert.deepEqual(
+    [helped.noHints, helped.firstTry, helped.fast, helped.saturday, helped.streak],
+    [0, 0, 0, 0, 7],
+  );
+  /* Older saves only know the people placed by hints. */
+  assert.equal(play(7, won(100, true, ['kevin'])).noHints, 0);
+  assert.equal(play(1, { ...perfect, seconds: 180 }).fast, 0);
+  assert.equal(play(1, { ...perfect, seconds: 179 }).fast, 1);
+}
+/* A day with exactly so many people next to Kevin, checked against the puzzle itself */
+for (const [day, id] of [
+  ['2026-12-03', 'nearlyAlone'],
+  ['2026-12-05', 'crowd'],
+] as const) {
+  clear();
+  save(dayKey(day), perfect);
+  const { staff, seats, room } = puzzleOf(day);
+  const n = staff.filter((p) => adjacent(seats[p]!, seats.kevin!, room.cols)).length;
+  assert.ok(id === 'crowd' ? n >= 3 : n === 1, day);
+  const have = haveOn('2026-12-31');
+  assert.deepEqual([have.nearlyAlone, have.crowd], id === 'crowd' ? [0, 1] : [1, 0], day);
+  assert.equal(have.everyone, staff.length, 'without the seats, everyone comes from the puzzle');
+}
+/* Everything can be earned, and nothing goes away again. */
+play(100, perfect);
+let before = 0;
+for (let i = 0; i < 100; i++) {
+  const now = earned(addDays(FIRST_DAY, i)).length;
+  assert.ok(now >= before);
+  before = now;
+}
+assert.equal(before, ACHIEVEMENTS.length);
+clear();
 
 /* The view out of the windows */
 const scene = (day: string, time: string) => sceneOf(day, day, new Date(`${day}T${time}`));
