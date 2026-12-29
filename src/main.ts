@@ -489,7 +489,7 @@ function showRows(w: Wish) {
   const found = rowsOf(w);
   if (!found) return;
   /* The wishes below must not jump while the shorter text is there. */
-  $('status').style.minHeight = `${$('status').offsetHeight}px`;
+  $('status').style.minHeight = `${$('status').getBoundingClientRect().height}px`;
   $('status').textContent = found.text;
   $('plan').insertAdjacentHTML(
     'afterbegin',
