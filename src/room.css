@@ -1,7 +1,7 @@
 /* The room itself: colours of the weekday, windows, carpet and shadows. */
 
 /* The names on the carpet are white. Both carpet colours need a contrast of at least 4.5 to that,
-   tests/browser/room.spec.js checks it. Monday, the first day, has the colours from style.css. */
+   tests/browser/room.spec.ts checks it. Monday, the first day, has the colours from style.css. */
 :root[data-weekday='1'] {
   --carpet: light-dark(#2c6399, #234f7a);
   --carpet-2: light-dark(#275889, #1e456b);
