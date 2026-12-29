@@ -6,6 +6,7 @@ import './room.css';
 import './motion.css';
 import english from '../CHANGELOG.md?raw';
 import german from '../CHANGELOG.de.md?raw';
+import { earned, showAchievements, type AchievementId } from './achievements.ts';
 import { legalLinks, takeFromAddress } from './address.ts';
 import { desk, objects, person, punch, type Mood } from './art.ts';
 import { clock, showCalendar } from './calendar.ts';
@@ -101,6 +102,8 @@ let message = '';
 let landed: Person | null = null;
 /* The seats that were drawn last. Whoever sits elsewhere now drops onto the chair. */
 let shown: Seats = {};
+/* The achievements that the last solved puzzle brought */
+let awarded: AchievementId[] = [];
 /* True only while drawing the result of a check */
 let checked = false;
 /* Ends the party after a solved puzzle, null when there is none */
@@ -142,6 +145,7 @@ function start(next: Puzzle, saved?: Partial<Game>) {
   selected = null;
   message = '';
   landed = null;
+  awarded = [];
   broken = game.won ? unfulfilled() : [];
   shown = { ...game.seats };
   updateAddress();
@@ -299,7 +303,10 @@ function check() {
     message = puzzle.open ? t.wrongOpen(broken.length) : t.wrong(broken.length);
   }
   selected = null;
+  /* The game is only saved below, so until then the achievements are those from before. */
+  const before = game.won && puzzle.day ? earned(today) : null;
   persist();
+  if (before) awarded = earned(today).filter((id) => !before.includes(id));
   if (game.won) celebrate();
   checked = true;
   render();
@@ -727,8 +734,16 @@ function showWelcome() {
 
 const openCalendar = () => {
   if (puzzle.day)
-    showCalendar({ t, today, current: puzzle.day, open, transfer: () => openTransfer() });
+    showCalendar({
+      t,
+      today,
+      current: puzzle.day,
+      open,
+      openAchievements,
+      transfer: () => openTransfer(),
+    });
 };
+const openAchievements = () => showAchievements({ t, today, draw: style.draw });
 
 /* Takes the progress to another device, or brings it here */
 async function openTransfer(message?: string) {
@@ -858,6 +873,7 @@ function showWon() {
     <h2>${t.wonTitle}</h2>
     <p>${wonText()}</p>
     <p class="remark">${quote(who, t.jokes.moments[who].solved[line]!)}</p>
+    ${awarded.length ? `<button type="button" id="awarded"><span>${t.achievements.awarded(awarded.length)}</span>${awarded.map((id) => `<b>${t.achievements.list[id].title}</b>`).join('')}</button>` : ''}
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <textarea id="result" readonly rows="${Math.min(game.results.length, 6) + 2}" aria-label="${t.share}">${shareText(puzzle)}</textarea>
     <form method="dialog"><button type="button" id="copy" class="main">${t.share}</button><button type="button" id="play-on">${puzzle.free ? t.followingFree : t.playOn}</button><button>${t.look}</button></form>`;
@@ -865,6 +881,7 @@ function showWon() {
     $('won').close();
     playOn();
   };
+  if (awarded.length) $('awarded').onclick = openAchievements;
   $('copy').onclick = async () => {
     $('result').select();
     try {

@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.35] - 2026-12-29 14:05 UTC - Achievements
+
+### Added
+
+- Achievements: twelve small awards for daily puzzles, such as “A week without a hint”. You find them in the calendar, and past days count as well. ([#41](https://github.com/enr-beck/not-next-to-kevin/pull/41))
+
 ## [0.1.34] - 2026-12-29 13:59 UTC - A new address
 
 ### Added

@@ -296,7 +296,7 @@
   .team path {
     vector-effect: none;
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border: 0 solid transparent;
     border-image: var(--frame-line);
     border-radius: 0;

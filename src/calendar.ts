@@ -1,7 +1,8 @@
 /* The calendar: all days of a month with their state, and statistics over all days so far. */
+import { achievements } from './achievements.ts';
 import { FIRST_DAY, addDays, weekday } from './puzzle.ts';
 import type { Texts } from './lang/index.ts';
-import { loadGame } from './store.ts';
+import { hintsIn, loadGame } from './store.ts';
 
 /* Only for elements that are in the page or have just been drawn */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -28,9 +29,7 @@ export function statistics(today: string) {
     longest = Math.max(longest, row);
     if (!game?.won) continue;
     solved++;
-    /* Saves have either the number of hints or only the people placed by one. */
-    const hints = game.hints ?? game.fixed?.length ?? 0;
-    if (!hints) best = Math.min(best ?? Infinity, game.seconds!);
+    if (!hintsIn(game)) best = Math.min(best ?? Infinity, game.seconds!);
   }
   return { solved, best, longest };
 }
@@ -44,17 +43,28 @@ const marks = {
 };
 
 /* t: texts, today: the last day that can be played, current: the day on the plan, open: opens a day,
+   openAchievements: shows the overview of them,
    transfer: opens the dialog that takes the progress to another device */
 interface CalendarOptions {
   t: Texts;
   today: string;
   current: string;
   open: (day: string) => void;
+  openAchievements: () => void;
   transfer: () => void;
 }
-export function showCalendar({ t, today, current, open, transfer }: CalendarOptions) {
+export function showCalendar({
+  t,
+  today,
+  current,
+  open,
+  openAchievements,
+  transfer,
+}: CalendarOptions) {
   const dialog = $<HTMLDialogElement>('calendar');
   const { solved, best, longest } = statistics(today);
+  const awards = achievements(today);
+  const done = awards.filter(({ have, need }) => have === need).length;
   const facts = [
     [t.solvedDays, solved],
     [t.best, best === undefined ? '–' : clock(best)],
@@ -69,7 +79,8 @@ export function showCalendar({ t, today, current, open, transfer }: CalendarOpti
     <div class="days" id="days"></div>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="note">${t.statisticsNote}</p>
-    <form method="dialog"><button class="main">${t.closeCalendar}</button><button type="button" id="to-transfer">${t.transfer.title}</button></form>`;
+    <form method="dialog"><button class="main">${t.closeCalendar}</button><button type="button" id="open-achievements">${t.achievements.button(done, awards.length)}</button><button type="button" id="to-transfer">${t.transfer.title}</button></form>`;
+  $('open-achievements').onclick = openAchievements;
   $('to-transfer').onclick = transfer;
 
   let month = monthOf(current);
