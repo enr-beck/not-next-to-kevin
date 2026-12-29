@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.35] - 2026-12-29 14:37 UTC - Legal pages outside the game
+
+### Fixed
+
+- The imprint and the privacy notice now open in the browser and no longer in place of the game. ([#44](https://github.com/enr-beck/not-next-to-kevin/pull/44))
+
 ## [0.1.34] - 2026-12-29 13:59 UTC - A new address
 
 ### Added
