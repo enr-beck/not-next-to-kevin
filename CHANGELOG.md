@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.38] - 2026-12-29 17:13 UTC - Buttons as on a controller
+
+### Changed
+
+- The buttons on the cap in the intro of Soft Cap Games are now arranged as on common controllers: yellow at the top, red on the right, green at the bottom, blue on the left. ([#46](https://github.com/enr-beck/not-next-to-kevin/pull/46))
+
 ## [0.1.37] - 2026-12-29 15:32 UTC - Legal pages outside the game
 
 ### Fixed
