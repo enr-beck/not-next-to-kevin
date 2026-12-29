@@ -43,14 +43,16 @@ const marks = {
   unsolved: '',
 };
 
-/* t: texts, today: the last day that can be played, current: the day on the plan, open: opens a day */
+/* t: texts, today: the last day that can be played, current: the day on the plan, open: opens a day,
+   transfer: opens the dialog that takes the progress to another device */
 interface CalendarOptions {
   t: Texts;
   today: string;
   current: string;
   open: (day: string) => void;
+  transfer: () => void;
 }
-export function showCalendar({ t, today, current, open }: CalendarOptions) {
+export function showCalendar({ t, today, current, open, transfer }: CalendarOptions) {
   const dialog = $<HTMLDialogElement>('calendar');
   const { solved, best, longest } = statistics(today);
   const facts = [
@@ -67,7 +69,8 @@ export function showCalendar({ t, today, current, open }: CalendarOptions) {
     <div class="days" id="days"></div>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <p class="note">${t.statisticsNote}</p>
-    <form method="dialog"><button class="main">${t.closeCalendar}</button></form>`;
+    <form method="dialog"><button class="main">${t.closeCalendar}</button><button type="button" id="to-transfer">${t.transfer.title}</button></form>`;
+  $('to-transfer').onclick = transfer;
 
   let month = monthOf(current);
   const draw = () => {

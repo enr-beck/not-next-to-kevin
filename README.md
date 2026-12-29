@@ -44,7 +44,13 @@ The game starts in stationery, and the palette at the top changes the style. It 
 The game can be installed as an app and then also runs offline:
 
 - **Android and computer (Chrome, Edge):** "Install app" or "Add to Home screen" in the browser menu
-- **iPhone and iPad:** in Safari "Share", then "Add to Home Screen". The app has its own save there, the one from Safari is not carried over.
+- **iPhone and iPad:** in Safari "Share", then "Add to Home Screen". The app has its own save there. Bring the one from Safari along with a code, see below.
+
+### Taking your progress along
+
+“Take your progress along” in the calendar shows a code with everything you have played. Paste it in the same window on another device, or choose “Bring your progress” on the first visit there. After a year of puzzles the code has about 5,000 characters.
+
+If both devices have progress, nothing gets lost: for each puzzle the better result counts. Solved on its own day comes first, then fewer hints, then less time. Language, style and brightness only come along where you have not chosen them yet.
 
 ## How it works
 
@@ -95,6 +101,7 @@ npm run dev
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
 | `src/motion.ts`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
 | `src/calendar.ts`                           | Calendar and statistics                                    |
+| `src/transfer.ts`                           | The code that takes the progress to another device         |
 | `src/changelog.ts`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.ts`, `src/service-worker.ts`       | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.ts`             | The page and its interface                                 |

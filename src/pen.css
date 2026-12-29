@@ -145,8 +145,11 @@
     border-image: var(--frame-line);
     pointer-events: none;
   }
+  #plan .desk::before {
+    inset-inline: 16%;
+  }
   #plan > :not(.gap)::before {
-    inset: auto 16% 15px;
+    bottom: 15px;
     height: 8px;
     background: repeating-linear-gradient(
       -45deg,

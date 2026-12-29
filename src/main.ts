@@ -49,6 +49,7 @@ import {
   type Style,
   type StyleId,
 } from './styles.ts';
+import { merge, readCode, showTransfer, writeCode } from './transfer.ts';
 import { STEPS, TUTORIAL, lessonOf, type Tutorial } from './tutorial.ts';
 import { drawWindows, sceneOf } from './windows.ts';
 
@@ -132,6 +133,8 @@ function start(next: Puzzle, saved?: Partial<Game>) {
   puzzle = next;
   /* Older saves only know the people placed by hints. */
   game = { ...fresh(), hints: saved?.fixed?.length ?? 0, ...saved };
+  /* Saves from another device do not know the seats of a solved puzzle, see transfer.ts. */
+  if (game.won) game.seats = { ...puzzle.seats };
   undo = [];
   selected = null;
   message = '';
@@ -178,8 +181,12 @@ function updateAddress() {
 
 /* --- Introduction --- */
 
-function startTutorial() {
+function closeDialogs() {
   for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) dialog.close();
+}
+
+function startTutorial() {
+  closeDialogs();
   persist();
   start(TUTORIAL);
 }
@@ -707,15 +714,43 @@ function showRules() {
 function showWelcome() {
   $('welcome').innerHTML = `<h2 id="welcome-title">${t.title}</h2>
     ${t.tutorial.welcome.map((x) => `<p>${x}</p>`).join('')}
-    <form method="dialog"><button type="button" id="play-tutorial" class="main">${t.tutorial.play}</button><button>${t.tutorial.skip}</button></form>`;
+    <form method="dialog"><button type="button" id="play-tutorial" class="main">${t.tutorial.play}</button><button type="button" id="bring-progress">${t.transfer.bring}</button><button>${t.tutorial.skip}</button></form>`;
   $('play-tutorial').onclick = startTutorial;
+  $('bring-progress').onclick = () => openTransfer();
   $('welcome').showModal();
   save('seenRules', true);
 }
 
 const openCalendar = () => {
-  if (puzzle.day) showCalendar({ t, today, current: puzzle.day, open });
+  if (puzzle.day)
+    showCalendar({ t, today, current: puzzle.day, open, transfer: () => openTransfer() });
 };
+
+/* Takes the progress to another device, or brings it here */
+async function openTransfer(message?: string) {
+  persist();
+  const code = await writeCode();
+  closeDialogs();
+  showTransfer({ t, code, message, take: takeProgress });
+}
+
+async function takeProgress(text: string) {
+  const progress = await readCode(text);
+  if (!progress) return false;
+  /* The puzzle on the plan counts as it is now, and may be further on the other device. */
+  persist();
+  const taken = merge(progress);
+  const wanted = load('language');
+  if (isLanguage(wanted)) language = wanted;
+  t = languages[language];
+  if (taken) open(puzzle.id);
+  setTheme(load('theme'));
+  style = await loadStyle(load('style') ?? DEFAULT);
+  wear(style);
+  render();
+  await openTransfer(taken ? t.transfer.taken(taken) : t.transfer.nothing);
+  return true;
+}
 
 /* Another puzzle of any difficulty */
 function showLevels() {
@@ -999,7 +1034,7 @@ function ignoreHeldKey() {
 
 /* A link can also arrive while the game is already open. */
 window.addEventListener('hashchange', () => {
-  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) dialog.close();
+  closeDialogs();
   openLink();
 });
 wear(style);
