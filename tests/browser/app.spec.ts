@@ -1,48 +1,9 @@
 /* Installed app: starting without a network, new versions and a new day. */
 import { cp, readFile, writeFile } from 'node:fs/promises';
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { puzzleOf } from '../../src/puzzle.ts';
-
-const DIST = path.join(import.meta.dirname, '../../dist');
-const TYPES: Record<string, string> = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.png': 'image/png',
-  '.woff2': 'font/woff2',
-  '.webmanifest': 'application/manifest+json',
-};
-
-/* A server that can go offline and switch to another build */
-interface Server {
-  root: string;
-  online: boolean;
-  url: string;
-}
-const test = base.extend<{ server: Server }>({
-  server: async ({}, use) => {
-    const state: Server = { root: DIST, online: true, url: '' };
-    const server = http.createServer(async (request, response) => {
-      if (!state.online) return request.socket.destroy();
-      const name = new URL(request.url!, 'http://localhost').pathname.replace(/\/$/, '/index.html');
-      try {
-        const body = await readFile(path.join(state.root, name));
-        response.writeHead(200, { 'content-type': TYPES[path.extname(name)] ?? 'text/plain' });
-        response.end(body);
-      } catch {
-        response.writeHead(404).end();
-      }
-    });
-    await new Promise<void>((done) => server.listen(0, 'localhost', done));
-    state.url = `http://localhost:${(server.address() as AddressInfo).port}/`;
-    await use(state);
-    server.closeAllConnections();
-    server.close();
-  },
-});
+import { DIST, test } from './server.ts';
 
 const waitForWorker = (page: Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');

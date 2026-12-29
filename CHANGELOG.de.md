@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
-## [0.1.35] - 2026-12-29 04:21 UTC - In allen Stilen aufgeräumt
+## [0.1.36] - 2026-12-29 14:09 UTC - In allen Stilen aufgeräumt
 
 ### Behoben
 
@@ -13,11 +13,21 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spi
 - Auf schmalen Handys bleiben lange Berufe auf ihrer Karte, das Datum passt in eine Zeile und Knöpfe haben genug Platz.
 - Die Schatten der Tische sind nur noch so breit wie die Tische, auch im Querformat.
 
-## [0.1.34] - 2026-12-29 04:13 UTC - Erfolge
+## [0.1.35] - 2026-12-29 14:05 UTC - Erfolge
 
 ### Neu
 
 - Erfolge: zwölf kleine Auszeichnungen für Tagesrätsel, zum Beispiel „Eine Woche ohne Tipp“. Du findest sie im Kalender, und vergangene Tage zählen mit.
+
+## [0.1.34] - 2026-12-29 13:59 UTC - Eine neue Adresse
+
+### Neu
+
+- Impressum und Datenschutz sind unter „Regeln“ verlinkt.
+
+### Geändert
+
+- Das Spiel zieht um nach not-next-to-kevin.softcapgames.com. Die alte Adresse nimmt deinen Spielstand dorthin mit.
 
 ## [0.1.33] - 2026-12-29 04:06 UTC - Spielstand mitnehmen
 
