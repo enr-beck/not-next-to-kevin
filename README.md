@@ -97,12 +97,15 @@ npm run dev
 | `src/changelog.js`                          | "What's new?", made from the two changelogs                |
 | `src/pwa.js`, `src/service-worker.js`       | Installable app, offline use and updates                   |
 | `src/index.html`, `src/main.js`             | The page and its interface                                 |
+| `public/softcap-splash.js`                  | The intro of Soft Cap Games, an unchanged copy             |
 
 All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
 
 Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published.
 
 New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all styles. If the game looks different afterwards, take the pictures in `docs` again.
+
+The intro comes from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand). Change it there first and then copy it here. It stays away when a script controls the browser, so tests and pictures get to the game directly.
 
 **Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.
 
