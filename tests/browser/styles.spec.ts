@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import de from '../../src/lang/de.ts';
 import { puzzleOf } from '../../src/puzzle.ts';
 import type { Person } from '../../src/rules.ts';
+import { MOVING } from './moving.ts';
 
 const DAY = '2026-12-28';
 const { staff, seats } = puzzleOf(DAY);
@@ -26,63 +27,69 @@ const seat = async (page: Page, who: Person) => {
 };
 const kevin = (page: Page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
-for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies', 'clay'])
-  test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
-    const errors = await start(page);
-    await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
-    const before = await kevin(page);
+test.describe('with movement', () => {
+  test.use(MOVING);
+
+  for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies', 'clay'])
+    test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
+      const errors = await start(page);
+      await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
+      const before = await kevin(page);
+      await seat(page, staff[0]!);
+      await choose(page, style);
+      expect(await kevin(page)).not.toBe(before);
+      await expect(page.locator('.taken')).toHaveCount(1);
+      await expect(page.locator('#title')).toHaveAccessibleName('Nicht neben Kevin');
+
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-style', style);
+      await expect(page.locator('.taken')).toHaveCount(1);
+      const wide = () => document.documentElement.scrollWidth > innerWidth;
+      expect(await page.evaluate(wide)).toBe(false);
+
+      for (const who of staff.slice(1)) await seat(page, who);
+      await page.locator('#check').click();
+      await expect(page.locator('#confetti .lever')).toBeVisible();
+      /* The party lasts 2.8 seconds. */
+      await page.clock.fastForward(3000);
+      await expect(page.locator('#won')).toBeVisible();
+      await page.locator('#won form button').last().click();
+
+      await choose(page, 'pen');
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
+      expect(errors).toEqual([]);
+    });
+
+  test('every style blinks, and moves do not restart the snow', async ({ page }) => {
+    await start(page);
     await seat(page, staff[0]!);
-    await choose(page, style);
-    expect(await kevin(page)).not.toBe(before);
-    await expect(page.locator('.taken')).toHaveCount(1);
-    await expect(page.locator('#title')).toHaveAccessibleName('Nicht neben Kevin');
-
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-style', style);
-    await expect(page.locator('.taken')).toHaveCount(1);
-    const wide = () => document.documentElement.scrollWidth > innerWidth;
-    expect(await page.evaluate(wide)).toBe(false);
-
-    for (const who of staff.slice(1)) await seat(page, who);
-    await page.locator('#check').click();
-    await expect(page.locator('#confetti .lever')).toBeVisible();
-    await expect(page.locator('#won')).toBeVisible();
-    await page.locator('#won form button').last().click();
-
-    await choose(page, 'pen');
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
-    expect(errors).toEqual([]);
+    for (const style of [
+      'pen',
+      'classic',
+      'collage',
+      'spreadsheet',
+      'fax',
+      'stitch',
+      'seventies',
+      'clay',
+    ]) {
+      await choose(page, style);
+      const names = await page
+        .locator('.taken')
+        .evaluate((el) =>
+          el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
+        );
+      expect(names, style).toContain('blink');
+      await page
+        .locator('#windows .snow')
+        .first()
+        .evaluate((el) => (el.id = 'same'));
+      await page.locator('#tray button').first().click();
+      await page.locator('#tray button').first().click();
+      await expect(page.locator('#same')).toHaveCount(1);
+    }
   });
-
-test('every style blinks, and moves do not restart the snow', async ({ page }) => {
-  await start(page);
-  await seat(page, staff[0]!);
-  for (const style of [
-    'pen',
-    'classic',
-    'collage',
-    'spreadsheet',
-    'fax',
-    'stitch',
-    'seventies',
-    'clay',
-  ]) {
-    await choose(page, style);
-    const names = await page
-      .locator('.taken')
-      .evaluate((el) =>
-        el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
-      );
-    expect(names, style).toContain('blink');
-    await page
-      .locator('#windows .snow')
-      .first()
-      .evaluate((el) => (el.id = 'same'));
-    await page.locator('#tray button').first().click();
-    await page.locator('#tray button').first().click();
-    await expect(page.locator('#same')).toHaveCount(1);
-  }
 });
 
 test('spreadsheet: the bar shows the cell of the selected person, other styles have none', async ({
