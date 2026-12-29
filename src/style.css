@@ -905,6 +905,29 @@ textarea {
     16px/1.45 Barlow,
     sans-serif;
 }
+#transfer textarea {
+  margin-block: 10px 4px;
+  /* A code has no spaces. */
+  word-break: break-all;
+}
+#transfer textarea + button {
+  width: 100%;
+  margin-bottom: 14px;
+}
+#transfer ::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+#transfer #take-code {
+  margin-bottom: 0;
+}
+#transfer h2:focus-visible {
+  outline: none;
+}
+#transfer-status:not(:empty) {
+  margin-top: 12px;
+  font-weight: 600;
+}
 
 @media (max-width: 859px) {
   #open-changelog span {

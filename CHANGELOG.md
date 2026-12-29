@@ -4,6 +4,13 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.32] - 2026-12-29 04:06 UTC - Take your progress along
+
+### Added
+
+- A code takes your progress to another device, or from the browser to the app on the home screen of an iPhone. You find it in the calendar, and on the first visit in the welcome. ([#40](https://github.com/enr-beck/not-next-to-kevin/pull/40))
+- If you have already played on both devices, the better result counts for each puzzle. ([#40](https://github.com/enr-beck/not-next-to-kevin/pull/40))
+
 ## [0.1.31] - 2026-12-29 03:22 UTC - More to say
 
 ### Added

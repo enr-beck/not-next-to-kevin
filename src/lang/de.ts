@@ -251,6 +251,20 @@ const de = {
     after:
       'In den richtigen Rätseln sind es mehr Personen. Kommst du nicht weiter, hilft ein Tipp. Mittwochs und sonntags bleibt genau ein Wunsch offen, das steht dann über den Wünschen.',
   },
+  transfer: {
+    title: 'Spielstand mitnehmen',
+    /* In the welcome, where there is nothing to take along yet */
+    bring: 'Spielstand übernehmen',
+    give: 'Kopiere diesen Code und füge ihn auf dem anderen Gerät ein. Dort findest du dieses Fenster im Kalender. Auch die App auf dem Home-Bildschirm eines iPhones hat ihren eigenen Spielstand.',
+    code: 'Dein Code',
+    copy: 'Code kopieren',
+    take: 'Hast du einen Code von einem anderen Gerät? Füge ihn hier ein. Bei jedem Rätsel zählt der bessere Stand.',
+    paste: 'Code einfügen',
+    accept: 'Übernehmen',
+    wrong: 'Dieser Code ist falsch oder nicht vollständig. Kopiere ihn noch einmal ganz.',
+    taken: (n: number) => `${n} Rätsel übernommen.`,
+    nothing: 'Hier fehlt nichts aus diesem Code.',
+  },
   toToday: 'Zum Tagesrätsel',
   newVersion: 'Es gibt eine neue Version.',
   reload: 'Neu laden',
