@@ -146,7 +146,7 @@
     pointer-events: none;
   }
   #plan .desk::before {
-    inset-inline: 16%;
+    --reach: 0.5;
   }
   #plan > :not(.gap)::before {
     bottom: 15px;
@@ -193,6 +193,14 @@
 
   /* --- Below and beside the plan --- */
 
+  /* Dark hair and clothes would vanish on the dark page. */
+  #tray button:not(.selected),
+  .team {
+    background: light-dark(transparent, #4460b8);
+  }
+  #tray {
+    column-gap: 3px;
+  }
   #tray span {
     font: 16px/18px var(--display);
   }
@@ -210,7 +218,7 @@
   }
   #tools #check,
   dialog button.main.main {
-    background: light-dark(#a6f07a, #2f7a3a);
+    background: light-dark(#a6f07a, #2c7437);
     color: var(--ink);
   }
   #task.open {
@@ -226,7 +234,7 @@
   #wishes li {
     --note: light-dark(#fff389, #e6d65c);
     --ink: #1b2a6e;
-    --soft: #34437f;
+    --soft: #2c3a74;
     --accent: light-dark(#9c0b23, #7a081a);
     background: linear-gradient(#0000000f, transparent 22%), var(--note);
     color: var(--ink);
@@ -289,14 +297,11 @@
     border-color: light-dark(#1c2f86, #8fa3e6);
     border-radius: 2px;
   }
-  .team {
-    background: none;
-  }
   /* These faces are tiny, so the lines shrink with them. */
   .team path {
     vector-effect: none;
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border: 0 solid transparent;
     border-image: var(--frame-line);
     border-radius: 0;
@@ -313,7 +318,7 @@
     background: none;
   }
   .days button.solved {
-    background: light-dark(#a6f07a, #2f7a3a);
+    background: light-dark(#a6f07a, #2c7437);
     color: var(--ink);
   }
   #update {
@@ -324,6 +329,9 @@
 @media (max-width: 480px) {
   [data-style='pen'] #title {
     font-size: 27px;
+  }
+  [data-style='pen'] #day b {
+    font-size: 21px;
   }
   [data-style='pen'] #plan span {
     font-size: 15px;

@@ -254,7 +254,7 @@
   .themes span {
     border: 1px solid var(--soft);
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border-radius: 3px;
     outline: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent);
     outline-offset: -4px;
@@ -275,6 +275,9 @@
     svg {
       --stitch: 2.6px;
     }
+  }
+  [data-style='stitch'] #day b {
+    font-size: 17px;
   }
   [data-style='stitch'] #plan span {
     font-size: 14px;

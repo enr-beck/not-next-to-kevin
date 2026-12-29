@@ -287,6 +287,12 @@ nav button {
   background: #ffd45c88;
   box-shadow: inset 0 0 0 3px #ffd45c;
 }
+/* White would not be readable on the yellow. */
+#plan .desk.selected span {
+  background: #ffd45c;
+  color: #2a1c10;
+  border-radius: 0 0 8px 8px;
+}
 .desk.fixed span {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -404,6 +410,8 @@ dialog button.main {
 .face b {
   font: 700 20px/1.1 var(--display);
   margin-inline-end: 8px;
+  /* A long job moves below the name instead of out of the card. */
+  display: inline-block;
 }
 .face span {
   color: var(--soft);
@@ -509,6 +517,9 @@ dialog li {
 dialog p + p {
   margin-top: 8px;
 }
+dialog h2:focus {
+  outline: none;
+}
 dialog h2 {
   margin-bottom: 8px;
 }
@@ -532,6 +543,8 @@ dl {
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: space-between;
+  /* The numbers stay in line when a label needs two lines. */
+  align-items: end;
   gap: 10px;
   padding-block: 14px;
 }
@@ -777,6 +790,85 @@ dd {
 #changelog .month {
   margin: 8px -8px -8px;
 }
+/* Only the list scrolls, so that the button below stays in view. */
+#achievements {
+  overflow: hidden;
+}
+#achievements[open] {
+  display: flex;
+  flex-direction: column;
+}
+#awards {
+  --card: var(--paper);
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Fonts with a single weight stay as they are. */
+  font-synthesis-weight: none;
+}
+#awards li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--card);
+}
+#awards li > svg {
+  flex: none;
+  width: 56px;
+}
+/* Only the face fades, the text stays easy to read. */
+#awards li:not(.earned) > svg {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+#awards h3 {
+  margin: 0;
+  font: 700 20px/1.15 var(--display);
+}
+#awards p + p {
+  margin-top: 2px;
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.earned .state {
+  color: light-dark(#1c6b3c, #a4ecb9);
+}
+.state svg {
+  width: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+dialog #awarded {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin-top: 14px;
+  padding-block: 9px;
+  text-align: start;
+}
+#awarded span {
+  font-size: 14px;
+  color: var(--soft);
+}
+#awarded b {
+  /* Fonts with a single weight stay as they are. */
+  font-synthesis-weight: none;
+  font: 700 20px/1.15 var(--display);
+}
 /* Each sample keeps the look of its own style, whichever is chosen. */
 .samples {
   display: grid;
@@ -980,6 +1072,14 @@ textarea {
   }
   .samples b {
     font-size: 13px;
+  }
+  /* So that weekday and date fit in one line, and a long hint button leaves room for the last one */
+  #day #open-calendar {
+    gap: 6px;
+    padding-inline: 2px;
+  }
+  #tools button {
+    padding-inline: 8px;
   }
   nav {
     flex: none;

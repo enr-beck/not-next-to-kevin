@@ -168,6 +168,53 @@ const de = {
   statisticsNote:
     'Die Bestzeit zählt nur ohne Tipps, die Serie nur Rätsel, die am selben Tag gelöst wurden.',
   closeCalendar: 'Schließen',
+  achievements: {
+    title: 'Erfolge',
+    button: (n: number, all: number) => `Erfolge: ${n} von ${all}`,
+    count: (n: number, all: number) => `${n} von ${all} geschafft.`,
+    note: 'Es zählen nur Tagesrätsel, auch solche aus vergangenen Tagen.',
+    done: 'Geschafft',
+    progress: (n: number, need: number) => `${n} von ${need}`,
+    awarded: (n: number) => (n === 1 ? 'Neuer Erfolg' : `${n} neue Erfolge`),
+    list: {
+      first: { title: 'Erster Arbeitstag', text: 'Löse ein Tagesrätsel.' },
+      regular: { title: 'Gehört zum Inventar', text: 'Löse 25 Tagesrätsel.' },
+      hundred: { title: 'Reif für den Vorruhestand', text: 'Löse 100 Tagesrätsel.' },
+      streak: {
+        title: 'Nie krank',
+        text: 'Löse sieben Tage in Folge das Rätsel des Tages.',
+      },
+      noHints: {
+        title: 'Eine Woche ohne Tipp',
+        text: 'Löse die Rätsel von sieben Tagen in Folge ohne Tipp.',
+      },
+      firstTry: {
+        title: 'Stimmt auf Anhieb',
+        text: 'Löse zehn Tagesrätsel gleich beim ersten Prüfen.',
+      },
+      fast: {
+        title: 'Zwischen zwei Terminen',
+        text: 'Löse ein Tagesrätsel ohne Tipp in weniger als drei Minuten.',
+      },
+      saturday: { title: 'Wochenenddienst', text: 'Löse ein Samstagsrätsel ohne Tipp.' },
+      open: {
+        title: 'Irgendwer schmollt immer',
+        text: 'Löse fünf Tagesrätsel, in denen ein Wunsch offen bleibt.',
+      },
+      nearlyAlone: {
+        title: 'Kevin saß fast allein',
+        text: 'Löse ein Tagesrätsel, in dem nur eine Person neben Kevin sitzt.',
+      },
+      crowd: {
+        title: 'Alle neben Kevin',
+        text: 'Löse ein Tagesrätsel, in dem mindestens drei Personen neben Kevin sitzen.',
+      },
+      everyone: {
+        title: 'Die ganze Belegschaft',
+        text: 'Gib in gelösten Tagesrätseln 20 verschiedenen Personen einen Tisch.',
+      },
+    },
+  },
   free: 'Freies Spiel',
   levels: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer', open: 'Ein Wunsch offen' },
   freeNote:

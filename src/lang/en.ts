@@ -166,6 +166,53 @@ const en: Texts = {
   statisticsNote:
     'The best time only counts without hints, the streak only puzzles solved on their own day.',
   closeCalendar: 'Close',
+  achievements: {
+    title: 'Achievements',
+    button: (n, all) => `Achievements: ${n} of ${all}`,
+    count: (n, all) => `${n} of ${all} earned.`,
+    note: 'Only daily puzzles count, including those of past days.',
+    done: 'Earned',
+    progress: (n, need) => `${n} of ${need}`,
+    awarded: (n) => (n === 1 ? 'New achievement' : `${n} new achievements`),
+    list: {
+      first: { title: 'First day at work', text: 'Solve a daily puzzle.' },
+      regular: { title: 'Part of the furniture', text: 'Solve 25 daily puzzles.' },
+      hundred: { title: 'Ready for early retirement', text: 'Solve 100 daily puzzles.' },
+      streak: {
+        title: 'Never off sick',
+        text: 'Solve the puzzle on its own day, seven days in a row.',
+      },
+      noHints: {
+        title: 'A week without a hint',
+        text: 'Solve the puzzles of seven days in a row without a hint.',
+      },
+      firstTry: {
+        title: 'Right first time',
+        text: 'Solve ten daily puzzles with the very first check.',
+      },
+      fast: {
+        title: 'Between two meetings',
+        text: 'Solve a daily puzzle without a hint in less than three minutes.',
+      },
+      saturday: { title: 'Weekend shift', text: 'Solve a Saturday puzzle without a hint.' },
+      open: {
+        title: 'Somebody always sulks',
+        text: 'Solve five daily puzzles in which one wish stays open.',
+      },
+      nearlyAlone: {
+        title: 'Kevin sat almost alone',
+        text: 'Solve a daily puzzle in which only one person sits next to Kevin.',
+      },
+      crowd: {
+        title: 'Everyone next to Kevin',
+        text: 'Solve a daily puzzle in which at least three people sit next to Kevin.',
+      },
+      everyone: {
+        title: 'The entire staff',
+        text: 'Give 20 different people a desk in solved daily puzzles.',
+      },
+    },
+  },
   free: 'Free play',
   levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', open: 'One wish open' },
   freeNote:

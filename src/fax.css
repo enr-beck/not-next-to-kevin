@@ -160,7 +160,7 @@
     border-radius: 0;
   }
   #plan .desk::before {
-    inset-inline: 14%;
+    --reach: 0.52;
   }
   #plan > :not(.gap)::before {
     bottom: 15px;
@@ -375,7 +375,7 @@
   .days button {
     border-radius: 0;
   }
-  #versions details {
+  :is(#versions details, #awards li) {
     border: 1.5px solid var(--ink);
     border-radius: 0;
   }
@@ -452,6 +452,9 @@
   [data-style='fax'] .sender {
     font-size: 11px;
     line-height: 17px;
+  }
+  [data-style='fax'] .samples b {
+    font-size: 12px;
   }
   [data-style='fax'] #plan span {
     font-size: 13px;
