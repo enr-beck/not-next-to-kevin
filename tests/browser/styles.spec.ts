@@ -1,36 +1,37 @@
 /* The art styles: they change how the game looks, and nothing else. */
-import { expect, test } from '@playwright/test';
-import de from '../../src/lang/de.js';
-import { puzzleOf } from '../../src/puzzle.js';
+import { expect, test, type Page } from '@playwright/test';
+import de from '../../src/lang/de.ts';
+import { puzzleOf } from '../../src/puzzle.ts';
+import type { Person } from '../../src/rules.ts';
 
 const DAY = '2026-12-28';
 const { staff, seats } = puzzleOf(DAY);
 
-const start = async (page) => {
-  const errors = [];
+const start = async (page: Page) => {
+  const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date(`${DAY}T10:00:00`) });
   await page.goto('/');
   await page.locator('#welcome button').last().click();
   return errors;
 };
-const choose = async (page, style) => {
+const choose = async (page: Page, style: string) => {
   await page.locator('#open-styles').click();
   await page.locator(`[data-style-id="${style}"]`).click();
   await expect(page.locator('html')).toHaveAttribute('data-style', style);
 };
-const seat = async (page, who) => {
+const seat = async (page: Page, who: Person) => {
   await page.locator(`#tray [data-who="${who}"]`).click();
   await page.locator(`[data-cell="${seats[who]}"]`).click();
 };
-const kevin = (page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
+const kevin = (page: Page) => page.locator('#wishes [data-who="kevin"] svg').innerHTML();
 
 for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seventies', 'clay'])
   test(`${style}: keeps the game, stays after a reload and can be solved`, async ({ page }) => {
     const errors = await start(page);
     await expect(page.locator('html')).toHaveAttribute('data-style', 'pen');
     const before = await kevin(page);
-    await seat(page, staff[0]);
+    await seat(page, staff[0]!);
     await choose(page, style);
     expect(await kevin(page)).not.toBe(before);
     await expect(page.locator('.taken')).toHaveCount(1);
@@ -56,7 +57,7 @@ for (const style of ['classic', 'collage', 'spreadsheet', 'fax', 'stitch', 'seve
 
 test('every style blinks, and moves do not restart the snow', async ({ page }) => {
   await start(page);
-  await seat(page, staff[0]);
+  await seat(page, staff[0]!);
   for (const style of [
     'pen',
     'classic',
@@ -70,7 +71,9 @@ test('every style blinks, and moves do not restart the snow', async ({ page }) =
     await choose(page, style);
     const names = await page
       .locator('.taken')
-      .evaluate((el) => el.getAnimations({ subtree: true }).map((a) => a.animationName));
+      .evaluate((el) =>
+        el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
+      );
     expect(names, style).toContain('blink');
     await page
       .locator('#windows .snow')
@@ -99,22 +102,28 @@ test('spreadsheet: the bar shows the cell of the selected person, other styles h
   await expect(cell).toHaveText('#NV');
   await page.locator(`[data-cell="${seats.kevin}"]`).click();
   await page.locator(`[data-cell="${seats.kevin}"]`).click();
-  const [column, row] = ['ABCDEF'[seats.kevin % cols], Math.floor(seats.kevin / cols) + 1];
+  const [column, row] = [
+    'ABCDEF'[seats.kevin! % cols]!,
+    Math.floor(seats.kevin! / cols) + 1,
+  ] as const;
   await expect(cell).toHaveText(`${column}${row}`);
   await expect(formula).toHaveText('=PLATZ("Kevin")');
   await expect(page.locator('.letters .on')).toHaveText(column);
   await expect(page.locator('.numbers .on')).toHaveText(`${row}`);
   /* Letters and numbers stand exactly above and beside the cell. */
-  const box = (selector) => page.locator(selector).boundingBox();
-  const [desk, letter, number] = await Promise.all(
-    [`[data-cell="${seats.kevin}"]`, '.letters .on', '.numbers .on'].map(box),
-  );
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+  const [desk, letter, number] = await Promise.all([
+    box(`[data-cell="${seats.kevin}"]`),
+    box('.letters .on'),
+    box('.numbers .on'),
+  ]);
   expect(Math.abs(desk.x - letter.x)).toBeLessThan(2);
   expect(Math.abs(desk.y - number.y)).toBeLessThan(2);
 });
 
 /* What stands on what: [where, colour of the text, colour behind it] */
-const TEXTS = {
+type Text = [selector: string, front: string, back: string];
+const TEXTS: Record<string, Record<string, Text>> = {
   spreadsheet: {
     cells: ['#plan', 'var(--ink)', 'var(--cells)'],
     band: ['#plan', 'var(--ink)', 'var(--band)'],
@@ -149,8 +158,8 @@ const TEXTS = {
       [1, 2, 3, 4].flatMap((n) => {
         const card = `#wishes li:nth-child(${n})`;
         return [
-          [`jokes on card ${n}`, [card, 'var(--soft)', 'var(--paper)']],
-          [`names on card ${n}`, [card, 'var(--accent)', 'var(--paper)']],
+          [`jokes on card ${n}`, [card, 'var(--soft)', 'var(--paper)']] as const,
+          [`names on card ${n}`, [card, 'var(--accent)', 'var(--paper)']] as const,
         ];
       }),
     ),
@@ -159,8 +168,8 @@ const TEXTS = {
   },
 };
 for (const [style, colorScheme] of Object.keys(TEXTS).flatMap((style) => [
-  [style, 'light'],
-  [style, 'dark'],
+  [style, 'light'] as const,
+  [style, 'dark'] as const,
 ]))
   test(`${style}: all text is readable on every weekday, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
@@ -169,9 +178,9 @@ for (const [style, colorScheme] of Object.keys(TEXTS).flatMap((style) => [
     for (let day = 0; day < 7; day++) {
       const contrasts = await page.evaluate(
         ([day, texts]) => {
-          document.documentElement.dataset.weekday = day;
-          const canvas = document.createElement('canvas').getContext('2d');
-          const luminance = (el, color) => {
+          document.documentElement.dataset.weekday = String(day);
+          const canvas = document.createElement('canvas').getContext('2d')!;
+          const luminance = (el: Element, color: string) => {
             const probe = el.appendChild(document.createElement('i'));
             probe.style.cssText = `color: ${color} !important; transition: none`;
             canvas.fillStyle = getComputedStyle(probe).color;
@@ -180,14 +189,14 @@ for (const [style, colorScheme] of Object.keys(TEXTS).flatMap((style) => [
             const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
               .map((v) => v / 255)
               .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
           };
-          const contrast = (selector, front, back) => {
-            const el = document.querySelector(selector);
-            const [a, b] = [front, back].map((color) => luminance(el, color));
+          const contrast = (selector: string, front: string, back: string) => {
+            const el = document.querySelector(selector)!;
+            const [a, b] = [luminance(el, front), luminance(el, back)];
             return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           };
-          const label = document.querySelector('#wishes label span');
+          const label = document.querySelector('#wishes label span')!;
           label.innerHTML = '<b>Kevin</b> <b>Gisela</b>';
           const names = [...label.children].map((b) =>
             contrast('#wishes li', getComputedStyle(b).color, 'var(--paper)'),
@@ -195,7 +204,7 @@ for (const [style, colorScheme] of Object.keys(TEXTS).flatMap((style) => [
           const others = Object.entries(texts).map(([what, text]) => [what, contrast(...text)]);
           return { names: Math.min(...names), ...Object.fromEntries(others) };
         },
-        [day, TEXTS[style]],
+        [day, TEXTS[style]!] as const,
       );
       for (const [what, contrast] of Object.entries(contrasts))
         expect(contrast, `${what} on weekday ${day}`).toBeGreaterThanOrEqual(4.5);
@@ -229,14 +238,14 @@ test('fax: ticked wishes get a stamp, and the line on top counts who has a desk'
   await expect.poll(stamp).toEqual({ text: true, visible: true });
 });
 
-for (const colorScheme of ['light', 'dark'])
+for (const colorScheme of ['light', 'dark'] as const)
   test(`fax: the text is readable, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await start(page);
     await choose(page, 'fax');
     const contrasts = await page.evaluate(() => {
-      const canvas = document.createElement('canvas').getContext('2d');
-      const luminance = (el, name) => {
+      const canvas = document.createElement('canvas').getContext('2d')!;
+      const luminance = (el: Element, name: string) => {
         const probe = el.appendChild(document.createElement('i'));
         probe.style.cssText = `color: var(${name}) !important; transition: none`;
         canvas.fillStyle = getComputedStyle(probe).color;
@@ -245,12 +254,12 @@ for (const colorScheme of ['light', 'dark'])
         const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
           .map((v) => v / 255)
           .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
       };
       return ['#plan', '#wishes', '#styles'].flatMap((selector) =>
         ['--ink', '--soft'].map((name) => {
-          const el = document.querySelector(selector);
-          const [a, b] = [name, '--paper'].map((color) => luminance(el, color));
+          const el = document.querySelector(selector)!;
+          const [a, b] = [luminance(el, name), luminance(el, '--paper')];
           return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
         }),
       );
@@ -302,8 +311,10 @@ test('light and dark follow the device until one is chosen', async ({ page }) =>
       return color === 'rgb(255, 255, 255)' ? 'light' : 'dark';
     });
   const colors = () =>
-    page.locator('meta[name=theme-color]').evaluateAll((all) => all.map((meta) => meta.content));
-  const switchTo = (name) => page.getByRole('radio', { name }).check({ force: true });
+    page
+      .locator('meta[name=theme-color]')
+      .evaluateAll((all: HTMLMetaElement[]) => all.map((meta) => meta.content));
+  const switchTo = (name: string) => page.getByRole('radio', { name }).check({ force: true });
   expect(await scheme()).toBe('dark');
 
   await page.locator('#open-styles').click();

@@ -1,18 +1,19 @@
-import { expect, test } from '@playwright/test';
-import { nextStep } from '../../src/hints.js';
-import { freePuzzle, puzzleOf } from '../../src/puzzle.js';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { nextStep } from '../../src/hints.ts';
+import { freePuzzle, puzzleOf, type BasicPuzzle } from '../../src/puzzle.ts';
+import type { Person } from '../../src/rules.ts';
 
-const start = async (page, day) => {
-  const errors = [];
+const start = async (page: Page, day: string) => {
+  const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date(`${day}T10:00:00`) });
   await page.goto('/');
   await page.locator('#welcome button').last().click();
   return errors;
 };
-const tray = (page, who) => page.locator(`#tray [data-who="${who}"]`);
-const cell = (page, n) => page.locator(`[data-cell="${n}"]`);
-const solve = async (page, puzzle) => {
+const tray = (page: Page, who: Person) => page.locator(`#tray [data-who="${who}"]`);
+const cell = (page: Page, n: number | undefined) => page.locator(`[data-cell="${n}"]`);
+const solve = async (page: Page, puzzle: Pick<BasicPuzzle, 'staff' | 'seats'>) => {
   for (const who of puzzle.staff) {
     await tray(page, who).click();
     await cell(page, puzzle.seats[who]).click();
@@ -39,7 +40,7 @@ for (const day of ['2026-12-28', '2027-01-02', '2027-01-03'])
 for (const [day, rows] of [
   ['2027-01-01', 3],
   ['2027-01-02', 4],
-])
+] as const)
   test(`the room of ${day} fits on the screen`, async ({ page }) => {
     const errors = await start(page, day);
     const puzzle = puzzleOf(day);
@@ -47,13 +48,13 @@ for (const [day, rows] of [
     expect(cells.length / cols).toBe(rows);
     const meeting = page.locator('#plan .meeting');
     await expect(meeting).toHaveCount(1);
-    const box = await meeting.boundingBox();
-    const desk = await page.locator('.desk').first().boundingBox();
+    const box = (await meeting.boundingBox())!;
+    const desk = (await page.locator('.desk').first().boundingBox())!;
     expect(box.width).toBeCloseTo(2 * desk.width, 0);
     /* Each desk is where the puzzle thinks it is. */
-    const plan = await page.locator('#plan').boundingBox();
+    const plan = (await page.locator('#plan').boundingBox())!;
     for (const seat of Object.values(puzzle.seats)) {
-      const { x, y, width, height } = await cell(page, seat).boundingBox();
+      const { x, y, width, height } = (await cell(page, seat).boundingBox())!;
       expect(Math.floor((x + width / 2 - plan.x) / width)).toBe(seat % cols);
       expect(Math.floor((y + height / 2 - plan.y) / height)).toBe(Math.floor(seat / cols));
     }
@@ -66,7 +67,7 @@ for (const [day, rows] of [
 test('a wrong plan shows the unhappy wishes, swapping two people fixes it', async ({ page }) => {
   await start(page, '2026-12-28');
   const puzzle = puzzleOf('2026-12-28');
-  const [a, b] = puzzle.staff;
+  const [a, b] = puzzle.staff as [Person, Person];
   const swapped = { ...puzzle.seats, [a]: puzzle.seats[b], [b]: puzzle.seats[a] };
   await solve(page, { ...puzzle, seats: swapped });
   await page.locator('#check').click();
@@ -80,8 +81,8 @@ test('a wrong plan shows the unhappy wishes, swapping two people fixes it', asyn
 
 test('belongings move with their owner, and all empty desks look the same', async ({ page }) => {
   await start(page, '2026-12-28');
-  const who = puzzleOf('2026-12-28').staff[0];
-  const drawing = (el) => el.locator('svg').last().innerHTML();
+  const who = puzzleOf('2026-12-28').staff[0]!;
+  const drawing = (el: Locator) => el.locator('svg').last().innerHTML();
   const desks = page.locator('.desk');
   const [first, second] = [desks.nth(0), desks.nth(1)];
   const empty = await drawing(first);
@@ -99,9 +100,9 @@ test('belongings move with their owner, and all empty desks look the same', asyn
 test('undo, clear and hints', async ({ page }) => {
   await start(page, '2027-01-02');
   const puzzle = puzzleOf('2027-01-02');
-  const who = puzzle.staff[0];
+  const who = puzzle.staff[0]!;
   await tray(page, who).click();
-  await cell(page, puzzle.seats[puzzle.staff[1]]).click();
+  await cell(page, puzzle.seats[puzzle.staff[1]!]).click();
   await expect(tray(page, who)).toHaveCount(0);
   await page.locator('#undo').click();
   await expect(tray(page, who)).toHaveCount(1);
@@ -137,7 +138,7 @@ test('undo, clear and hints', async ({ page }) => {
 test('a hint is over when the player finds the answer', async ({ page }) => {
   await start(page, '2026-12-28');
   const puzzle = puzzleOf('2026-12-28');
-  const { who } = nextStep(puzzle, []);
+  const who = nextStep(puzzle, [])!.who!;
   await page.locator('#hint').click();
   await expect(page.locator('#status')).toContainText('Schau dir');
   await tray(page, who).click();
@@ -159,20 +160,20 @@ test('on a day with an open wish the first hint is about that wish', async ({ pa
 test('drag someone to a desk and back off the plan', async ({ page }) => {
   await start(page, '2026-12-28');
   const puzzle = puzzleOf('2026-12-28');
-  const who = puzzle.staff[2];
+  const who = puzzle.staff[2]!;
   const target = cell(page, puzzle.seats[who]);
-  const move = async (from, x, y) => {
-    const box = await from.boundingBox();
+  const move = async (from: Locator, x: number, y: number) => {
+    const box = (await from.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(x, y, { steps: 5 });
     await page.mouse.up();
   };
-  const box = await target.boundingBox();
+  const box = (await target.boundingBox())!;
   await move(tray(page, who), box.x + box.width / 2, box.y + box.height / 2);
   await expect(target).toHaveClass(/taken/);
   await expect(page.locator('#ghost')).toHaveCount(0);
-  const status = await page.locator('#status').boundingBox();
+  const status = (await page.locator('#status').boundingBox())!;
   await move(target, status.x + 20, status.y + 10);
   await expect(tray(page, who)).toHaveCount(1);
 });
@@ -202,7 +203,7 @@ test('language, other days, ticks, and nothing is wider than the screen', async 
   await expect(page.locator('[data-wish="0"]')).toBeChecked();
   const tops = await page
     .locator('#tray button')
-    .evaluateAll((all) => new Set(all.map((b) => b.offsetTop)).size);
+    .evaluateAll((all: HTMLElement[]) => new Set(all.map((b) => b.offsetTop)).size);
   expect(tops, 'the tray is one row').toBe(1);
   const wider = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(wider).toBe(false);
@@ -211,7 +212,7 @@ test('language, other days, ticks, and nothing is wider than the screen', async 
 test('the calendar shows solved and open days, statistics, and opens a day', async ({ page }) => {
   const errors = await start(page, '2027-01-02');
   const puzzle = puzzleOf('2027-01-02');
-  const day = (date) => page.locator(`[data-day="${date}"]`);
+  const day = (date: string) => page.locator(`[data-day="${date}"]`);
   const facts = page.locator('#calendar dd');
   await page.locator('#open-calendar').click();
   await expect(page.locator('#month')).toHaveText('Januar 2027');
@@ -251,7 +252,7 @@ test('free play goes on after the daily puzzle and stays out of the calendar', a
   await solve(page, puzzleOf('2026-12-28'));
   await page.locator('#check').click();
   await page.locator('#play-on').click();
-  const level = (name) => page.locator(`[data-level="${name}"]`);
+  const level = (name: string) => page.locator(`[data-level="${name}"]`);
   await expect(level('hard')).toContainText('9 Personen');
   const wider = await page.locator('#free').evaluate((d) => d.scrollWidth > d.clientWidth);
   expect(wider).toBe(false);
@@ -262,7 +263,7 @@ test('free play goes on after the daily puzzle and stays out of the calendar', a
 
   /* A started puzzle survives a reload. */
   const first = freePuzzle('easy', 1);
-  const [who] = first.staff;
+  const who = first.staff[0]!;
   await tray(page, who).click();
   await cell(page, first.seats[who]).click();
   await page.reload();
@@ -310,9 +311,9 @@ test.describe('shared link', () => {
   test('the copied result leads to the same puzzle', async ({ page, browser, baseURL }) => {
     /* Links are only shared from https, so serve the build under such an address. */
     const home = 'https://kevin.test/game/';
-    const visit = async (visitor, address, time) => {
+    const visit = async (visitor: Page, address: string, time: string) => {
       await visitor.route(`${home}**`, async (route) => {
-        const url = route.request().url().replace(home, baseURL);
+        const url = route.request().url().replace(home, baseURL!);
         await route.fulfill({ response: await route.fetch({ url }) });
       });
       await visitor.clock.install({ time: new Date(time) });
@@ -322,7 +323,7 @@ test.describe('shared link', () => {
     await visit(page, `${home}?from=chat`, '2026-12-28T10:00:00');
     await solve(page, puzzleOf('2026-12-28'));
     await page.locator('#check').click();
-    const link = (await page.locator('#result').inputValue()).split('\n').at(-1);
+    const link = (await page.locator('#result').inputValue()).split('\n').at(-1)!;
     expect(link).toBe(`${home}#2026-12-28`);
 
     await page.locator('#play-on').click();
@@ -343,7 +344,7 @@ test.describe('shared link', () => {
   test('the address follows the day, and a link works in an open game', async ({ page }) => {
     const errors = await start(page, '2026-12-28');
     const weekday = page.locator('#weekday');
-    const follow = (hash) => page.evaluate((h) => (location.hash = h), hash);
+    const follow = (hash: string) => page.evaluate((h) => (location.hash = h), hash);
     await expect(page).toHaveURL('/');
     await page.locator('#previous').click();
     await expect(page).toHaveURL('/#2026-12-27');

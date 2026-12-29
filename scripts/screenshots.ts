@@ -1,15 +1,17 @@
 /* Takes the pictures for the README: npm run screenshots. Needs the browser of Playwright. */
 import { readFileSync } from 'node:fs';
-import { chromium } from '@playwright/test';
+import { chromium, type Page, type ViewportSize } from '@playwright/test';
 import { preview } from 'vite';
-import { addDays, puzzleOf } from '../src/puzzle.js';
-import { parseChangelog } from '../src/changelog.js';
-import en from '../src/lang/en.js';
+import { addDays, puzzleOf } from '../src/puzzle.ts';
+import { parseChangelog } from '../src/changelog.ts';
+import en from '../src/lang/en.ts';
+import type { Seats } from '../src/rules.ts';
+import type { Game } from '../src/store.ts';
 
 /* A past day, so that no picture gives away a puzzle that is still to come. */
 const DAY = '2026-12-18';
 /* So that no picture points out unread versions */
-const NEWEST = parseChangelog(readFileSync('CHANGELOG.md', 'utf8'))[0].version;
+const NEWEST = parseChangelog(readFileSync('CHANGELOG.md', 'utf8'))[0]!.version;
 const DESKTOP = { width: 1160, height: 800 };
 const PHONE = { width: 390, height: 780 };
 
@@ -19,10 +21,16 @@ const server = await preview({ preview: { port: 4175, strictPort: true }, logLev
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 
 /* The saves of a player: `seated` people already have a desk, and the days before are solved. */
-function saves(seated, style) {
-  const game = (seats, won) => ({ seats, won, onTime: won, seconds: 200, results: [] });
+function saves(seated: number, style?: string) {
+  const game = (seats: Seats, won: boolean): Partial<Game> => ({
+    seats,
+    won,
+    onTime: won,
+    seconds: 200,
+    results: [],
+  });
   const seats = Object.fromEntries(puzzle.staff.slice(0, seated).map((p) => [p, puzzle.seats[p]]));
-  const days = { [DAY]: game(seats, false) };
+  const days: Record<string, Partial<Game>> = { [DAY]: game(seats, false) };
   for (let n = 1; n < 18; n++)
     if (n !== 6 && n !== 13)
       days[addDays(DAY, -n)] = { ...game({}, true), seconds: 180 + ((n * 67) % 240) };
@@ -35,7 +43,17 @@ function saves(seated, style) {
   };
 }
 
-async function shoot(file, { viewport, seated = 3, style, dark, act, part }) {
+interface Shot {
+  viewport: ViewportSize;
+  seated?: number;
+  style?: string;
+  dark?: boolean;
+  /* What happens before the picture is taken */
+  act?: (page: Page) => Promise<void>;
+  /* Selector of the only element to show */
+  part?: string;
+}
+async function shoot(file: string, { viewport, seated = 3, style, dark, act, part }: Shot) {
   const page = await browser.newPage({
     viewport,
     deviceScaleFactor: 2,
@@ -59,7 +77,7 @@ async function shoot(file, { viewport, seated = 3, style, dark, act, part }) {
   await page.close();
 }
 
-const solve = async (page) => {
+const solve = async (page: Page) => {
   await page.locator('#check').click();
   await page.locator('#won form button').last().click();
 };

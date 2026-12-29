@@ -1,7 +1,22 @@
 /* The style "seventies": printed with a few inks and a coarse screen, and nothing lines up exactly. */
 import '@fontsource/caprasimo/latin-400.css';
 import './seventies.css';
-import { hsl, line, redrawer } from './redraw.js';
+import {
+  hsl,
+  line,
+  redrawer,
+  type Color,
+  type Drawing,
+  type Part,
+  type Shape,
+  type Stroked,
+} from './redraw.ts';
+
+type Rgb = Omit<Color, 'a'>;
+interface Ink {
+  ink: string;
+  from: Rgb[];
+}
 
 const OUTLINE = '#3b1d10';
 /* Around things that are dark themselves, otherwise they would get lost on a dark carpet. */
@@ -9,7 +24,7 @@ const RIM = '#a8714a';
 const PAPER = '#fdf0d3';
 const WOOD = '#c98240';
 /* The inks, each with the colours of the drawings it replaces */
-const INKS = [
+const INKS: Ink[] = [
   [PAPER, '#ffffff', '#eef1f3', '#f3efe6', '#cfe9ea'],
   ['#ecd9ae', '#dfe3e6', '#e8dcc4', '#d9d5cf'],
   ['#bfa983', '#bcc4ca', '#9aa3ad', '#a9a29a'],
@@ -35,36 +50,36 @@ const INKS = [
   ['#5a9d94', '#7cc4d8', '#6bb7c4', '#6cb0c8'],
   ['#28706e', '#2f6fae', '#4668a8', '#3f8fd0', '#5b8def', '#33507f'],
   ['#84405a', '#8d5aa3', '#b98acb'],
-].map(([ink, ...from]) => ({ ink, from: from.map(rgb) }));
+].map(([ink, ...from]) => ({ ink: ink!, from: from.map(rgb) }));
 
-function rgb(hex) {
-  const [r, g, b] = hex.match(/\w\w/g).map((v) => parseInt(v, 16));
+function rgb(hex: string): Rgb {
+  const [r, g, b] = hex.match(/\w\w/g)!.map((v) => parseInt(v, 16)) as [number, number, number];
   return { r, g, b };
 }
 
-const distance = (a, b) => (a.r - b.r) ** 2 + 1.5 * (a.g - b.g) ** 2 + (a.b - b.b) ** 2;
-const closest = (color, { from }) => Math.min(...from.map((c) => distance(color, c)));
-const inkFor = (color) =>
+const distance = (a: Rgb, b: Rgb) => (a.r - b.r) ** 2 + 1.5 * (a.g - b.g) ** 2 + (a.b - b.b) ** 2;
+const closest = (color: Rgb, { from }: Ink) => Math.min(...from.map((c) => distance(color, c)));
+const inkFor = (color: Rgb) =>
   INKS.reduce((a, b) => (closest(color, b) < closest(color, a) ? b : a)).ink;
 
-const isDark = (ink) => hsl(rgb(ink)).l < 0.24;
+const isDark = (ink: string) => hsl(rgb(ink)).l < 0.24;
 
 /* Between which x a horizontal line runs inside the shape: [from, to, from, to, …] */
-function crossings(parts, y) {
-  const hits = [];
+function crossings(parts: Part[], y: number) {
+  const hits: number[] = [];
   for (const part of parts)
     part.forEach(([x1, y1], i) => {
-      const [x2, y2] = part[(i + 1) % part.length];
+      const [x2, y2] = part[(i + 1) % part.length]!;
       if (y1 <= y !== y2 <= y) hits.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1));
     });
   return hits.sort((a, b) => a - b);
 }
 
-const round = (v) => Math.round(v * 100) / 100;
+const round = (v: number) => Math.round(v * 100) / 100;
 
 /* The coarse screen: dots that grow towards the bottom right, away from the light. A dot is a line
    without length and with round ends, so one path is enough for all dots of a size. */
-function screen({ parts, width, height }) {
+function screen({ parts, width, height }: Shape) {
   const all = parts.flat();
   const left = Math.min(...all.map((p) => p[0]));
   const top = Math.min(...all.map((p) => p[1]));
@@ -75,13 +90,14 @@ function screen({ parts, width, height }) {
     const y = row * gap;
     const hits = crossings(parts, y);
     for (let i = 0; i + 1 < hits.length; i += 2)
-      for (let n = Math.ceil(hits[i] / gap); n * gap < hits[i + 1]; n++) {
+      for (let n = Math.ceil(hits[i]! / gap); n * gap < hits[i + 1]!; n++) {
         if ((n + row) % 2) continue;
         const x = n * gap;
         const shade = (0.62 * (x - left)) / width + (0.38 * (y - top)) / height;
         const size = Math.min(sizes.length - 1, Math.floor((shade - 0.48) * 10));
-        const r = sizes[size] / 2;
-        if (size >= 0 && x - r > hits[i] && x + r < hits[i + 1])
+        /* NaN if `size` is negative */
+        const r = sizes[size]! / 2;
+        if (size >= 0 && x - r > hits[i]! && x + r < hits[i + 1]!)
           dots[size] += `M${round(x)} ${round(y)}h.01`;
       }
   }
@@ -89,19 +105,19 @@ function screen({ parts, width, height }) {
 }
 
 /* Veneer: long grain that runs around a knot now and then */
-function grain({ parts, height }) {
+function grain({ parts, height }: Shape) {
   const top = Math.min(...parts.flat().map((p) => p[1]));
   let d = '';
   for (let y = top + 1.8; y < top + height - 0.8; y += 2.2) {
     const hits = crossings(parts, y);
     for (let i = 0; i + 1 < hits.length; i += 2)
-      for (let x = hits[i] + 1 + ((y * 7) % 5); x + 6 < hits[i + 1]; x += 17)
-        d += `M${round(x)} ${round(y)}q3-1 6 0t${round(Math.min(7, hits[i + 1] - x - 6))} 0`;
+      for (let x = hits[i]! + 1 + ((y * 7) % 5); x + 6 < hits[i + 1]!; x += 17)
+        d += `M${round(x)} ${round(y)}q3-1 6 0t${round(Math.min(7, hits[i + 1]! - x - 6))} 0`;
   }
   return `<path d="${d}" stroke-width=".7"/>`;
 }
 
-function filled(shape) {
+function filled(shape: Shape): Drawing {
   const { parts, fill, size, width, height, face } = shape;
   const d = line(parts, true);
   if (fill && fill.a < 0.6) {
@@ -116,10 +132,10 @@ function filled(shape) {
   }
   const ink = fill && inkFor(fill);
   const edge = ink && isDark(ink) ? RIM : OUTLINE;
-  const outline = (w) =>
+  const outline = (w: number) =>
     `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${w}" stroke-linejoin="round"/>`;
   /* The colour comes from the style sheet, such as that of lit windows. */
-  if (!fill) return { svg: `<path d="${d}"/>` };
+  if (!ink) return { svg: `<path d="${d}"/>` };
   if (size < 5) return { fill: ink, svg: `<path d="${d}"/>` };
   if (size < 11 || Math.min(width, height) < 3)
     return { fill: ink, svg: `<path d="${d}"/>${face ? '' : outline(0.6)}` };
@@ -133,10 +149,10 @@ function filled(shape) {
   };
 }
 
-function lined({ parts, stroke, strokeWidth, round: ring, face }) {
+function lined({ parts, stroke, strokeWidth, round: ring, face }: Stroked) {
   const ink = inkFor(stroke);
   const d = line(parts, ring);
-  const path = (color, width) =>
+  const path = (color: string, width: number) =>
     `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const width = Math.max(1, strokeWidth);
   /* Light and wide lines are strips with an outline. */
@@ -146,6 +162,6 @@ function lined({ parts, stroke, strokeWidth, round: ring, face }) {
 }
 
 export const draw = redrawer((shape) => {
-  const area = shape.fill === null ? { svg: '' } : filled(shape);
+  const area: Drawing = shape.fill === null ? { svg: '' } : filled(shape);
   return shape.stroke ? { ...area, svg: area.svg + lined(shape) } : area;
 });

@@ -2,13 +2,24 @@
 import '@fontsource/caveat-brush/latin-400.css';
 import '@fontsource/patrick-hand/latin-400.css';
 import './pen.css';
-import { hsl, line, redrawer, wobble } from './redraw.js';
+import {
+  hsl,
+  line,
+  redrawer,
+  wobble,
+  type Color,
+  type Drawing,
+  type Part,
+  type Point,
+  type Shape,
+  type Stroked,
+} from './redraw.ts';
 
 const INK = '#1c2f86';
 const DARK_INK = '#16235f';
 const PAPER = '#fefefb';
 /* All highlighters in the drawer, by hue */
-const MARKERS = [
+const MARKERS: [hue: number, color: string][] = [
   [0, '#ff5a62'],
   [24, '#ff9a3c'],
   [48, '#ffe32e'],
@@ -23,7 +34,7 @@ const MARKERS = [
 ];
 
 /* Which pen comes closest to a colour? Skin, hair and wood get crayons. */
-function penFor(color) {
+function penFor(color: Color) {
   const { h, s, l } = hsl(color);
   if (l > 0.9 || (s < 0.16 && l > 0.72)) return { kind: 'paper', color: PAPER };
   if (l < 0.24 || (s < 0.2 && l < 0.36)) return { kind: 'ink', color: INK };
@@ -33,54 +44,60 @@ function penFor(color) {
     const brown = l > 0.72 ? '#fbd3b0' : l > 0.6 ? '#e9b07d' : l > 0.45 ? '#c98a52' : '#96603a';
     return { kind: 'crayon', color: brown };
   }
-  const distance = ([hue]) => Math.abs(hue - h);
+  const distance = ([hue]: [number, string]) => Math.abs(hue - h);
   const [, marker] = MARKERS.reduce((a, b) => (distance(b) < distance(a) ? b : a));
   return { kind: 'marker', color: marker };
 }
 
 /* A line by hand: it sways a little, and long straight ones do not stay straight. */
-function sway(parts, size) {
+function sway(parts: Part[], size: number) {
   const [a, b] = [wobble(3), wobble(3)];
-  const move = ([x, y]) => [x + size * Math.sin(y * 0.33 + a), y + size * Math.sin(x * 0.33 + b)];
+  const move = ([x, y]: Point): Point => [
+    x + size * Math.sin(y * 0.33 + a),
+    y + size * Math.sin(x * 0.33 + b),
+  ];
   return parts.map((part) =>
     part.flatMap((p, i) => {
       if (!i) return [move(p)];
-      const from = part[i - 1];
+      const from = part[i - 1]!;
       const steps = Math.ceil(Math.hypot(p[0] - from[0], p[1] - from[1]) / 6);
       return Array.from({ length: steps }, (_, n) =>
-        move([0, 1].map((k) => from[k] + ((p[k] - from[k]) * (n + 1)) / steps)),
+        move(([0, 1] as const).map((k) => from[k] + ((p[k] - from[k]) * (n + 1)) / steps) as Point),
       );
     }),
   );
 }
 
 /* Hatching: parallel strokes across the shape, cut off where it ends. */
-function hatch(parts, gap, degrees) {
-  const [sin, cos] = [Math.sin, Math.cos].map((f) => f((degrees * Math.PI) / 180));
-  const turned = parts.map((part) => part.map(([x, y]) => [x * cos + y * sin, y * cos - x * sin]));
+function hatch(parts: Part[], gap: number, degrees: number) {
+  const [sin, cos] = [Math.sin, Math.cos].map((f) => f((degrees * Math.PI) / 180)) as Point;
+  const turned = parts.map((part) =>
+    part.map(([x, y]): Point => [x * cos + y * sin, y * cos - x * sin]),
+  );
   const ys = turned.flat().map((p) => p[1]);
-  const strokes = [];
+  const strokes: Part[] = [];
   for (let y = Math.min(...ys) + gap / 2; y < Math.max(...ys); y += gap) {
-    const hits = [];
+    const hits: number[] = [];
     for (const part of turned)
       part.forEach(([x1, y1], i) => {
-        const [x2, y2] = part[(i + 1) % part.length];
+        const [x2, y2] = part[(i + 1) % part.length]!;
         if (y1 <= y !== y2 <= y) hits.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1));
       });
     hits.sort((a, b) => a - b);
     for (let i = 0; i + 1 < hits.length; i += 2) {
-      const ends = [hits[i], hits[i + 1]].map((x) => [x, y + wobble(gap / 6)]);
-      strokes.push(ends.map(([x, v]) => [x * cos - v * sin, x * sin + v * cos]));
+      const ends = [hits[i]!, hits[i + 1]!].map((x): Point => [x, y + wobble(gap / 6)]);
+      strokes.push(ends.map(([x, v]): Point => [x * cos - v * sin, x * sin + v * cos]));
     }
   }
   return line(strokes);
 }
 
-const stroke = (d, color, width, more = '') =>
+const stroke = (d: string, color: string, width: number, more = '') =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" vector-effect="non-scaling-stroke" stroke-linejoin="round" ${more}/>`;
-const inked = (d, width, color = INK) => stroke(d, color, width, 'stroke-linecap="round"');
+const inked = (d: string, width: number, color = INK) =>
+  stroke(d, color, width, 'stroke-linecap="round"');
 
-function filled({ parts, fill, size, width, height, face }) {
+function filled({ parts, fill, size, width, height, face }: Shape): Drawing {
   const small = size < 13;
   const tiny = size < 6;
   const flat = line(parts, true);
@@ -93,7 +110,7 @@ function filled({ parts, fill, size, width, height, face }) {
     /* Freckles have no edge. */
     if (tiny && face) return '';
     if (tiny) return inked(flat, 0.7);
-    const sketch = (sway_) => line(sway(parts, sway_), true);
+    const sketch = (sway_: number) => line(sway(parts, sway_), true);
     return small ? inked(sketch(0.12), 0.9) : inked(sketch(0.35), 1.2) + inked(sketch(0.35), 0.8);
   };
   /* The colour comes from the style sheet, such as that of lit windows. */
@@ -123,7 +140,7 @@ function filled({ parts, fill, size, width, height, face }) {
   return { fill: color, svg };
 }
 
-function lined({ parts, stroke: color, strokeWidth, size }) {
+function lined({ parts, stroke: color, strokeWidth, size }: Stroked) {
   const { kind, color: pen } = penFor(color);
   const d = line(sway(parts, size < 13 ? 0.1 : 0.3));
   const width = Math.max(0.9, strokeWidth);
@@ -134,6 +151,6 @@ function lined({ parts, stroke: color, strokeWidth, size }) {
 }
 
 export const draw = redrawer((shape) => {
-  const area = shape.fill === null ? { svg: '' } : filled(shape);
+  const area: Drawing = shape.fill === null ? { svg: '' } : filled(shape);
   return shape.stroke ? { ...area, svg: area.svg + lined(shape) } : area;
 });

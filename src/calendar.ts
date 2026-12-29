@@ -1,39 +1,41 @@
 /* The calendar: all days of a month with their state, and statistics over all days so far. */
-import { FIRST_DAY, addDays, weekday } from './puzzle.js';
-import { dayKey, load } from './store.js';
+import { FIRST_DAY, addDays, weekday } from './puzzle.ts';
+import type { Texts } from './lang/index.ts';
+import { loadGame } from './store.ts';
 
-const $ = (id) => document.getElementById(id);
-const monthOf = (day) => day.slice(0, 7);
+/* Only for elements that are in the page or have just been drawn */
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const monthOf = (day: string) => day.slice(0, 7);
 
-export const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-function stateOf(day) {
-  const game = load(dayKey(day));
+function stateOf(day: string) {
+  const game = loadGame(day);
   if (game?.won) return 'solved';
   return Object.keys(game?.seats ?? {}).length ? 'started' : 'unsolved';
 }
 
 /* best: seconds of the fastest day without a hint, or undefined.
    longest: most days in a row that were solved on their own day. */
-export function statistics(today) {
+export function statistics(today: string) {
   let solved = 0;
-  let best;
+  let best: number | undefined;
   let row = 0;
   let longest = 0;
   for (let day = FIRST_DAY; day <= today; day = addDays(day, 1)) {
-    const game = load(dayKey(day));
+    const game = loadGame(day);
     row = game?.onTime ? row + 1 : 0;
     longest = Math.max(longest, row);
     if (!game?.won) continue;
     solved++;
     /* Saves have either the number of hints or only the people placed by one. */
     const hints = game.hints ?? game.fixed?.length ?? 0;
-    if (!hints) best = Math.min(best ?? Infinity, game.seconds);
+    if (!hints) best = Math.min(best ?? Infinity, game.seconds!);
   }
   return { solved, best, longest };
 }
 
-const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>`;
+const arrow = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>`;
 const marks = {
   solved: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l3 3 5-7" /></svg>',
   started:
@@ -42,8 +44,14 @@ const marks = {
 };
 
 /* t: texts, today: the last day that can be played, current: the day on the plan, open: opens a day */
-export function showCalendar({ t, today, current, open }) {
-  const dialog = $('calendar');
+interface CalendarOptions {
+  t: Texts;
+  today: string;
+  current: string;
+  open: (day: string) => void;
+}
+export function showCalendar({ t, today, current, open }: CalendarOptions) {
+  const dialog = $<HTMLDialogElement>('calendar');
   const { solved, best, longest } = statistics(today);
   const facts = [
     [t.solvedDays, solved],
@@ -64,11 +72,11 @@ export function showCalendar({ t, today, current, open }) {
   let month = monthOf(current);
   const draw = () => {
     const first = `${month}-01`;
-    const days = [];
+    const days: string[] = [];
     for (let day = first; monthOf(day) === month; day = addDays(day, 1)) days.push(day);
     $('month').textContent = t.month(first);
-    $('month-previous').disabled = month <= monthOf(FIRST_DAY);
-    $('month-following').disabled = month >= monthOf(today);
+    $<HTMLButtonElement>('month-previous').disabled = month <= monthOf(FIRST_DAY);
+    $<HTMLButtonElement>('month-following').disabled = month >= monthOf(today);
     $('days').innerHTML = days
       .map((day) => {
         const playable = day >= FIRST_DAY && day <= today;
@@ -85,16 +93,16 @@ export function showCalendar({ t, today, current, open }) {
       })
       .join('');
   };
-  $('month-previous').onclick = () => {
+  $<HTMLButtonElement>('month-previous').onclick = () => {
     month = monthOf(addDays(`${month}-01`, -1));
     draw();
   };
-  $('month-following').onclick = () => {
+  $<HTMLButtonElement>('month-following').onclick = () => {
     month = monthOf(addDays(`${month}-01`, 31));
     draw();
   };
   $('days').onclick = (e) => {
-    const day = e.target.closest('[data-day]')?.dataset.day;
+    const day = (e.target as Element).closest<HTMLElement>('[data-day]')?.dataset.day;
     if (!day) return;
     dialog.close();
     if (day !== current) open(day);

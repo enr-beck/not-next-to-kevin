@@ -1,7 +1,17 @@
 /* The style "fax machine": black toner on thermal paper. Without colours, every hue gets a hatching of
    its own, as in old coats of arms: red is striped upright, blue lies flat, green and purple slant. */
 import './fax.css';
-import { hsl, redrawer } from './redraw.js';
+import {
+  hsl,
+  redrawer,
+  type Color,
+  type Drawing,
+  type Part,
+  type Shape,
+  type Stroked,
+} from './redraw.ts';
+import type { Room } from './rules.ts';
+import type { Surroundings } from './styles.ts';
 
 const INK = '#1b1a1f';
 const PAPER = '#fbfaf5';
@@ -13,18 +23,19 @@ const TONER = [0.16, 0.34, 0.54];
 const SMALL = 8;
 
 /* Each hatching is one tile. share: how much of it is black */
+type Tile = [size: number, turn: number, d: string];
 const HATCHINGS = {
-  dots: (share) => {
+  dots: (share: number): Tile => {
     const side = Math.sqrt(share * 8);
-    const at = (v) => v - side / 2;
+    const at = (v: number) => v - side / 2;
     return [4, 0, [1, 3].map((v) => `M${at(v)} ${at(v)}h${side}v${side}h${-side}z`).join('')];
   },
-  upright: (share) => [3, 0, `M0 0h${3 * share}v3H0z`],
-  flat: (share) => [3, 0, `M0 0h3v${3 * share}H0z`],
-  rising: (share) => [3, 45, `M0 0h${3 * share}v3H0z`],
-  falling: (share) => [3, -45, `M0 0h${3 * share}v3H0z`],
+  upright: (share: number): Tile => [3, 0, `M0 0h${3 * share}v3H0z`],
+  flat: (share: number): Tile => [3, 0, `M0 0h3v${3 * share}H0z`],
+  rising: (share: number): Tile => [3, 45, `M0 0h${3 * share}v3H0z`],
+  falling: (share: number): Tile => [3, -45, `M0 0h${3 * share}v3H0z`],
 };
-const tile = (id, [size, turn, d], back) =>
+const tile = (id: string, [size, turn, d]: Tile, back: boolean) =>
   `<pattern id="fax-${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse" patternTransform="rotate(${turn})">
     ${back ? `<path d="M0 0h${size}v${size}H0z" fill="${PAPER}"/>` : ''}<path d="${d}" fill="${INK}"/></pattern>`;
 const tiles = Object.entries(HATCHINGS).flatMap(([name, hatching]) =>
@@ -37,7 +48,7 @@ document.body.insertAdjacentHTML(
 );
 
 /* Brown is dotted like yellow: wood, and dark skin. */
-function hatchingFor({ h, s }) {
+function hatchingFor({ h, s }: ReturnType<typeof hsl>): keyof typeof HATCHINGS {
   if (s < 0.2) return 'dots';
   if (h >= 320 || h < (s < 0.5 ? 12 : 24)) return 'upright';
   if (h < 70) return 'dots';
@@ -45,7 +56,7 @@ function hatchingFor({ h, s }) {
   return h < 250 ? 'flat' : 'falling';
 }
 
-function tonerFor(color, size) {
+function tonerFor(color: Color, size: number) {
   const tone = hsl(color);
   const { l, s } = tone;
   if (size < SMALL) return l > 0.55 ? PAPER : INK;
@@ -56,15 +67,15 @@ function tonerFor(color, size) {
 }
 
 /* Every line runs along whole dots, so slanted ones become stairs. */
-function stairs(parts, closed) {
-  const snap = (v) => Math.round(v / DOT);
-  const put = (v) => Math.round(v * DOT * 10) / 10;
+function stairs(parts: Part[], closed: boolean) {
+  const snap = (v: number) => Math.round(v / DOT);
+  const put = (v: number) => Math.round(v * DOT * 10) / 10;
   return parts
     .map((part) => {
-      let [x, y] = part[0].map(snap);
+      let [x, y] = part[0]!.map(snap) as [number, number];
       let d = `M${put(x)} ${put(y)}`;
       part.slice(1).forEach(([toX, toY], i) => {
-        const [fromX, fromY] = part[i];
+        const [fromX, fromY] = part[i]!;
         const steps = Math.ceil(Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY)) / DOT) || 1;
         for (let n = 1; n <= steps; n++) {
           const nextX = snap(fromX + ((toX - fromX) * n) / steps);
@@ -80,14 +91,14 @@ function stairs(parts, closed) {
     .join('');
 }
 
-const stroke = (d, color, width) =>
+const stroke = (d: string, color: string, width: number) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="square"/>`;
 
 /* A white edge keeps black things apart from each other, and from the dark page at night. */
-const halo = (d, { face, size }, width) =>
+const halo = (d: string, { face, size }: Shape, width: number) =>
   face && size >= 6 && size < 30 ? '' : stroke(d, PAPER, width + (size < SMALL ? 1 : 2.2));
 
-function filled(shape) {
+function filled(shape: Shape): Drawing {
   const { parts, fill, size, face } = shape;
   const d = stairs(parts, true);
   if (fill && fill.a < 0.5)
@@ -103,7 +114,7 @@ function filled(shape) {
   return { fill: color, svg: `${halo(d, shape, edge)}<path d="${d}"/>${outline}` };
 }
 
-function lined(shape) {
+function lined(shape: Stroked) {
   const { parts, stroke: color, strokeWidth, face, round } = shape;
   const d = stairs(parts, round);
   const width = Math.max(strokeWidth, 1);
@@ -115,10 +126,10 @@ function lined(shape) {
 export const draw = redrawer((shape) => {
   /* Some lines do not say that they have no filling. */
   const line = shape.fill === null || (!shape.fill && shape.stroke);
-  const area = line ? { svg: '' } : filled(shape);
+  const area: Drawing = line ? { svg: '' } : filled(shape);
   return shape.stroke ? { ...area, svg: area.svg + lined(shape) } : area;
 });
 
 /* The line that a fax machine prints on top of every page. `fax` has its texts. */
-export const edges = (room, { fax }) =>
+export const edges = (room: Room, { fax }: Surroundings) =>
   `<p class="sender">${fax.map((text) => `<span>${text}</span>`).join('')}</p>`;

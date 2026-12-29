@@ -1,4 +1,5 @@
-import jokes from './jokes.en.js';
+import jokes from './jokes.en.ts';
+import type { Texts } from './de.ts';
 
 const beside = {
   printer: 'next to the printer',
@@ -14,7 +15,7 @@ const number = [
   'exactly three colleagues',
 ];
 
-export default {
+const en: Texts = {
   title: 'Not Next to Kevin',
   languageName: 'English',
   names: {
@@ -74,9 +75,9 @@ export default {
     corner: () => 'I want a corner of the room.',
     noCorner: () => 'I do not want a corner of the room.',
     wall: (n, w) => `I want to sit at the far ${w.side}, by the wall.`,
-    object: (n, w) => `I want to sit ${beside[w.object]}.`,
-    noObject: (n, w) => `Not ${beside[w.object]}, please.`,
-    count: (n, w) => `I want ${number[w.count]} next to me.`,
+    object: (n, w) => `I want to sit ${beside[w.object!]}.`,
+    noObject: (n, w) => `Not ${beside[w.object!]}, please.`,
+    count: (n, w) => `I want ${number[w.count!]} next to me.`,
     next: (n) => `I want to sit next to ${n[1]}.`,
     notNext: (n) => `Not next to ${n[1]}, please.`,
     row: (n) => `I want to be in the same row as ${n[1]}.`,
@@ -93,7 +94,7 @@ export default {
   jokes,
   week: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   date: (d) =>
-    `${+d.slice(8)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
+    `${+d.slice(8)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
   puzzleNumber: (n) => `Puzzle ${n}`,
   stars: (n) => `Difficulty ${n} of 5`,
   previous: 'Previous day',
@@ -154,7 +155,7 @@ export default {
   look: 'Look at the plan',
   close: 'Got it',
   month: (d) =>
-    `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
+    `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
   calendar: 'Calendar',
   previousMonth: 'Previous month',
   followingMonth: 'Next month',
@@ -265,3 +266,4 @@ export default {
     'A <b>hint</b> first shows you which wishes help. Tap “Reveal” to see what follows from them. If only some desks are left for somebody, they are marked when you tap that person.',
   ],
 };
+export default en;

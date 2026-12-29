@@ -1,13 +1,13 @@
 /* The room around the puzzle: colours of the weekday and the view out of the windows. */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-const start = async (page, time, hash = '') => {
+const start = async (page: Page, time: string, hash = '') => {
   await page.clock.install({ time: new Date(time) });
   await page.goto(`/${hash}`);
   await page.locator('#welcome button').last().click();
 };
 
-for (const colorScheme of ['light', 'dark'])
+for (const colorScheme of ['light', 'dark'] as const)
   test(`names are readable on the carpet of every weekday, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await start(page, '2027-01-03T12:00:00');
@@ -15,12 +15,13 @@ for (const colorScheme of ['light', 'dark'])
     for (let i = 0; i < 7; i++) {
       const { carpet, contrasts } = await page.evaluate(() => {
         const probe = document.body.appendChild(document.createElement('i'));
-        const luminance = (color) => {
+        const luminance = (color: string) => {
           probe.style.color = color;
           const [r, g, b] = getComputedStyle(probe)
-            .color.match(/[\d.]+/g)
-            .map((v) => (v /= 255) && (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            .color.match(/[\d.]+/g)!
+            .map((v) => +v / 255)
+            .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
         };
         const colors = ['var(--carpet)', 'var(--carpet-2)'];
         const contrasts = colors.map((c) => 1.05 / (luminance(c) + 0.05));

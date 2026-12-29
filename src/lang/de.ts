@@ -1,4 +1,5 @@
-import jokes from './jokes.de.js';
+import jokes from './jokes.de.ts';
+import type { Wish } from '../rules.ts';
 
 const into = {
   printer: 'neben den Drucker',
@@ -10,7 +11,7 @@ const into = {
 const number = ['keinen', 'genau einen', 'genau zwei', 'genau drei'];
 const side = { left: 'links', right: 'rechts' };
 
-export default {
+const de = {
   title: 'Nicht neben Kevin',
   languageName: 'Deutsch',
   names: {
@@ -70,40 +71,40 @@ export default {
     noWindow: () => 'Bitte nicht ans Fenster.',
     corner: () => 'Ich will in eine Ecke des Raums.',
     noCorner: () => 'Ich will in keine Ecke des Raums.',
-    wall: (n, w) => `Ich will ganz nach ${side[w.side]} an die Wand.`,
-    object: (n, w) => `Ich will ${into[w.object]}.`,
-    noObject: (n, w) => `Bitte nicht ${into[w.object]}.`,
-    count: (n, w) => `Ich will ${number[w.count]} Kollegen neben mir.`,
-    next: (n) => `Ich will neben ${n[1]}.`,
-    notNext: (n) => `Bitte nicht neben ${n[1]}.`,
-    row: (n) => `Ich will in dieselbe Reihe wie ${n[1]}.`,
-    notRow: (n) => `Bitte nicht in dieselbe Reihe wie ${n[1]}.`,
-    column: (n) => `Ich will genau vor oder hinter ${n[1]}, egal wie weit weg.`,
-    leftOf: (n) => `Ich will weiter links sitzen als ${n[1]}.`,
-    rightOf: (n) => `Ich will weiter rechts sitzen als ${n[1]}.`,
-    closer: (n) => `Ich will näher am Fenster sitzen als ${n[1]}.`,
-    between: (n) => `Ich will direkt zwischen ${n[1]} und ${n[2]}.`,
+    wall: (n: string[], w: Wish) => `Ich will ganz nach ${side[w.side!]} an die Wand.`,
+    object: (n: string[], w: Wish) => `Ich will ${into[w.object!]}.`,
+    noObject: (n: string[], w: Wish) => `Bitte nicht ${into[w.object!]}.`,
+    count: (n: string[], w: Wish) => `Ich will ${number[w.count!]} Kollegen neben mir.`,
+    next: (n: string[]) => `Ich will neben ${n[1]}.`,
+    notNext: (n: string[]) => `Bitte nicht neben ${n[1]}.`,
+    row: (n: string[]) => `Ich will in dieselbe Reihe wie ${n[1]}.`,
+    notRow: (n: string[]) => `Bitte nicht in dieselbe Reihe wie ${n[1]}.`,
+    column: (n: string[]) => `Ich will genau vor oder hinter ${n[1]}, egal wie weit weg.`,
+    leftOf: (n: string[]) => `Ich will weiter links sitzen als ${n[1]}.`,
+    rightOf: (n: string[]) => `Ich will weiter rechts sitzen als ${n[1]}.`,
+    closer: (n: string[]) => `Ich will näher am Fenster sitzen als ${n[1]}.`,
+    between: (n: string[]) => `Ich will direkt zwischen ${n[1]} und ${n[2]}.`,
     back: () => 'Ich will in die hinterste Reihe.',
-    apart: (n) => `Bitte nicht neben ${n[1]}, auch nicht schräg.`,
-    diagonal: (n) => `Ich will direkt schräg vor oder hinter ${n[1]}.`,
+    apart: (n: string[]) => `Bitte nicht neben ${n[1]}, auch nicht schräg.`,
+    diagonal: (n: string[]) => `Ich will direkt schräg vor oder hinter ${n[1]}.`,
   },
   jokes,
   week: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
-  date: (d) => `${+d.slice(8)}.${+d.slice(5, 7)}.${d.slice(0, 4)}`,
-  puzzleNumber: (n) => `Rätsel ${n}`,
-  stars: (n) => `Schwierigkeit ${n} von 5`,
+  date: (d: string) => `${+d.slice(8)}.${+d.slice(5, 7)}.${d.slice(0, 4)}`,
+  puzzleNumber: (n: number) => `Rätsel ${n}`,
+  stars: (n: number) => `Schwierigkeit ${n} von 5`,
   previous: 'Einen Tag zurück',
   following: 'Einen Tag vor',
   rules: 'Regeln',
   window: 'Fenster',
   plan: 'Büroplan',
-  emptyDesk: (r, c) => `Freier Tisch, Reihe ${r}, Platz ${c}`,
-  takenDesk: (name, r, c) => `${name}, Reihe ${r}, Platz ${c}`,
+  emptyDesk: (r: number, c: number) => `Freier Tisch, Reihe ${r}, Platz ${c}`,
+  takenDesk: (name: string, r: number, c: number) => `${name}, Reihe ${r}, Platz ${c}`,
   task: 'Setz alle so hin, dass jeder Wunsch erfüllt ist.',
   openTask: 'Hier geht es nicht allen recht zu machen: Genau ein Wunsch bleibt offen.',
   pick: 'Tippe jemanden an und dann einen Tisch. Ziehen geht auch.',
-  place: (name) => `Wohin mit ${name}?`,
-  rowOf: (name, r) => `Das ist Reihe ${r}, da sitzt ${name}.`,
+  place: (name: string) => `Wohin mit ${name}?`,
+  rowOf: (name: string, r: number) => `Das ist Reihe ${r}, da sitzt ${name}.`,
   backRow: 'Das ist die hinterste Reihe.',
   allRows: 'Reihen gehen von links nach rechts.',
   allSeated: 'Alle sitzen. Prüf den Plan, wenn du dir sicher bist.',
@@ -116,31 +117,36 @@ export default {
   tick: 'Wunsch abhaken',
   /* The stamp on a ticked wish */
   done: 'Erledigt',
-  list: (names) => names.join(', ').replace(/, ([^,]*)$/, ' und $1'),
+  list: (names: string[]) => names.join(', ').replace(/, ([^,]*)$/, ' und $1'),
   /* n: number of marked wishes */
-  where: (name, authors, n) =>
+  where: (name: string, authors: string, n: number) =>
     n
       ? `Wo kann ${name} sitzen? Schau dir ${n === 1 ? 'den markierten Wunsch' : 'die markierten Wünsche'} von ${authors} an.`
       : `Für ${name} bleibt nur noch ein Tisch übrig. Welcher?`,
-  conflict: (authors, n) =>
+  conflict: (authors: string, n: number) =>
     n === 1
       ? `Lässt sich der markierte Wunsch von ${authors} noch erfüllen?`
       : `Die markierten Wünsche von ${authors} passen nicht alle zusammen. Welcher bleibt offen?`,
-  alreadyRight: (names, n) => `${names} ${n === 1 ? 'sitzt' : 'sitzen'} schon richtig.`,
-  remember: (names) => `Denk an die möglichen Tische von ${names}.`,
-  hinted: (name, n) =>
+  alreadyRight: (names: string, n: number) =>
+    `${names} ${n === 1 ? 'sitzt' : 'sitzen'} schon richtig.`,
+  remember: (names: string) => `Denk an die möglichen Tische von ${names}.`,
+  hinted: (name: string, n: number) =>
     `${name} sitzt jetzt sicher richtig.${n ? ` ${n === 1 ? 'Der markierte Wunsch lässt' : 'Die markierten Wünsche lassen'} keinen anderen Tisch zu.` : ''}`,
-  narrowed: (name, n) => `Für ${name} kommen nur noch die ${n} markierten Tische infrage.`,
-  openFound: (name) => `Ein Wunsch von ${name} bleibt offen. Alle anderen lassen sich erfüllen.`,
+  narrowed: (name: string, n: number) =>
+    `Für ${name} kommen nur noch die ${n} markierten Tische infrage.`,
+  openFound: (name: string) =>
+    `Ein Wunsch von ${name} bleibt offen. Alle anderen lassen sich erfüllen.`,
   staysOpen: 'Bleibt offen.',
   markedDesk: 'markiert',
-  tooEarly: (date) => `Das Rätsel vom ${date} ist bei dir noch nicht dran. Hier ist das von heute.`,
+  tooEarly: (date: string) =>
+    `Das Rätsel vom ${date} ist bei dir noch nicht dran. Hier ist das von heute.`,
   allRight: 'Alle sitzen richtig. Jetzt nur noch prüfen.',
-  wrong: (n) => (n === 1 ? 'Ein Wunsch ist nicht erfüllt.' : `${n} Wünsche sind nicht erfüllt.`),
-  wrongOpen: (n) => `${n} Wünsche sind nicht erfüllt, es darf nur einer sein.`,
+  wrong: (n: number) =>
+    n === 1 ? 'Ein Wunsch ist nicht erfüllt.' : `${n} Wünsche sind nicht erfüllt.`,
+  wrongOpen: (n: number) => `${n} Wünsche sind nicht erfüllt, es darf nur einer sein.`,
   wonTitle: 'Alle sitzen richtig',
   won: 'Jeder Wunsch ist erfüllt. Bis morgen will niemand umziehen.',
-  wonOpen: (name) => `Nur ${name} schmollt. Besser ging es nicht.`,
+  wonOpen: (name: string) => `Nur ${name} schmollt. Besser ging es nicht.`,
   wonFree: 'Jeder Wunsch ist erfüllt. Der nächste Umzug steht trotzdem schon an.',
   time: 'Zeit',
   attempts: 'Versuche',
@@ -150,8 +156,8 @@ export default {
   copied: 'Kopiert',
   look: 'Plan ansehen',
   close: 'Verstanden',
-  month: (d) =>
-    `${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
+  month: (d: string) =>
+    `${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`,
   calendar: 'Kalender',
   previousMonth: 'Einen Monat zurück',
   followingMonth: 'Einen Monat vor',
@@ -166,7 +172,7 @@ export default {
   levels: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer', open: 'Ein Wunsch offen' },
   freeNote:
     'Weitere Rätsel, so viele du willst. Unter derselben Nummer bekommen alle dasselbe. Für Kalender und Serie zählen sie nicht.',
-  people: (n) => `${n} Personen`,
+  people: (n: number) => `${n} Personen`,
   playOn: 'Weiterspielen',
   previousFree: 'Voriges Rätsel',
   followingFree: 'Nächstes Rätsel',
@@ -185,15 +191,15 @@ export default {
   /* In the bar above the plan, only in the style of a spreadsheet */
   formulas: {
     all: '=NICHT(NEBEN("Kevin"))',
-    who: (name) => `=PLATZ("${name}")`,
+    who: (name: string) => `=PLATZ("${name}")`,
     nowhere: '#NV',
     won: '=FEIERABEND()',
   },
   /* The line on top of the page, only in the style of a fax. The page counts who has a desk. */
   fax: {
     from: 'Von: Büro',
-    to: (name) => `An: ${name ?? 'alle'}`,
-    page: (n, all) => `S. ${n}/${all}`,
+    to: (name: string | null) => `An: ${name ?? 'alle'}`,
+    page: (n: number, all: number) => `S. ${n}/${all}`,
     sent: 'Gesendet: OK',
   },
   theme: 'Helligkeit',
@@ -203,8 +209,8 @@ export default {
     today: 'Heute',
     yesterday: 'Gestern',
     unread: 'Ungelesen',
-    count: (n) => `${n} ungelesen`,
-    page: (n, all) => `Seite ${n} von ${all}`,
+    count: (n: number) => `${n} ungelesen`,
+    page: (n: number, all: number) => `Seite ${n} von ${all}`,
     newer: 'Neuere Versionen',
     older: 'Ältere Versionen',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' },
@@ -212,7 +218,7 @@ export default {
   },
   tutorial: {
     title: 'Einführung',
-    step: (n, all) => `Schritt ${n} von ${all}`,
+    step: (n: number, all: number) => `Schritt ${n} von ${all}`,
     welcome: [
       'Alle im Büro haben Wünsche, wo sie sitzen wollen. Du verteilst die Tische so, dass es passt.',
       'Neu hier? Ein kleines Übungsrätsel mit drei Personen zeigt dir in einer Minute, wie es geht. Du findest es auch später noch oben unter „Regeln“.',
@@ -248,7 +254,7 @@ export default {
   toToday: 'Zum Tagesrätsel',
   newVersion: 'Es gibt eine neue Version.',
   reload: 'Neu laden',
-  shareText: (n, day, time, tries, hints) =>
+  shareText: (n: number, day: string, time: string, tries: number, hints: number) =>
     `Nicht neben Kevin ${n} (${day})\n${time} Min., ${tries === 1 ? '1 Versuch' : `${tries} Versuche`}, ${hints ? `${hints} ${hints === 1 ? 'Tipp' : 'Tipps'}` : 'ohne Tipp'}`,
   help: [
     'Jeder bekommt einen Tisch, und alle haben Wünsche. Es gibt immer genau eine Lösung, du musst nie raten.',
@@ -264,3 +270,5 @@ export default {
     'Ein <b>Tipp</b> zeigt dir zuerst, welche Wünsche weiterhelfen. Tippst du auf „Auflösen“, siehst du, was daraus folgt. Bleiben für jemanden nur einige Tische übrig, sind sie beim Antippen der Person markiert.',
   ],
 };
+export type Texts = typeof de;
+export default de;

@@ -3,22 +3,33 @@
 import '@fontsource/fredoka/latin-500.css';
 import '@fontsource/fredoka/latin-700.css';
 import './clay.css';
-import { hsl, line, redrawer, wobble } from './redraw.js';
+import {
+  hsl,
+  line,
+  redrawer,
+  wobble,
+  type Color,
+  type Drawing,
+  type Part,
+  type Point,
+  type Shape,
+  type Stroked,
+} from './redraw.ts';
 
-export { letters as title } from './redraw.js';
+export { letters as title } from './redraw.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 const DARK = '#2a1020';
 /* From where the light comes */
-const LIGHT = [-0.6, -0.8];
+const LIGHT = [-0.6, -0.8] as const;
 
 /* The shading of balls and of flatter pieces, shared by all drawings on the page */
 const shades = document.createElementNS(NS, 'svg');
-shades.setAttribute('width', 0);
-shades.setAttribute('height', 0);
+shades.setAttribute('width', '0');
+shades.setAttribute('height', '0');
 shades.setAttribute('aria-hidden', 'true');
 shades.style.position = 'absolute';
-const stops = (list) =>
+const stops = (list: [at: number, color: string, opacity: number][]) =>
   list
     .map(
       ([at, color, opacity]) =>
@@ -40,28 +51,28 @@ shades.innerHTML = `
 document.body.append(shades);
 
 /* Clay is never quite pure either. */
-const css = ({ r, g, b }) =>
+const css = ({ r, g, b }: Color) =>
   `rgb(${[r + (255 - r) * 0.05, g + (225 - g) * 0.05, b + (205 - b) * 0.05].map(Math.round).join(' ')})`;
 
 /* The parts of the outline that face the light (side 1) or turn away from it (side -1), moved inwards */
-function rim(parts, inset, side) {
-  const runs = [];
+function rim(parts: Part[], inset: number, side: number) {
+  const runs: Part[] = [];
   for (const closed of parts) {
-    const [first, last] = [closed[0], closed.at(-1)];
+    const [first, last] = [closed[0]!, closed.at(-1)!];
     const points =
       Math.hypot(first[0] - last[0], first[1] - last[1]) < 0.01 ? closed.slice(0, -1) : closed;
     if (points.length < 3) continue;
-    const next = (i) => points[(i + 1) % points.length];
+    const next = (i: number) => points[(i + 1) % points.length]!;
     const area = points.reduce((sum, [x, y], i) => sum + x * next(i)[1] - next(i)[0] * y, 0);
     const turn = area < 0 ? -1 : 1;
     /* The direction that points out of the shape, for each edge */
-    const normals = points.map(([x, y], i) => {
+    const normals = points.map(([x, y], i): Point => {
       const [dx, dy] = [next(i)[0] - x, next(i)[1] - y];
       const length = Math.hypot(dx, dy) || 1;
       return [(dy / length) * turn, (-dx / length) * turn];
     });
-    const inner = points.map(([x, y], i) => {
-      const [a, b] = [normals.at(i - 1), normals[i]];
+    const inner = points.map(([x, y], i): Point => {
+      const [a, b] = [normals.at(i - 1)!, normals[i]!];
       const [nx, ny] = [a[0] + b[0], a[1] + b[1]];
       const length = Math.hypot(nx, ny) || 1;
       return [x - (nx / length) * inset, y - (ny / length) * inset];
@@ -69,23 +80,23 @@ function rim(parts, inset, side) {
     const lit = normals.map(([x, y]) => (x * LIGHT[0] + y * LIGHT[1]) * side > 0.45);
     /* Start behind an edge that is not part of it, so that no run is cut in two. */
     const start = lit.indexOf(false) + 1;
-    let run = null;
+    let run: Part | null = null;
     for (let n = 0; n < points.length; n++) {
       const i = (start + n) % points.length;
       if (!lit[i]) run = null;
-      else if (run) run.push(inner[(i + 1) % points.length]);
-      else runs.push((run = [inner[i], inner[(i + 1) % points.length]]));
+      else if (run) run.push(inner[(i + 1) % points.length]!);
+      else runs.push((run = [inner[i]!, inner[(i + 1) % points.length]!]));
     }
   }
   return line(runs);
 }
 
 /* Whether a point lies in the shape */
-const contains = (parts, x, y) =>
+const contains = (parts: Part[], x: number, y: number) =>
   parts.reduce(
     (inside, part) =>
       part.reduce((within, [x1, y1], i) => {
-        const [x2, y2] = part[(i + 1) % part.length];
+        const [x2, y2] = part[(i + 1) % part.length]!;
         const crosses = y1 <= y !== y2 <= y && x < x1 + ((y - y1) / (y2 - y1)) * (x2 - x1);
         return crosses ? !within : within;
       }, inside),
@@ -93,29 +104,29 @@ const contains = (parts, x, y) =>
   );
 
 /* Arches around one point, as far as they lie on the shape */
-function fingerprint({ parts, width, height }) {
+function fingerprint({ parts, width, height }: Shape) {
   const all = parts.flat();
   const x = Math.min(...all.map((p) => p[0])) + width * (0.5 + wobble(0.2));
   const y = Math.min(...all.map((p) => p[1])) + height * (0.62 + wobble(0.15));
   const lean = wobble(0.7);
-  const runs = [];
+  const runs: Part[] = [];
   for (let ring = 1; ring < 7; ring++) {
-    let run = null;
+    let run: Part | null = null;
     for (let step = 0; step <= 14; step++) {
       const angle = lean + Math.PI * (1.08 + (0.84 * step) / 14);
-      const point = [x + Math.cos(angle) * ring * 0.95, y + Math.sin(angle) * ring * 1.3];
+      const point: Point = [x + Math.cos(angle) * ring * 0.95, y + Math.sin(angle) * ring * 1.3];
       if (!contains(parts, ...point)) run = null;
       else if (run) run.push(point);
       else runs.push((run = [point]));
     }
   }
   const d = line(runs.filter((run) => run.length > 2));
-  const print = (color, opacity, move) =>
+  const print = (color: string, opacity: number, move: number) =>
     `<path d="${d}" fill="none" stroke="${color}" stroke-width=".35" opacity="${opacity}" transform="translate(${move} ${move})"/>`;
   return d && print(DARK, 0.2, 0) + print('#fff', 0.22, 0.35);
 }
 
-function filled(shape) {
+function filled(shape: Shape): Drawing {
   const { parts, fill, size, width, height, round, face } = shape;
   const d = line(parts, true);
   const narrow = Math.min(width, height);
@@ -128,7 +139,7 @@ function filled(shape) {
   if (size < 4 || (face && !round && size < 12)) return { fill: color, svg: `<path d="${d}"/>` };
   if (face && round) {
     /* Eyes are shiny beads. */
-    const [x, y] = [0, 1].map((k) => Math.min(...parts[0].map((p) => p[k])));
+    const [x, y] = ([0, 1] as const).map((k) => Math.min(...parts[0]!.map((p) => p[k]))) as Point;
     const bead = `<circle cx="${x + size * 0.36}" cy="${y + size * 0.34}" r="${size * 0.17}" fill="#fff"/>`;
     return { fill: color, svg: `<path d="${d}"/>${bead}` };
   }
@@ -138,7 +149,7 @@ function filled(shape) {
   const inset = Math.min(2.4, Math.max(0.45, narrow * 0.13));
   /* Soft corners: the shape is a little larger than the drawing. */
   const puff = Math.min(1.6, 0.4 + narrow * 0.05);
-  const edge = (side, stroke, opacity, wide) => {
+  const edge = (side: number, stroke: string, opacity: number, wide: number) => {
     const run = rim(parts, inset * (side > 0 ? 1.15 : 0.55), side);
     return `<path d="${run}" fill="none" stroke="${stroke}" stroke-width="${(inset * wide).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}"/>`;
   };
@@ -159,10 +170,10 @@ function filled(shape) {
 }
 
 /* Lines are rolled between the hands. */
-function lined({ parts, stroke, strokeWidth, round, face }) {
+function lined({ parts, stroke, strokeWidth, round, face }: Stroked) {
   const d = line(parts, round);
   const width = Math.max(1.1, strokeWidth);
-  const roll = (color, wide, move = 0, opacity = 1) =>
+  const roll = (color: string, wide: number, move = 0, opacity = 1) =>
     `<path d="${d}" fill="none" stroke="${color}" stroke-width="${(width * wide).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}"${move ? ` transform="translate(${(-move * width).toFixed(2)} ${(-move * width).toFixed(2)})"` : ''}/>`;
   const color = css(stroke);
   if (face || width < 1.4) return roll(color, 1);
@@ -170,6 +181,6 @@ function lined({ parts, stroke, strokeWidth, round, face }) {
 }
 
 export const draw = redrawer((shape) => {
-  const area = shape.fill === null ? { svg: '' } : filled(shape);
+  const area: Drawing = shape.fill === null ? { svg: '' } : filled(shape);
   return shape.stroke ? { ...area, svg: area.svg + lined(shape) } : area;
 });

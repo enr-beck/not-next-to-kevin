@@ -3,7 +3,7 @@
 /* How often an open game checks, in milliseconds */
 const INTERVAL = 60 * 60 * 1000;
 
-export function startServiceWorker(onOutdated) {
+export function startServiceWorker(onOutdated: () => void) {
   const worker = navigator.serviceWorker;
   if (!worker || !import.meta.env.PROD) return;
   /* Browsers do not reliably look for a new offline copy by themselves */
@@ -23,7 +23,7 @@ export function startServiceWorker(onOutdated) {
 
   /* The service worker also changes on the first visit or if the page already came fresh from the network.
      The page is only outdated if the service worker has deleted the files of its own version. */
-  const { content: version } = document.querySelector('meta[name=version]');
+  const { content: version } = document.querySelector<HTMLMetaElement>('meta[name=version]')!;
   const compare = async () => {
     if (!(await caches.has('not-next-to-kevin-files-' + version))) onOutdated();
   };

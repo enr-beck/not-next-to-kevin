@@ -8,14 +8,20 @@ import { createServer } from 'vite';
 const SIDE = 60;
 /* note: the part of the icon that the sticky note takes up. Systems may crop a maskable icon to a circle
    of 80 %, so it is smaller there. iPhones only round the corners. */
-const icons = [
+interface Icon {
+  file: string;
+  size: number;
+  note: number;
+  radius: number;
+}
+const icons: Icon[] = [
   { file: 'icon-192.png', size: 192, note: 0.84, radius: 0.2 },
   { file: 'icon-512.png', size: 512, note: 0.84, radius: 0.2 },
   { file: 'icon-maskable-512.png', size: 512, note: 0.64, radius: 0 },
   { file: 'apple-touch-icon.png', size: 180, note: 0.84, radius: 0 },
 ];
 
-const html = ({ note, radius }) => `<!doctype html><style>
+const html = ({ note, radius }: Icon) => `<!doctype html><style>
   html { background: none; }
   body { margin: 0; }
   #icon { width: ${SIDE}px; height: ${SIDE}px; border-radius: ${SIDE * radius}px; overflow: hidden;
@@ -29,8 +35,8 @@ const html = ({ note, radius }) => `<!doctype html><style>
   svg { display: block; width: 100%; }
 </style><div id="icon"><div id="note"><div></div></div></div>
 <script type="module">
-  import { person } from '/art.js';
-  import { draw } from '/pen.js';
+  import { person } from '/art.ts';
+  import { draw } from '/pen.ts';
   const note = document.querySelector('#note div');
   note.innerHTML = draw(person('kevin', 'happy'));
   /* Closer to the face than in the game, so that it can be recognised when small */

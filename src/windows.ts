@@ -1,10 +1,23 @@
 /* The view out of the office windows. Season and weather come from the date, the light from the clock
    of the player. The weather is made up and has nothing to do with the wishes. */
-import { random } from './random.js';
+import { random } from './random.ts';
+import type { Style } from './styles.ts';
 
-const SEASONS = ['winter', 'spring', 'summer', 'autumn'];
+type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+type Weather = 'snow' | 'clouds' | 'clear' | 'fog' | 'rain' | 'leaves';
+type Light = 'night' | 'dawn' | 'day' | 'dusk';
+interface Scene {
+  season: Season;
+  weather: Weather;
+  light: Light;
+  /* How far the sun has come, from 0 to 1 */
+  sun: number;
+  fairyLights: boolean;
+}
+
+const SEASONS: Season[] = ['winter', 'spring', 'summer', 'autumn'];
 /* A weather that is listed twice is twice as likely. */
-const WEATHER = {
+const WEATHER: Record<Season, Weather[]> = {
   winter: ['snow', 'snow', 'snow', 'clouds', 'clear', 'fog'],
   spring: ['clear', 'clouds', 'clouds', 'rain'],
   summer: ['clear', 'clear', 'clouds', 'rain'],
@@ -15,28 +28,27 @@ const SUNRISE = [8.2, 7.5, 6.5, 6.5, 5.5, 5, 5.3, 6, 6.8, 7.6, 7.4, 8.1];
 const SUNSET = [16.7, 17.6, 18.4, 20.3, 21, 21.6, 21.4, 20.6, 19.5, 18.4, 16.7, 16.3];
 const TWILIGHT = 0.7;
 
-function lightAt(month, time) {
-  const rise = SUNRISE[month - 1];
-  const set = SUNSET[month - 1];
+function lightAt(month: number, time: number): Light {
+  const rise = SUNRISE[month - 1]!;
+  const set = SUNSET[month - 1]!;
   if (time < rise - TWILIGHT || time >= set + TWILIGHT) return 'night';
   if (time < rise + TWILIGHT) return 'dawn';
   return time < set - TWILIGHT ? 'day' : 'dusk';
 }
 
 /* day: such as 2026-12-28, id: of the puzzle, so that free ones differ, now: a Date for the time */
-export function sceneOf(day, id, now) {
+export function sceneOf(day: string, id: string, now: Date): Scene {
   const month = +day.slice(5, 7);
-  const season = SEASONS[Math.floor((month % 12) / 3)];
+  const season = SEASONS[Math.floor((month % 12) / 3)]!;
   const kinds = WEATHER[season];
   const hour = now.getHours();
   return {
     season,
-    weather: kinds[random(`view/${id}`).int(kinds.length)],
+    weather: kinds[random(`view/${id}`).int(kinds.length)]!,
     light: lightAt(month, hour + now.getMinutes() / 60),
-    /* How far the sun has come, from 0 to 1 */
     sun: Math.min(
       0.99,
-      Math.max(0, (hour - SUNRISE[month - 1]) / (SUNSET[month - 1] - SUNRISE[month - 1])),
+      Math.max(0, (hour - SUNRISE[month - 1]!) / (SUNSET[month - 1]! - SUNRISE[month - 1]!)),
     ),
     fairyLights: month === 12 || day.slice(5) <= '01-06',
   };
@@ -44,19 +56,27 @@ export function sceneOf(day, id, now) {
 
 /* --- Drawing --- */
 
+type Place = [x: number, y: number];
+interface View {
+  trees: Place[];
+  houses: string;
+  snow: string;
+  panes: Place[];
+}
+
 const LEAVES = { spring: '#f3b3c8', summer: '#4f9a4a', autumn: '#d9822b' };
 
-function tree(x, y, season) {
+function tree(x: number, y: number, season: Season) {
   const trunk = `<path d="M${x - 1} ${y}h2v14h-2z" fill="#6b4a30"/>`;
   if (season === 'winter')
     return `${trunk}<path d="M${x} ${y + 3}l-6-8M${x} ${y + 1}l5-8M${x} ${y + 1}v-9" stroke="#6b4a30" stroke-width="1.4" fill="none"/><path d="M${x - 7} ${y - 5}l3 1M${x + 3} ${y - 6}l3-1M${x - 1.5} ${y - 8}h3" stroke="#fff" stroke-width="1.6" fill="none"/>`;
   return `${trunk}<g fill="${LEAVES[season]}"><circle cx="${x - 4}" cy="${y}" r="5"/><circle cx="${x + 4}" cy="${y}" r="5"/><circle cx="${x}" cy="${y - 5}" r="6"/></g>`;
 }
 
-const panes = (list) => list.map(([x, y]) => `<path d="M${x} ${y}h3v4h-3z"/>`).join('');
+const panes = (list: Place[]) => list.map(([x, y]) => `<path d="M${x} ${y}h3v4h-3z"/>`).join('');
 
 /* What stands outside, one part per window. `snow` lies on the roofs, `panes` light up in the dark. */
-const VIEWS = [
+const VIEWS: View[] = [
   {
     trees: [[78, 26]],
     houses:
@@ -114,10 +134,15 @@ const VIEWS = [
   },
 ];
 
-const GROUND = { winter: '#f4f8fb', spring: '#8dbb62', summer: '#79ad55', autumn: '#b79a56' };
+const GROUND: Record<Season, string> = {
+  winter: '#f4f8fb',
+  spring: '#8dbb62',
+  summer: '#79ad55',
+  autumn: '#b79a56',
+};
 const BULBS = ['#ff6b57', '#ffd45c', '#6fd08c', '#6bbcf0', '#ff9ecb'];
 
-function skyOf({ weather, light, sun }, i, cols) {
+function skyOf({ weather, light, sun }: Scene, i: number, cols: number) {
   const clear = weather === 'clear' || weather === 'leaves';
   if (light === 'night') {
     if (!clear) return '';
@@ -126,7 +151,7 @@ function skyOf({ weather, light, sun }, i, cols) {
       [38, 12],
       [63, 5],
       [80, 13],
-    ].map(([x, y]) => `<circle cx="${((x + i * 23) % 80) + 10}" cy="${y}" r=".8"/>`);
+    ].map(([x, y]) => `<circle cx="${((x! + i * 23) % 80) + 10}" cy="${y}" r=".8"/>`);
     const moon =
       i === cols - 1
         ? '<path d="M66 4a7 7 0 1 0 7 10 7.500 7.500 0 0 1-7-10z" fill="#fdf2c4"/>'
@@ -141,13 +166,13 @@ function skyOf({ weather, light, sun }, i, cols) {
   return `<circle cx="${x}" cy="${y}" r="9" fill="#fff4b8" opacity=".4"/><circle cx="${x}" cy="${y}" r="5.500" fill="#ffe27a"/>`;
 }
 
-function cloudsOf({ weather }, i) {
+function cloudsOf({ weather }: Scene, i: number) {
   if (weather === 'clear' || weather === 'fog') return '';
   const x = 14 + ((i * 37) % 45);
   return `<g class="cloud" fill="#fff" opacity="${weather === 'clouds' ? 0.9 : 0.5}"><path d="M${x} 14a4 4 0 0 1 3-7 7 7 0 0 1 13-1 5 5 0 0 1 6 8z"/></g>`;
 }
 
-function garland(i) {
+function garland(i: number) {
   const bulbs = [12, 31, 50, 69, 88].map((x, n) => {
     const y = 1.5 + 5 * (1 - ((x - 50) / 50) ** 2);
     return `<circle cx="${x}" cy="${y + 1.5}" r="1.900" fill="${BULBS[(n + i * 2) % 5]}"/>`;
@@ -156,9 +181,9 @@ function garland(i) {
     <svg class="garland bulbs" viewBox="0 0 100 12">${bulbs.join('')}</svg>`;
 }
 
-function windowOf(scene, i, cols) {
+function windowOf(scene: Scene, i: number, cols: number) {
   const { season, weather, fairyLights } = scene;
-  const view = VIEWS[i % VIEWS.length];
+  const view = VIEWS[i % VIEWS.length]!;
   return `<span style="--i: ${i}"><svg class="view" viewBox="0 0 100 40" preserveAspectRatio="xMidYMax slice">
     ${skyOf(scene, i, cols)}${cloudsOf(scene, i)}
     <g class="scenery">${view.houses}${season === 'winter' ? `<g fill="#fff">${view.snow}</g>` : ''}
@@ -171,8 +196,13 @@ function windowOf(scene, i, cols) {
 const PIGEON = `<svg class="pigeon" viewBox="0 0 30 24"><path d="M4 13l-4 5 9 0z" fill="#59636e"/><path d="M3 16c4-8 10-8 15-6 1 7-3 11-8 11-4 0-6-2-7-5z" fill="#8d99a5"/><path d="M6 15c4-4 7-3 9-2-1 4-5 5-9 2z" fill="#6c7783"/><path d="M10 20v4M13 20v4" stroke="#d9694f" stroke-width="1.300"/><g class="head"><path d="M14 13c0-6 1-10 5-10s5 4 3 7-4 5-8 3z" fill="#7a8794"/><path d="M14.500 11c2 1.500 5 1.500 7 0-1 2.500-3 4-7 3z" fill="#5fa08a"/><path d="M23 6l4 1.500-4 1z" fill="#e8b45a"/><circle cx="20.500" cy="6" r="1" fill="#e8572f"/></g></svg>`;
 
 /* Draws only when something has changed, otherwise every move would restart the snow.
-   style: the art style from styles.js */
-export function drawWindows(element, scene, cols, style) {
+   style: the art style from styles.ts */
+export function drawWindows(
+  element: HTMLElement,
+  scene: Scene,
+  cols: number,
+  style: Pick<Style, 'id' | 'draw'>,
+) {
   const key = JSON.stringify([scene, cols, style.id]);
   if (element.dataset.scene === key) return;
   element.dataset.scene = key;
@@ -185,7 +215,8 @@ export function drawWindows(element, scene, cols, style) {
   element.innerHTML = style.draw(windows.join('') + visitor);
   const visit = element.querySelector('b');
   if (!visit) return;
-  const land = () => visit.style.setProperty('--window', Math.floor(Math.random() * cols) + 1);
+  const land = () =>
+    visit.style.setProperty('--window', String(Math.floor(Math.random() * cols) + 1));
   land();
   /* Next time it may choose another window. The bobbing head inside has an animation of its own. */
   visit.addEventListener('animationiteration', (e) => {

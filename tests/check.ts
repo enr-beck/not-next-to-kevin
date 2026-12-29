@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { desk, person } from '../src/art.js';
-import { KINDS, entryHtml, newer, parseChangelog, unread } from '../src/changelog.js';
-import { jokeOf, languages, preferredLanguage } from '../src/lang/index.js';
+import { desk, person } from '../src/art.ts';
+import { KINDS, entryHtml, newer, parseChangelog, unread, type Version } from '../src/changelog.ts';
+import { jokeOf, languages, preferredLanguage, type Texts } from '../src/lang/index.ts';
 import {
   FIRST_DAY,
   LEVELS,
@@ -17,14 +17,30 @@ import {
   parseFree,
   puzzleOf,
   weekday,
-} from '../src/puzzle.js';
-import { nextStep, openWish } from '../src/hints.js';
-import { EDITIONS, OBJECTS, PEOPLE, TYPES, allWishes, fulfilled, involved } from '../src/rules.js';
-import { dayKey, save } from '../src/store.js';
-import { statistics } from '../src/calendar.js';
-import { difficulty, openDifficulty, solutions } from '../src/solver.js';
-import { STEPS, TUTORIAL, lessonOf } from '../src/tutorial.js';
-import { sceneOf } from '../src/windows.js';
+  type BasicPuzzle,
+  type Level,
+} from '../src/puzzle.ts';
+import { nextStep, openWish, type Notes } from '../src/hints.ts';
+import {
+  EDITIONS,
+  OBJECTS,
+  PEOPLE,
+  TYPES,
+  allWishes,
+  fulfilled,
+  involved,
+  type Edition,
+  type Person,
+  type Plan,
+  type Seats,
+  type Wish,
+  type WishType,
+} from '../src/rules.ts';
+import { dayKey, save, type Game } from '../src/store.ts';
+import { statistics } from '../src/calendar.ts';
+import { difficulty, openDifficulty, solutions } from '../src/solver.ts';
+import { STEPS, TUTORIAL, lessonOf } from '../src/tutorial.ts';
+import { sceneOf } from '../src/windows.ts';
 
 const DAYS = 366;
 const DAYS_WITH_HINTS = 56;
@@ -32,8 +48,8 @@ const FREE_PER_LEVEL = 50;
 
 /* Fingerprints of all puzzles checked here, per edition. If one of them changes, players lose their
    saved games and shared links lead to other puzzles. Never adapt the fingerprint of a published
-   edition, add a new edition in src/rules.js instead. */
-const FINGERPRINTS = {
+   edition, add a new edition in src/rules.ts instead. */
+const FINGERPRINTS: Record<number, string> = {
   1: 'cb43f62efc75c3a81ad4157a9af3cb4c03ae4c159ae4b4b915ee14d704af2f7f',
   2: '1354e1c307e3058ae9fd055ae27427b38cd739af230324b668564a39e98f1a3b',
   3: '7442545b9afd75ae809e88c7e8cc3d108564f25907e79a433a689fe92d1a5107',
@@ -42,11 +58,11 @@ const FINGERPRINTS = {
 const hashes = EDITIONS.map(() => createHash('sha256'));
 
 /* Tries every seating without any shortcut, as an independent check of the solver. */
-function count(puzzle) {
+function count(puzzle: BasicPuzzle) {
   const desks = puzzle.room.cells.flatMap((c, i) => (c === 'desk' ? [i] : []));
   const open = puzzle.open ? 1 : 0;
   let n = 0;
-  const go = (i, seats, free) => {
+  const go = (i: number, seats: Seats, free: number[]) => {
     if (i === puzzle.staff.length) {
       if (puzzle.wishes.filter((w) => !fulfilled(w, seats, puzzle.room)).length <= open) n++;
       return;
@@ -54,7 +70,7 @@ function count(puzzle) {
     for (const d of free)
       go(
         i + 1,
-        { ...seats, [puzzle.staff[i]]: d },
+        { ...seats, [puzzle.staff[i]!]: d },
         free.filter((x) => x !== d),
       );
   };
@@ -63,9 +79,9 @@ function count(puzzle) {
 }
 
 /* Every seating of a room, without any wish. */
-function seatings(people, desks) {
-  if (!people.length) return [{}];
+function seatings(people: Person[], desks: number[]): Seats[] {
   const [who, ...rest] = people;
+  if (!who) return [{}];
   return desks.flatMap((d) =>
     seatings(
       rest,
@@ -76,9 +92,9 @@ function seatings(people, desks) {
 
 /* Follows the hints from an empty plan to the end. In smaller rooms it also tries every seating, to
    see that each step really follows from exactly what the hint says. */
-function followHints(p, day) {
-  const sure = [];
-  const notes = {};
+function followHints(p: BasicPuzzle, day: string) {
+  const sure: Person[] = [];
+  const notes: Notes = {};
   let openShown = false;
   const desks = p.room.cells.flatMap((c, i) => (c === 'desk' ? [i] : []));
   const every = p.staff.length < 8 ? seatings(p.staff, desks) : [];
@@ -89,9 +105,9 @@ function followHints(p, day) {
     const { who, wishes, seated, noted } = step;
     const agree = every.filter(
       (s) =>
-        wishes.every((i) => fulfilled(p.wishes[i], s, p.room)) &&
+        wishes.every((i) => fulfilled(p.wishes[i]!, s, p.room)) &&
         seated.every((x) => s[x] === p.seats[x]) &&
-        noted.every((x) => notes[x].includes(s[x])),
+        noted.every((x) => notes[x]!.includes(s[x]!)),
     );
     if (!who) {
       assert.ok(p.open && !openShown && wishes.includes(openWish(p)), `${day}: open wish`);
@@ -100,14 +116,14 @@ function followHints(p, day) {
       continue;
     }
     assert.ok(!wishes.includes(openWish(p)), `${day}: the open wish proves nothing`);
-    assert.ok(step.desks.includes(p.seats[who]), `${day}: ${who} can sit at the right desk`);
+    assert.ok(step.desks.includes(p.seats[who]!), `${day}: ${who} can sit at the right desk`);
     assert.ok(
-      agree.every((s) => step.desks.includes(s[who])),
+      agree.every((s) => step.desks.includes(s[who]!)),
       `${day}: no other desk for ${who}`,
     );
     if (step.desks.length === 1) sure.push(who);
     else {
-      assert.ok(!notes[who] || step.desks.length < notes[who].length, `${day}: something new`);
+      assert.ok(!notes[who] || step.desks.length < notes[who]!.length, `${day}: something new`);
       notes[who] = step.desks;
     }
   }
@@ -115,19 +131,19 @@ function followHints(p, day) {
 }
 
 /* day: names the puzzle in messages */
-function checkPuzzle(p, plan, day) {
+function checkPuzzle(p: BasicPuzzle, plan: Plan, day: string) {
   const open = plan.open ? 1 : 0;
   assert.equal(p.staff.length, plan.people);
   assert.ok(p.staff.includes('kevin'), `${day}: Kevin is there`);
   const found = solutions(p.staff, p.room, p.wishes, open);
   assert.equal(found.length, 1, `${day}: exactly one solution`);
-  assert.equal(found[0].broken, open, `${day}: open wishes`);
-  assert.deepEqual({ ...found[0].seats }, p.seats, `${day}: the stored solution`);
+  assert.equal(found[0]!.broken, open, `${day}: open wishes`);
+  assert.deepEqual({ ...found[0]!.seats }, p.seats, `${day}: the stored solution`);
   if (plan.level && !open) assert.equal(difficulty(p.staff, p.room, p.wishes), plan.level, day);
   if (plan.level && open) {
-    const [least, most] = plan.conflict;
+    const [least, most] = plan.conflict!;
     const { conflict, level } = openDifficulty(p.staff, p.room, p.wishes, most);
-    assert.ok(conflict >= least && conflict <= most, `${day}: finding the open wish`);
+    assert.ok(conflict && conflict >= least && conflict <= most, `${day}: finding the open wish`);
     assert.equal(level, plan.level, `${day}: after finding the open wish`);
   }
   for (const who of p.staff)
@@ -143,7 +159,7 @@ function checkPuzzle(p, plan, day) {
 }
 
 /* Only the meeting room fills two cells, and those are side by side. */
-function checkRoom({ room, wishes }, edition, day) {
+function checkRoom({ room, wishes }: BasicPuzzle, edition: Edition, day: string) {
   const { cols, cells } = room;
   const meeting = cells.flatMap((c, i) => (c === 'meeting' ? [i] : []));
   for (const { who } of wishes) assert.ok(edition.people.includes(who), `${day}: ${who}`);
@@ -151,43 +167,43 @@ function checkRoom({ room, wishes }, edition, day) {
   if (!edition.rooms) assert.ok(!meeting.length && cells.length === 3 * cols, `${day}: old room`);
   if (!meeting.length) return;
   assert.equal(meeting.length, 2, `${day}: one meeting room`);
-  assert.equal(meeting[1], meeting[0] + 1, `${day}: side by side`);
-  assert.ok(meeting[1] % cols, `${day}: in one row`);
+  assert.equal(meeting[1], meeting[0]! + 1, `${day}: side by side`);
+  assert.ok(meeting[1]! % cols, `${day}: in one row`);
 }
 
-const used = EDITIONS.map(() => new Set());
-const rooms = new Set();
-const present = EDITIONS.map(() => new Set());
-const year = [];
+const used = EDITIONS.map(() => new Set<WishType>());
+const rooms = new Set<string>();
+const present = EDITIONS.map(() => new Set<Person>());
+const year: BasicPuzzle[] = [];
 for (let i = 0; i < DAYS; i++) {
   const day = addDays(FIRST_DAY, i);
   const p = puzzleOf(day);
   year.push(p);
   const edition = day < '2027-01-01' ? 0 : day < '2027-01-04' ? 1 : day < '2027-01-11' ? 2 : 3;
   assert.equal(p.number, i + 1);
-  checkPuzzle(p, EDITIONS[edition].week[weekday(day)], day);
-  checkRoom(p, EDITIONS[edition], day);
-  hashes[edition].update(JSON.stringify(p));
+  checkPuzzle(p, EDITIONS[edition]!.week[weekday(day)]!, day);
+  checkRoom(p, EDITIONS[edition]!, day);
+  hashes[edition]!.update(JSON.stringify(p));
   /* The fingerprints of editions 2 and 3 are older than the edition after them and go on to the end
      of the year. */
   for (const older of [1, 2])
-    if (older < edition) hashes[older].update(JSON.stringify(puzzleOf(day, EDITIONS[older])));
+    if (older < edition) hashes[older]!.update(JSON.stringify(puzzleOf(day, EDITIONS[older])));
   rooms.add(`${p.room.cells.length / p.room.cols} rows`);
   if (p.room.cells.includes('meeting')) rooms.add('meeting');
   if (i < DAYS_WITH_HINTS) followHints(p, day);
   if (i < 14 && p.staff.length < 8) assert.equal(count(p), 1, `${day}: full search`);
-  for (const w of p.wishes) used[edition].add(w.type);
-  for (const who of p.staff) present[edition].add(who);
+  for (const w of p.wishes) used[edition]!.add(w.type);
+  for (const who of p.staff) present[edition]!.add(who);
 }
 assert.deepEqual([...rooms].sort(), ['3 rows', '4 rows', 'meeting'], 'every kind of room appears');
 for (const edition of EDITIONS)
-  for (const level of Object.keys(LEVELS))
+  for (const level of Object.keys(LEVELS) as Level[])
     for (let n = 1; n <= FREE_PER_LEVEL; n++) {
       const p = freePuzzle(level, n, edition.number);
       const day = { easy: 0, medium: 3, hard: 5, open: 6 }[level];
-      checkPuzzle(p, edition.week[day], p.id);
+      checkPuzzle(p, edition.week[day]!, p.id);
       checkRoom(p, edition, p.id);
-      hashes[edition.number - 1].update(JSON.stringify(p));
+      hashes[edition.number - 1]!.update(JSON.stringify(p));
       if (n <= 5) followHints(p, p.id);
       assert.deepEqual(parseFree(p.id), { level, number: n, edition: edition.number });
     }
@@ -208,8 +224,8 @@ for (const id of [
 ])
   assert.equal(parseFree(id), null, `${id} is no free puzzle`);
 
-assert.deepEqual([...used.at(-1)].sort(), [...TYPES].sort(), 'every kind of wish appears');
-assert.deepEqual([...present.at(-1)].sort(), [...PEOPLE].sort(), 'everyone appears');
+assert.deepEqual([...used.at(-1)!].sort(), [...TYPES].sort(), 'every kind of wish appears');
+assert.deepEqual([...present.at(-1)!].sort(), [...PEOPLE].sort(), 'everyone appears');
 assert.deepEqual(puzzleOf('2026-12-28'), puzzleOf('2026-12-28'));
 assert.equal(weekday('2026-12-28'), 0);
 for (const day of ['2026-12-28', '2028-02-29']) assert.ok(isDay(day), day);
@@ -220,7 +236,12 @@ assert.equal(localDay(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 
 /* Days 1 to 3 and 6 to 7 on time, day 4 later, day 5 only started. The fastest ones used hints. */
 assert.deepEqual(statistics('2026-12-08'), { solved: 0, best: undefined, longest: 0 });
-const won = (seconds, onTime = true, fixed = []) => ({ won: true, seconds, onTime, fixed });
+const won = (seconds: number, onTime = true, fixed: Person[] = []): Partial<Game> => ({
+  won: true,
+  seconds,
+  onTime,
+  fixed,
+});
 const games = [won(90), won(20, true, ['kevin']), won(75), won(80, false)];
 games.push({ won: false, seconds: 5, fixed: [] }, won(300), { ...won(30), hints: 1 });
 games.forEach((game, i) => save(dayKey(addDays(FIRST_DAY, i)), game));
@@ -229,14 +250,14 @@ save(dayKey(freeId('easy', 1)), won(10));
 assert.deepEqual(statistics('2026-12-08'), { solved: 6, best: 75, longest: 3 });
 
 /* The view out of the windows */
-const scene = (day, time) => sceneOf(day, day, new Date(`${day}T${time}`));
+const scene = (day: string, time: string) => sceneOf(day, day, new Date(`${day}T${time}`));
 for (const [day, season] of [
   ['2026-12-01', 'winter'],
   ['2027-02-28', 'winter'],
   ['2027-03-01', 'spring'],
   ['2027-06-01', 'summer'],
   ['2027-11-30', 'autumn'],
-])
+] as const)
   assert.equal(scene(day, '12:00').season, season, day);
 for (const [time, light] of [
   ['03:00', 'night'],
@@ -244,7 +265,7 @@ for (const [time, light] of [
   ['12:00', 'day'],
   ['16:30', 'dusk'],
   ['19:00', 'night'],
-])
+] as const)
   assert.equal(scene('2026-12-28', time).light, light, time);
 assert.equal(scene('2027-07-01', '19:00').light, 'day');
 assert.ok(scene('2027-01-06', '12:00').fairyLights && !scene('2027-01-07', '12:00').fairyLights);
@@ -259,42 +280,44 @@ for (let i = 0; i < DAYS; i++) {
   assert.equal(count(TUTORIAL), 1, 'the introduction has exactly one solution');
   assert.ok(wishes.every((w) => fulfilled(w, seats, room)));
   const every = seatings(staff, [0, 1, 3]);
-  const placed = {};
+  const placed: Seats = {};
   STEPS.forEach((step, i) => {
     assert.deepEqual(lessonOf(placed), { ...step, number: i + 1, wrong: false });
-    if (!step.who) return;
+    const { who } = step;
+    if (!who) return;
     const agree = every.filter(
       (s) =>
-        step.wishes.every((w) => fulfilled(wishes[w], s, room)) &&
-        Object.keys(placed).every((p) => s[p] === placed[p]),
+        step.wishes.every((w) => fulfilled(wishes[w]!, s, room)) &&
+        (Object.keys(placed) as Person[]).every((p) => s[p] === placed[p]),
     );
-    assert.ok(agree.length && agree.every((s) => s[step.who] === seats[step.who]), step.id);
-    placed[step.who] = seats[step.who];
+    assert.ok(agree.length && agree.every((s) => s[who] === seats[who]), step.id);
+    placed[who] = seats[who];
   });
   assert.ok(lessonOf({ kevin: 0 }).wrong);
 }
 
-const keys = (o, path = '') =>
+const keys = (o: object, path = ''): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
     v && typeof v === 'object' ? keys(v, `${path}${k}.`) : [`${path}${k}:${typeof v}`],
   );
 /* Everyone has jokes for every kind of wish, and none of them could be mistaken for a clue. */
-function checkJokes({ jokes, names, objects }, code) {
+function checkJokes({ jokes, names, objects }: Texts, code: string) {
   const about = TYPES.filter((type) =>
     allWishes(PEOPLE, { cells: [] }).some((w) => w.type === type && w.other),
   );
-  const groups = [
+  type Lines = Partial<Record<WishType, string[]>>;
+  const groups: [group: string, lines: Lines, types: WishType[], n: number][] = [
     ['any', jokes.any, TYPES, 3],
     ['aboutKevin', jokes.aboutKevin, about, 3],
-    ...PEOPLE.map((p) => [p, jokes.own[p], TYPES, p === 'kevin' ? 3 : 2]),
+    ...PEOPLE.map((p): (typeof groups)[number] => [p, jokes.own[p], TYPES, p === 'kevin' ? 3 : 2]),
   ];
   assert.deepEqual(Object.keys(jokes.own).sort(), [...PEOPLE].sort());
-  const own = [];
+  const own: string[] = [];
   for (const [group, lines, types, n] of groups) {
     assert.deepEqual(Object.keys(lines).sort(), [...types].sort(), `${code} ${group}`);
     for (const type of types) {
-      assert.equal(lines[type].length, n, `${code} ${group} ${type}`);
-      for (const line of lines[type]) {
+      assert.equal(lines[type]!.length, n, `${code} ${group} ${type}`);
+      for (const line of lines[type]!) {
         assert.ok(line.length <= 70 && !/[<>&]/.test(line), `${code}: ${line}`);
         const words = line.toLowerCase().split(/[^\p{L}]+/u);
         for (const clue of Object.values({ ...names, ...objects }))
@@ -303,13 +326,17 @@ function checkJokes({ jokes, names, objects }, code) {
             `${code}: ${line}`,
           );
       }
-      if (group !== 'any') own.push(...lines[type]);
+      if (group !== 'any') own.push(...lines[type]!);
     }
   }
   assert.equal(new Set(own).size, own.length, `${code}: no joke twice`);
 }
 
-assert.equal(new Set([undefined, ...PEOPLE].map(desk)).size, PEOPLE.length + 1, 'own desks');
+assert.equal(
+  new Set([undefined, ...PEOPLE].map((who) => desk(who))).size,
+  PEOPLE.length + 1,
+  'own desks',
+);
 assert.equal(new Set(PEOPLE.map((who) => person(who))).size, PEOPLE.length, 'own faces');
 
 for (const [tags, code] of [
@@ -318,7 +345,7 @@ for (const [tags, code] of [
   [['fr-FR', 'fr', 'de-DE', 'en'], 'de'],
   [['fr', 'it'], 'en'],
   [[], 'en'],
-])
+] as const)
   assert.equal(preferredLanguage(tags), code, `language for ${tags}`);
 
 const all = Object.entries(languages);
@@ -331,7 +358,8 @@ for (const [code, t] of all) {
   checkJokes(t, code);
   for (const p of year)
     for (const w of p.wishes) {
-      const text = t.wishes[w.type](
+      const write: (names: string[], w: Wish) => string = t.wishes[w.type];
+      const text = write(
         involved(w).map((p) => t.names[p]),
         w,
       );
@@ -341,8 +369,9 @@ for (const [code, t] of all) {
     }
 }
 /* The changelogs, which the game shows. Every line has to be one that the game understands. */
-const readChangelog = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-function checkChangelog(file, names) {
+const readChangelog = (file: string) =>
+  readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+function checkChangelog(file: string, names: string[]) {
   const text = readChangelog(file);
   const lines = text.slice(text.indexOf('\n## ')).split('\n').filter(Boolean);
   for (const line of lines) {
@@ -355,8 +384,8 @@ function checkChangelog(file, names) {
     else assert.ok(names.includes(line.slice(4)) || /^- \S/.test(line), `${file}: ${line}`);
   }
   const versions = parseChangelog(text);
-  assert.equal(versions.length, text.match(/^## /gm).length, file);
-  assert.equal(versions.at(-1).version, '0.1.0', file);
+  assert.equal(versions.length, text.match(/^## /gm)!.length, file);
+  assert.equal(versions.at(-1)!.version, '0.1.0', file);
   /* A little tolerance for clocks. Whoever writes local time instead of UTC is noticed here. */
   let later = Date.now() + 5 * 60_000;
   versions.forEach(({ version, time, groups }, i) => {
@@ -364,23 +393,24 @@ function checkChangelog(file, names) {
     assert.ok(at <= later, `${file}: ${version} is later than the version above it, or than now`);
     later = at;
     const order = groups.map(({ kind }) => names.findIndex((name) => KINDS[name] === kind));
-    assert.ok(order.length && order.every((n, j) => !j || n > order[j - 1]), `${file}: ${version}`);
+    assert.ok(
+      order.length && order.every((n, j) => !j || n > order[j - 1]!),
+      `${file}: ${version}`,
+    );
     assert.ok(
       groups.every(({ entries }) => entries.length),
       `${file}: ${version} has an empty group`,
     );
-    if (!versions[i + 1]) return;
-    const [major, minor, patch] = versions[i + 1].version.split('.').map(Number);
+    const older = versions[i + 1];
+    if (!older) return;
+    const [major, minor, patch] = older.version.split('.').map(Number) as [number, number, number];
     const next = [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
-    assert.ok(
-      next.includes(version),
-      `${file}: ${version} does not follow ${versions[i + 1].version}`,
-    );
+    assert.ok(next.includes(version), `${file}: ${version} does not follow ${older.version}`);
   });
   return versions;
 }
 /* One line per version, so that a difference is easy to find */
-const outline = (versions) =>
+const outline = (versions: Version[]) =>
   versions.map(
     ({ version, time, groups }) =>
       `${version} ${time} ${groups.map((g) => `${g.kind}: ${g.entries.length}`).join(', ')}`,
@@ -397,10 +427,11 @@ const [sample] = parseChangelog(
   '# Changelog\n\n## [0.1.1] - 2026-12-24 09:30 UTC - A & <i>b</i>\n\n### Fixed\n\n' +
     '- **New** <img src=x onerror="alert(1)"> `code` [link](javascript:alert(1)). ([#1](https://example.org/1))\n',
 );
+assert.ok(sample);
 assert.equal(sample.time, '2026-12-24T09:30Z');
 assert.equal(entryHtml(sample.title), 'A &amp; &lt;i&gt;b&lt;/i&gt;');
-assert.ok(!sample.groups[0].entries[0].includes('#1'), 'no link to the pull request');
-const html = entryHtml(sample.groups[0].entries[0]);
+assert.ok(!sample.groups[0]!.entries[0]!.includes('#1'), 'no link to the pull request');
+const html = entryHtml(sample.groups[0]!.entries[0]!);
 assert.deepEqual(html.match(/<[^>]*>/g), ['<b>', '</b>'], html);
 assert.ok(!html.includes('javascript'), html);
 
@@ -408,7 +439,7 @@ assert.ok(newer('0.1.10', '0.1.9') && newer('0.2.0', '0.1.99') && newer('1.0.0',
 assert.ok(!newer('0.1.9', '0.1.10') && !newer('0.1.9', '0.1.9'));
 save('seenVersion', '0.1.0');
 assert.equal(unread(versions).length, versions.length - 1);
-save('seenVersion', versions[0].version);
+save('seenVersion', versions[0]!.version);
 assert.equal(unread(versions).length, 0);
 
 console.log(`${DAYS} puzzles and ${all.length} languages are fine.`);

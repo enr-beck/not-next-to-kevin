@@ -1,5 +1,7 @@
-/* See jokes.de.js for what a joke must not do. */
-export default {
+/* See jokes.de.ts for what a joke must not do. */
+import type german from './jokes.de.ts';
+
+const jokes: typeof german = {
   any: {
     window: [
       'I grow tomatoes.',
@@ -928,3 +930,4 @@ export default {
     },
   },
 };
+export default jokes;

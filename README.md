@@ -56,7 +56,7 @@ New people, kinds of wishes and rooms come in editions, each beginning on a cert
 
 ## Development
 
-You need Node.js 22.13 or newer.
+The game is written in TypeScript. You need Node.js 22.18 or newer, which runs the tests and scripts without a build.
 
 ```bash
 npm install
@@ -68,46 +68,49 @@ npm run dev
 | `npm run build`        | Builds the game into `dist`                                                         |
 | `npm test`             | Checks all puzzles of a year (exactly one solution, right difficulty) and all texts |
 | `npm run test:browser` | Builds the game and plays it in a browser, on desktop and phone size                |
+| `npm run typecheck`    | Checks all types, and that every language has the same texts                        |
 | `npm run icons`        | Draws the app icons again, for example after changing Kevin or the stationery style |
 | `npm run screenshots`  | Takes the pictures in this file again, after `npm run build`                        |
 | `npm run format`       | Formats the code                                                                    |
 
 | File                                        | Content                                                    |
 | ------------------------------------------- | ---------------------------------------------------------- |
-| `src/rules.js`                              | People, weekdays and all kinds of wishes, without any text |
-| `src/puzzle.js`                             | Computes the daily and free puzzles                        |
-| `src/solver.js`                             | Counts solutions and rates the difficulty                  |
-| `src/hints.js`                              | Finds the next step and the wishes that explain it         |
-| `src/tutorial.js`                           | The introduction: its practice puzzle and its steps        |
+| `src/rules.ts`                              | People, weekdays and all kinds of wishes, without any text |
+| `src/puzzle.ts`                             | Computes the daily and free puzzles                        |
+| `src/solver.ts`                             | Counts solutions and rates the difficulty                  |
+| `src/hints.ts`                              | Finds the next step and the wishes that explain it         |
+| `src/tutorial.ts`                           | The introduction: its practice puzzle and its steps        |
 | `src/lang/`                                 | All texts, one file per language, plus one for the jokes   |
-| `src/art.js`, `src/belongings.js`           | People, objects, and what everyone has on their desk       |
-| `src/windows.js`                            | View out of the windows: time of day, season and weather   |
-| `src/styles.js`                             | The art styles to choose from, and the default one         |
-| `src/redraw.js`                             | Draws the finished drawings again in another style         |
-| `src/pen.js`, `src/pen.css`                 | Stationery, the default: pen and highlighters              |
-| `src/collage.js`, `src/collage.css`         | Paper collage                                              |
-| `src/spreadsheet.js`, `src/spreadsheet.css` | Spreadsheet                                                |
-| `src/fax.js`, `src/fax.css`                 | Fax machine: hatchings instead of colours                  |
-| `src/stitch.js`, `src/stitch.css`           | Cross-stitch                                               |
-| `src/seventies.js`, `src/seventies.css`     | Seventies: few inks and a coarse screen                    |
-| `src/clay.js`, `src/clay.css`               | Clay: round shapes with light and shade                    |
+| `src/art.ts`, `src/belongings.ts`           | People, objects, and what everyone has on their desk       |
+| `src/windows.ts`                            | View out of the windows: time of day, season and weather   |
+| `src/styles.ts`                             | The art styles to choose from, and the default one         |
+| `src/redraw.ts`                             | Draws the finished drawings again in another style         |
+| `src/pen.ts`, `src/pen.css`                 | Stationery, the default: pen and highlighters              |
+| `src/collage.ts`, `src/collage.css`         | Paper collage                                              |
+| `src/spreadsheet.ts`, `src/spreadsheet.css` | Spreadsheet                                                |
+| `src/fax.ts`, `src/fax.css`                 | Fax machine: hatchings instead of colours                  |
+| `src/stitch.ts`, `src/stitch.css`           | Cross-stitch                                               |
+| `src/seventies.ts`, `src/seventies.css`     | Seventies: few inks and a coarse screen                    |
+| `src/clay.ts`, `src/clay.css`               | Clay: round shapes with light and shade                    |
 | `src/room.css`                              | Colours of each weekday, windows, carpet and shadows       |
-| `src/motion.js`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
-| `src/calendar.js`                           | Calendar and statistics                                    |
-| `src/changelog.js`                          | "What's new?", made from the two changelogs                |
-| `src/pwa.js`, `src/service-worker.js`       | Installable app, offline use and updates                   |
-| `src/index.html`, `src/main.js`             | The page and its interface                                 |
+| `src/motion.ts`, `src/motion.css`           | All movement, and the party after a solved puzzle          |
+| `src/calendar.ts`                           | Calendar and statistics                                    |
+| `src/changelog.ts`                          | "What's new?", made from the two changelogs                |
+| `src/pwa.ts`, `src/service-worker.ts`       | Installable app, offline use and updates                   |
+| `src/index.html`, `src/main.ts`             | The page and its interface                                 |
 | `public/softcap-splash.js`                  | The intro of Soft Cap Games, an unchanged copy             |
 
 All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
 
 Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published.
 
+The types of the texts come from `src/lang/de.ts`, so a text that is missing in another language or left over there fails the type check. The service worker has a `tsconfig.worker.json` of its own, because it does not run in the page.
+
 New people, objects and belongings are only drawn once, in the classic style. The other styles are made from these drawings, so look at them in all styles. If the game looks different afterwards, take the pictures in `docs` again.
 
 The intro comes from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand). Change it there first and then copy it here. It stays away when a script controls the browser, so tests and pictures get to the game directly.
 
-**Careful:** changes to `src/rules.js`, `src/puzzle.js`, `src/solver.js` or `src/random.js` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.js` that begins on a day in the future.
+**Careful:** changes to `src/rules.ts`, `src/puzzle.ts`, `src/solver.ts` or `src/random.ts` can change past puzzles. `npm test` notices that. Add anything new as another edition in `src/rules.ts` that begins on a day in the future.
 
 ## License
 

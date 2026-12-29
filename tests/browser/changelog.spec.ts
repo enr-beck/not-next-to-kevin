@@ -1,11 +1,11 @@
 /* "What's new?": opening, turning pages and unfolding, made from the same files as the game. */
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
-import { parseChangelog } from '../../src/changelog.js';
-import de from '../../src/lang/de.js';
-import { STYLES } from '../../src/styles.js';
+import { expect, test, type Page } from '@playwright/test';
+import { parseChangelog } from '../../src/changelog.ts';
+import de from '../../src/lang/de.ts';
+import { STYLES } from '../../src/styles.ts';
 
-const read = (file) =>
+const read = (file: string) =>
   parseChangelog(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 const german = read('CHANGELOG.de.md');
 const english = read('CHANGELOG.md');
@@ -15,10 +15,16 @@ const HOUR = 60 * 60_000;
 test.use({ timezoneId: 'Pacific/Auckland' });
 
 /* after: how long after the newest version, saved: what the browser remembers */
-const start = async (page, { after = 60_000, saved = { seenRules: true } } = {}) => {
-  const errors = [];
+const start = async (
+  page: Page,
+  {
+    after = 60_000,
+    saved = { seenRules: true },
+  }: { after?: number; saved?: Record<string, unknown> } = {},
+) => {
+  const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.clock.install({ time: Date.parse(german[0].time) + after });
+  await page.clock.install({ time: Date.parse(german[0]!.time) + after });
   await page.addInitScript((entries) => {
     for (const [key, value] of Object.entries(entries))
       localStorage[`not-next-to-kevin.${key}`] ??= JSON.stringify(value);
@@ -26,9 +32,9 @@ const start = async (page, { after = 60_000, saved = { seenRules: true } } = {})
   await page.goto('/');
   return errors;
 };
-const button = (page) => page.locator('#open-changelog');
-const badge = (page) => page.locator('#open-changelog b');
-const items = (page) => page.locator('#versions details');
+const button = (page: Page) => page.locator('#open-changelog');
+const badge = (page: Page) => page.locator('#open-changelog b');
+const items = (page: Page) => page.locator('#versions details');
 
 test('on the very first visit everything counts as read', async ({ page }) => {
   await start(page, { saved: {} });
@@ -43,7 +49,7 @@ test('on the very first visit everything counts as read', async ({ page }) => {
 });
 
 test('unread versions are counted and marked until they have been seen', async ({ page }) => {
-  await start(page, { saved: { seenRules: true, seenVersion: german[2].version } });
+  await start(page, { saved: { seenRules: true, seenVersion: german[2]!.version } });
   await expect(badge(page)).toHaveText('2');
   await expect(button(page)).toHaveAccessibleName(`${de.changelog.title}, 2 ungelesen`);
   await button(page).click();
@@ -72,9 +78,9 @@ test('only the newest version is open, the others unfold by tap and by keyboard'
   await expect(items(page).first().locator('li').first()).toBeVisible();
 
   const second = items(page).nth(1);
-  const kinds = german[1].groups.map(({ kind }) => de.changelog.kinds[kind]);
-  await expect(second.locator('h4')).toHaveText(german[1].title);
-  await expect(second.locator('summary')).toContainText(german[1].version);
+  const kinds = german[1]!.groups.map(({ kind }) => de.changelog.kinds[kind]);
+  await expect(second.locator('h4')).toHaveText(german[1]!.title);
+  await expect(second.locator('summary')).toContainText(german[1]!.version);
   await expect(second.locator('.kinds i')).toHaveCount(kinds.length);
   for (const kind of kinds)
     await expect(second.locator('summary').getByRole('img', { name: kind })).toBeVisible();
@@ -112,20 +118,20 @@ test('ten versions per page, in the order of the file', async ({ page }) => {
 });
 
 test('days and times are those of the player', async ({ page }) => {
-  const here = (options) =>
+  const here = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('de', { timeZone: 'Pacific/Auckland', ...options }).format(
-      new Date(german[0].time),
+      new Date(german[0]!.time),
     );
   const day = page.locator('#versions h3').first();
   await start(page, { after: 0 });
   await button(page).click();
   await expect(day).toHaveText('Heute');
   await expect(page.locator('#versions time').first()).toHaveText(here({ timeStyle: 'short' }));
-  await page.clock.setSystemTime(Date.parse(german[0].time) + 24 * HOUR);
+  await page.clock.setSystemTime(Date.parse(german[0]!.time) + 24 * HOUR);
   await page.reload();
   await button(page).click();
   await expect(day).toHaveText('Gestern');
-  await page.clock.setSystemTime(Date.parse(german[0].time) + 72 * HOUR);
+  await page.clock.setSystemTime(Date.parse(german[0]!.time) + 72 * HOUR);
   await page.reload();
   await button(page).click();
   await expect(day).toHaveText(here({ dateStyle: 'medium' }).replace(/\b0/g, ''));
@@ -135,12 +141,12 @@ test('the English game shows the English changelog', async ({ page }) => {
   await start(page);
   await page.locator('#language').click();
   await button(page).click();
-  await expect(page.locator('#versions h4').first()).toHaveText(english[0].title);
+  await expect(page.locator('#versions h4').first()).toHaveText(english[0]!.title);
   await expect(page.locator('#versions h4').first()).toHaveAttribute('lang', 'en');
   await expect(page.locator('#versions')).not.toContainText('#');
 });
 
-for (const colorScheme of ['light', 'dark'])
+for (const colorScheme of ['light', 'dark'] as const)
   test(`it fits and is readable in every style, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await start(page);
@@ -149,9 +155,9 @@ for (const colorScheme of ['light', 'dark'])
       await page.locator(`[data-style-id="${style}"]`).click();
       await button(page).click();
       const { contrasts, wide } = await page.evaluate(() => {
-        const canvas = document.createElement('canvas').getContext('2d');
-        const list = document.getElementById('versions');
-        const luminance = (color) => {
+        const canvas = document.createElement('canvas').getContext('2d')!;
+        const list = document.getElementById('versions')!;
+        const luminance = (color: string) => {
           const probe = list.appendChild(document.createElement('span'));
           probe.style.color = color;
           canvas.fillStyle = getComputedStyle(probe).color;
@@ -160,7 +166,7 @@ for (const colorScheme of ['light', 'dark'])
           const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
             .map((v) => v / 255)
             .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
         };
         /* Icons have the colour of the card on that of their kind, so the contrast is the same. */
         const card = luminance('var(--card)');

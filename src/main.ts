@@ -6,10 +6,10 @@ import './room.css';
 import './motion.css';
 import english from '../CHANGELOG.md?raw';
 import german from '../CHANGELOG.de.md?raw';
-import { desk, objects, person, punch } from './art.js';
-import { clock, showCalendar } from './calendar.js';
-import { markRead, parseChangelog, showChangelog, unread } from './changelog.js';
-import { jokeOf, languages, preferredLanguage } from './lang/index.js';
+import { desk, objects, person, punch, type Mood } from './art.ts';
+import { clock, showCalendar } from './calendar.ts';
+import { markRead, parseChangelog, showChangelog, unread, type Version } from './changelog.ts';
+import { isLanguage, jokeOf, languages, preferredLanguage, type Language } from './lang/index.ts';
 import {
   FIRST_DAY,
   LEVELS,
@@ -21,44 +21,85 @@ import {
   parseFree,
   puzzleOf,
   weekday,
-} from './puzzle.js';
-import { nextStep, openWish } from './hints.js';
-import { calmly, throwParty } from './motion.js';
-import { adjacent, fulfilled, involved } from './rules.js';
-import { startServiceWorker } from './pwa.js';
-import { dayKey, load, save } from './store.js';
-import { DEFAULT, STYLES, THEMES, loadStyle, setTheme, wear } from './styles.js';
-import { STEPS, TUTORIAL, lessonOf } from './tutorial.js';
-import { drawWindows, sceneOf } from './windows.js';
+  type DailyPuzzle,
+  type FreePuzzle,
+  type Level,
+} from './puzzle.ts';
+import { nextStep, openWish } from './hints.ts';
+import { calmly, throwParty } from './motion.ts';
+import {
+  adjacent,
+  fulfilled,
+  involved,
+  type Person,
+  type Plan,
+  type Seats,
+  type Wish,
+} from './rules.ts';
+import { startServiceWorker } from './pwa.ts';
+import { dayKey, load, loadGame, save, type Game } from './store.ts';
+import {
+  DEFAULT,
+  STYLES,
+  THEMES,
+  loadStyle,
+  setTheme,
+  wear,
+  type Style,
+  type StyleId,
+} from './styles.ts';
+import { STEPS, TUTORIAL, lessonOf, type Tutorial } from './tutorial.ts';
+import { drawWindows, sceneOf } from './windows.ts';
 
-const $ = (id) => document.getElementById(id);
+/* The elements that are more than a plain HTMLElement */
+interface Elements {
+  calendar: HTMLDialogElement;
+  changelog: HTMLDialogElement;
+  check: HTMLButtonElement;
+  copy: HTMLButtonElement;
+  following: HTMLButtonElement;
+  free: HTMLDialogElement;
+  hint: HTMLButtonElement;
+  manifest: HTMLLinkElement;
+  'open-calendar': HTMLButtonElement;
+  previous: HTMLButtonElement;
+  reset: HTMLButtonElement;
+  result: HTMLTextAreaElement;
+  rules: HTMLDialogElement;
+  styles: HTMLDialogElement;
+  undo: HTMLButtonElement;
+  welcome: HTMLDialogElement;
+  won: HTMLDialogElement;
+}
+/* Only for elements that are in src/index.html or have just been drawn */
+const $ = <Id extends string>(id: Id) =>
+  document.getElementById(id) as Id extends keyof Elements ? Elements[Id] : HTMLElement;
+/* The element around the target of an event that fits. In the page, all targets are elements. */
+const closest = (e: Event, selector: string) =>
+  (e.target as Element).closest?.<HTMLElement>(selector);
 let today = localDay();
 
-let language = languages[load('language')]
-  ? load('language')
-  : preferredLanguage(navigator.languages);
+const saved = load('language');
+let language: Language = isLanguage(saved) ? saved : preferredLanguage(navigator.languages);
 let t = languages[language];
 setTheme(load('theme'));
-/* The art style, see styles.js */
+/* The art style, see styles.ts */
 let style = await loadStyle(load('style') ?? DEFAULT);
-let puzzle;
-/* seats: { person: cell }, fixed: people placed by a hint, ticks: numbers of ticked wishes,
-   hints: how many were asked for, clue: the last one, a step from hints.js that is `solved` or not,
-   notes: { person: desks left after a hint }, openShown: the open wish is known from a hint,
-   results: one list of true/false per check, one entry per wish */
-let game;
-let undo = [];
-let selected = null;
-let broken = [];
+type Puzzle = DailyPuzzle | FreePuzzle | Tutorial;
+let puzzle: Puzzle;
+let game: Game;
+let undo: string[] = [];
+let selected: Person | null = null;
+let broken: number[] = [];
 let message = '';
 /* The seats that were drawn last. Whoever sits elsewhere now drops onto the chair. */
-let shown = {};
+let shown: Seats = {};
 /* True only while drawing the result of a check */
 let checked = false;
 /* Ends the party after a solved puzzle, null when there is none */
-let endParty = null;
+let endParty: (() => void) | null = null;
 
-const fresh = () => ({
+const fresh = (): Game => ({
   seats: {},
   fixed: [],
   ticks: [],
@@ -71,18 +112,18 @@ const fresh = () => ({
   won: false,
 });
 const persist = () => puzzle.tutorial || save(dayKey(puzzle.id), game);
-const at = (cell) => puzzle.staff.find((p) => game.seats[p] === cell);
-const right = (p) => game.seats[p] === puzzle.seats[p];
+const at = (cell: number) => puzzle.staff.find((p) => game.seats[p] === cell);
+const right = (p: Person) => game.seats[p] === puzzle.seats[p];
 const waiting = () => puzzle.staff.filter((p) => game.seats[p] === undefined);
-const name = (p) => t.names[p];
+const name = (p: Person) => t.names[p];
 
 /* id: a day or the id of a free puzzle */
-function open(id) {
+function open(id: string) {
   const free = parseFree(id);
-  start(free ? freePuzzle(free.level, free.number, free.edition) : puzzleOf(id), load(dayKey(id)));
+  start(free ? freePuzzle(free.level, free.number, free.edition) : puzzleOf(id), loadGame(id));
 }
 
-function start(next, saved) {
+function start(next: Puzzle, saved?: Partial<Game>) {
   endParty?.();
   endParty = null;
   puzzle = next;
@@ -99,7 +140,7 @@ function start(next, saved) {
 
 /* --- Address --- */
 
-const page = () => location.href.split(/[?#]/)[0];
+const page = () => location.href.split(/[?#]/)[0]!;
 
 /* A shared link ends with the day of its puzzle, such as #2026-12-28, or with a free one, such as
    #free-easy-12. */
@@ -113,7 +154,7 @@ function openLink() {
   const id = location.hash.slice(1);
   if (parseFree(id)) return open(id);
   const day = linkedDay();
-  const early = day > today;
+  const early = !!day && day > today;
   open(day && !early ? day : today < FIRST_DAY ? FIRST_DAY : today);
   /* In another time zone the day of a friend may not have begun yet. */
   if (early) {
@@ -134,14 +175,16 @@ function updateAddress() {
 /* --- Introduction --- */
 
 function startTutorial() {
-  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) dialog.close();
   persist();
   start(TUTORIAL);
 }
 
 function lessonText() {
   const { id, wrong } = lessonOf(game.seats);
-  return t.tutorial.steps[id][wrong ? 'wrong' : 'text'];
+  /* Nothing can be wrong in the last step. */
+  const texts: { text: string; wrong?: string } = t.tutorial.steps[id];
+  return texts[wrong ? 'wrong' : 'text'];
 }
 
 /* The wishes that a hint or the introduction points to */
@@ -151,15 +194,21 @@ const pointedAt = () =>
 /* --- Free play --- */
 
 /* Remembers the last number of each level. Puzzles from a link do not count until you go on from there. */
-function openFree(level, number) {
-  save('free', { ...load('free'), [level]: number });
+/* The last numbers. Anything that is no object is as good as nothing saved. */
+function loadFree(): Partial<Record<Level, number>> | undefined {
+  const free = load('free');
+  return typeof free === 'object' && free !== null ? free : undefined;
+}
+
+function openFree(level: Level, number: number) {
+  save('free', { ...loadFree(), [level]: number });
   open(freeId(level, number));
 }
 
 /* The last puzzle of this level, or the next one if that is solved. */
-function nextFree(level, from = load('free')?.[level] ?? 1) {
+function nextFree(level: Level, from = loadFree()?.[level] ?? 1) {
   let number = from;
-  while (load(dayKey(freeId(level, number)))?.won) number++;
+  while (loadGame(freeId(level, number))?.won) number++;
   return number;
 }
 
@@ -169,9 +218,9 @@ function playOn() {
   else showLevels();
 }
 
-function step(n) {
+function step(n: number) {
   if (puzzle.free) openFree(puzzle.free, puzzle.number + n);
-  else open(addDays(puzzle.day, n));
+  else if (puzzle.day) open(addDays(puzzle.day, n));
 }
 
 const unfulfilled = () =>
@@ -179,7 +228,7 @@ const unfulfilled = () =>
 
 /* --- Moves --- */
 
-function change(action) {
+function change(action: () => void) {
   if (game.won) return;
   const before = JSON.stringify(game.seats);
   action();
@@ -195,7 +244,7 @@ function change(action) {
 }
 
 /* Moves someone to a desk, or off the plan without a desk. Whoever sat there takes the old desk. */
-function seat(who, cell) {
+function seat(who: Person, cell?: number) {
   if (game.fixed.includes(who)) return;
   const other = cell === undefined ? undefined : at(cell);
   if (other && game.fixed.includes(other)) return;
@@ -208,16 +257,17 @@ function seat(who, cell) {
   else game.seats[who] = cell;
 }
 
-function tapPerson(p) {
+function tapPerson(p: Person) {
   if (game.won || game.fixed.includes(p)) return;
   selected = selected === p ? null : p;
   render();
 }
 
-function tapDesk(cell) {
+function tapDesk(cell: number) {
   if (game.won) return;
   const there = at(cell);
-  if (selected && selected !== there) change(() => seat(selected, cell));
+  const who = selected;
+  if (who && who !== there) change(() => seat(who, cell));
   else if (there) tapPerson(there);
 }
 
@@ -254,7 +304,7 @@ function celebrate() {
 
 function wonText() {
   if (puzzle.tutorial) return t.tutorial.won;
-  if (puzzle.open) return t.wonOpen(name(puzzle.wishes[broken[0]].who));
+  if (puzzle.open) return t.wonOpen(name(puzzle.wishes[broken[0]!]!.who));
   return puzzle.free ? t.wonFree : t.won;
 }
 
@@ -273,7 +323,7 @@ function hint() {
   if (game.won) return;
   selected = null;
   message = '';
-  if (clue() && !clue().solved) solveClue();
+  if (clue() && !clue()!.solved) solveClue();
   else {
     const sure = puzzle.staff.filter(right);
     /* Once everyone in the open wish sits right, the plan already shows that it is the open one. */
@@ -291,7 +341,7 @@ function hint() {
 
 /* The second tap on the same hint shows the answer. */
 function solveClue() {
-  const c = game.clue;
+  const c = game.clue!;
   c.solved = true;
   if (!c.who) game.openShown = true;
   else if (c.desks.length > 1) game.notes[c.who] = c.desks;
@@ -305,11 +355,11 @@ function solveClue() {
 }
 
 function clueText() {
-  const c = clue();
-  const names = (people) => t.list(people.map(name));
-  const authors = names([...new Set(c.wishes.map((i) => puzzle.wishes[i].who))]);
+  const c = clue()!;
+  const names = (people: Person[]) => t.list(people.map(name));
+  const authors = names([...new Set(c.wishes.map((i) => puzzle.wishes[i]!.who))]);
   if (c.solved) {
-    if (!c.who) return t.openFound(name(puzzle.wishes[openWish(puzzle)].who));
+    if (!c.who) return t.openFound(name(puzzle.wishes[openWish(puzzle)]!.who));
     if (c.desks.length > 1) return t.narrowed(name(c.who), c.desks.length);
     return t.hinted(name(c.who), c.wishes.length);
   }
@@ -325,28 +375,29 @@ function clueText() {
 }
 
 /* Desks that are left for the selected person, or for the one the last hint was about. */
-function markedDesks() {
+function markedDesks(): number[] {
   if (game.won) return [];
   const c = clue();
-  const who = selected ?? (c?.solved && c.desks?.length > 1 ? c.who : null);
-  return game.notes[who] ?? [];
+  const who = selected ?? (c?.solved && c.desks && c.desks.length > 1 ? c.who : null);
+  return (who && game.notes[who]) ?? [];
 }
 
 /* --- Drawing --- */
 
-const moodOf = (p) => {
-  if (broken.some((i) => puzzle.wishes[i].who === p)) return 'sad';
+const moodOf = (p: Person): Mood => {
+  if (broken.some((i) => puzzle.wishes[i]!.who === p)) return 'sad';
   if (endParty) return 'cheer';
   return game.won ? 'happy' : 'calm';
 };
 
 /* Once the puzzle is solved, everyone next to Kevin moves away from him, except those who wanted
    to sit there. Returns the direction as columns and rows. */
-function awayFromKevin(p) {
+function awayFromKevin(p: Person) {
   const { cols } = puzzle.room;
-  const [me, kevin] = [game.seats[p], game.seats.kevin];
+  /* Kevin is in every puzzle, and in a solved one everyone sits. */
+  const [me, kevin] = [game.seats[p]!, game.seats.kevin!];
   if (!game.won || !adjacent(me, kevin, cols)) return null;
-  const likesHim = (w, i) =>
+  const likesHim = (w: Wish, i: number) =>
     w.who === p &&
     ['next', 'between'].includes(w.type) &&
     involved(w).includes('kevin') &&
@@ -355,14 +406,16 @@ function awayFromKevin(p) {
   return [(me % cols) - (kevin % cols), Math.floor(me / cols) - Math.floor(kevin / cols)];
 }
 
-function wishText(w) {
-  return t.wishes[w.type](
+/* Some wishes do not need the names or the details. */
+function wishText(w: Wish) {
+  const write: (names: string[], w: Wish) => string = t.wishes[w.type];
+  return write(
     involved(w).map((p) => `<b>${name(p)}</b>`),
     w,
   );
 }
 
-const stars = (n) =>
+const stars = (n: number) =>
   `<i role="img" aria-label="${t.stars(n)}">` +
   `${[1, 2, 3, 4, 5].map((i) => `<svg viewBox="0 0 12 12" class="${i <= n ? 'on' : ''}"><circle cx="6" cy="6" r="4.5"/></svg>`).join('')}</i>`;
 
@@ -389,18 +442,18 @@ function renderStatus() {
 
 const ROW_TIME = 2600;
 const ROW_DELAY = 350;
-let rowTimer = null;
+let rowTimer: ReturnType<typeof setTimeout> | undefined;
 
 /* Which rows a wish is about and what to say about them. This only looks at who already has a desk,
    never at the solution. While nobody in the wish has one, all rows show what a row is. */
-function rowsOf(w) {
+function rowsOf(w: Wish): { rows: number[]; text: string } | null {
   const { cols, cells } = puzzle.room;
   const count = cells.length / cols;
   if (w.type === 'back') return { rows: [count - 1], text: t.backRow };
   if (w.type !== 'row' && w.type !== 'notRow') return null;
-  const seated = [w.other, w.who].find((p) => game.seats[p] !== undefined);
+  const seated = [w.other, w.who].find((p) => p && game.seats[p] !== undefined);
   if (!seated) return { rows: [...Array(count).keys()], text: t.allRows };
-  const row = Math.floor(game.seats[seated] / cols);
+  const row = Math.floor(game.seats[seated]! / cols);
   return { rows: [row], text: t.rowOf(name(seated), row + 1) };
 }
 
@@ -410,7 +463,7 @@ function hideRows() {
   $('status').style.minHeight = '';
 }
 
-function showRows(w) {
+function showRows(w: Wish) {
   hideRows();
   renderStatus();
   const found = rowsOf(w);
@@ -445,7 +498,7 @@ const renderWindows = () =>
 function render() {
   hideRows();
   /* Rebuilding the buttons would lose the keyboard focus. */
-  const focus = document.activeElement?.dataset;
+  const focus = (document.activeElement as HTMLElement | null)?.dataset;
   const again = focus?.cell
     ? `[data-cell="${focus.cell}"]`
     : focus?.who && `[data-who="${focus.who}"]`;
@@ -456,7 +509,7 @@ function render() {
   $('title').ariaLabel = t.title;
   const manifest = `./manifest.${language}.webmanifest`;
   if ($('manifest').getAttribute('href') !== manifest) $('manifest').href = manifest;
-  $('update').firstElementChild.textContent = t.newVersion;
+  $('update').firstElementChild!.textContent = t.newVersion;
   $('reload').textContent = t.reload;
   $('help').textContent = t.rules;
   $('open-styles').ariaLabel = t.chooseStyle;
@@ -474,16 +527,16 @@ function render() {
   $('about').innerHTML = tutorial
     ? t.tutorial.step(lesson?.number ?? STEPS.length, STEPS.length)
     : (free ? `${t.free} ${number}` : t.puzzleNumber(number)) + stars(puzzle.stars);
-  for (const id of ['previous', 'following']) $(id).hidden = !!tutorial;
+  for (const id of ['previous', 'following'] as const) $(id).hidden = !!tutorial;
   $('open-calendar').disabled = !!tutorial;
   $('calendar-icon').ariaLabel = t.calendar;
   $('calendar-icon').toggleAttribute('hidden', !!free || !!tutorial);
   $('levels-icon').ariaLabel = t.chooseLevel;
   $('levels-icon').toggleAttribute('hidden', !free);
   $('previous').ariaLabel = free ? t.previousFree : t.previous;
-  $('previous').disabled = free ? number === 1 : day <= FIRST_DAY;
+  $('previous').disabled = free ? number === 1 : !!day && day <= FIRST_DAY;
   $('following').ariaLabel = free ? t.followingFree : t.following;
-  $('following').disabled = !free && day >= today;
+  $('following').disabled = !free && !!day && day >= today;
 
   const { cols, cells } = puzzle.room;
   const marked = markedDesks();
@@ -491,11 +544,11 @@ function render() {
   $('desktop').style.setProperty('--clock', `${-performance.now() / 1000}s`);
   $('room').classList.toggle('party', !!endParty);
   /* Free puzzles have no weekday, there the colours change with the number. */
-  document.documentElement.dataset.weekday = free ? number % 7 : weekday(day ?? today);
+  document.documentElement.dataset.weekday = String(free ? number % 7 : weekday(day ?? today));
   renderWindows();
   $('edges').innerHTML = style.edges(puzzle.room, {
     selected,
-    cell: game.seats[selected],
+    cell: selected ? game.seats[selected] : undefined,
     formula: game.won ? t.formulas.won : selected ? t.formulas.who(name(selected)) : t.formulas.all,
     nowhere: t.formulas.nowhere,
     fax: [
@@ -507,9 +560,9 @@ function render() {
   });
   $('windows').ariaLabel = t.window;
   $('plan').ariaLabel = t.plan;
-  $('plan').style.setProperty('--cols', cols);
-  $('plan').style.setProperty('--rows', cells.length / cols);
-  $('windows').style.setProperty('--cols', cols);
+  $('plan').style.setProperty('--cols', String(cols));
+  $('plan').style.setProperty('--rows', String(cells.length / cols));
+  $('windows').style.setProperty('--cols', String(cols));
   $('plan').innerHTML = cells
     .map((kind, i) => {
       if (kind === 'gap') return '<div class="gap"></div>';
@@ -554,10 +607,10 @@ function render() {
   $('desktop').classList.toggle('tutorial', !!tutorial);
   renderStatus();
 
-  for (const id of ['undo', 'reset', 'hint', 'check']) $(id).textContent = t[id];
-  if (clue() && !clue().solved) $('hint').textContent = t.solveHint;
+  for (const id of ['undo', 'reset', 'hint', 'check'] as const) $(id).textContent = t[id];
+  if (clue() && !clue()!.solved) $('hint').textContent = t.solveHint;
   /* A solved plan needs no tools any more. */
-  for (const id of ['undo', 'reset', 'hint']) $(id).hidden = game.won || !!tutorial;
+  for (const id of ['undo', 'reset', 'hint'] as const) $(id).hidden = game.won || !!tutorial;
   /* In the introduction this button leaves it at any time. */
   $('more').hidden = !game.won && !tutorial;
   $('more').textContent = tutorial
@@ -580,7 +633,7 @@ function render() {
   $('wishes').style.setProperty('--done', JSON.stringify(t.done));
   $('wishes').innerHTML = puzzle.staff
     .map((p) => {
-      const mine = puzzle.wishes.flatMap((w, i) => (w.who === p ? [[w, i]] : []));
+      const mine = puzzle.wishes.flatMap((w, i) => (w.who === p ? [[w, i] as const] : []));
       return `<li class="${p === selected ? 'selected' : ''}">
         <button type="button" class="face" data-who="${p}" aria-pressed="${p === selected}">${style.draw(person(p, moodOf(p)))}<span><b>${name(p)}</b>${t.jobs[p]}</span></button>
         ${mine
@@ -595,22 +648,25 @@ function render() {
           .join('')}</li>`;
     })
     .join('');
-  if (again) document.querySelector(again)?.focus({ preventScroll: true });
+  if (again) document.querySelector<HTMLElement>(again)?.focus({ preventScroll: true });
 }
 
 /* --- Dialogs --- */
 
 /* A language without a changelog of its own shows the English one. */
-const changelogs = { en: parseChangelog(english), de: parseChangelog(german) };
-const spoken = () => (changelogs[language] ? language : 'en');
+const changelogs: Partial<Record<Language, Version[]>> & { en: Version[] } = {
+  en: parseChangelog(english),
+  de: parseChangelog(german),
+};
+const spoken = (): Language => (changelogs[language] ? language : 'en');
 /* On the very first visit everything is new, so nothing is worth pointing out. */
 if (!load('seenVersion') && !load('seenRules')) markRead(changelogs.en);
 
 function renderNews() {
-  const [, label, badge] = $('open-changelog').children;
-  const n = unread(changelogs[spoken()]).length;
+  const [, label, badge] = [...$('open-changelog').children] as [Element, HTMLElement, HTMLElement];
+  const n = unread(changelogs[spoken()]!).length;
   label.textContent = t.changelog.title;
-  badge.textContent = n;
+  badge.textContent = String(n);
   badge.hidden = !n;
   $('open-changelog').ariaLabel = [t.changelog.title, n && t.changelog.count(n)]
     .filter(Boolean)
@@ -618,7 +674,7 @@ function renderNews() {
 }
 
 function openChangelog() {
-  showChangelog({ t, language, versions: changelogs[spoken()], spoken: spoken() });
+  showChangelog({ t, language, versions: changelogs[spoken()]!, spoken: spoken() });
   renderNews();
 }
 
@@ -639,20 +695,22 @@ function showWelcome() {
   save('seenRules', true);
 }
 
-const openCalendar = () => showCalendar({ t, today, current: puzzle.day, open });
+const openCalendar = () => {
+  if (puzzle.day) showCalendar({ t, today, current: puzzle.day, open });
+};
 
 /* Another puzzle of any difficulty */
 function showLevels() {
-  const row = ([level, plan]) => {
+  const row = ([level, plan]: [Level, Plan]) => {
     const number = nextFree(level);
-    const started = Object.keys(load(dayKey(freeId(level, number)))?.seats ?? {}).length;
+    const started = Object.keys(loadGame(freeId(level, number))?.seats ?? {}).length;
     return `<button type="button" data-level="${level}" data-number="${number}" ${level === puzzle.free ? 'aria-current="true"' : ''}>
       <b>${t.levels[level]}</b>${stars(plan.stars)}
       <span>${t.people(plan.people)}</span><span>${t.puzzleNumber(number)}${started ? `, ${t.dayStates.started}` : ''}</span></button>`;
   };
   $('free').innerHTML = `<h2 id="free-title">${t.free}</h2>
     <p>${t.freeNote}</p>
-    <div class="levels">${Object.entries(LEVELS).map(row).join('')}</div>
+    <div class="levels">${(Object.entries(LEVELS) as [Level, Plan][]).map(row).join('')}</div>
     <form method="dialog">${puzzle.free ? `<button id="to-today" class="main">${t.toToday}</button>` : ''}<button>${t.closeCalendar}</button></form>`;
   if (puzzle.free) $('to-today').onclick = () => open(today);
   if (!$('free').open) $('free').showModal();
@@ -661,7 +719,7 @@ function showLevels() {
 /* Every style shows Kevin at his desk. */
 async function showStyles() {
   const all = await Promise.all(STYLES.map(loadStyle));
-  const samples = STYLES.flatMap((id, i) => (all[i].id === id ? [all[i]] : []));
+  const samples = STYLES.flatMap((id, i) => (all[i]!.id === id ? [all[i]!] : []));
   const theme = document.documentElement.dataset.theme ?? 'auto';
   $('styles').innerHTML = `<h2 id="styles-title">${t.chooseStyle}</h2>
     <div class="samples">${samples
@@ -678,14 +736,15 @@ async function showStyles() {
     <form method="dialog"><button>${t.closeCalendar}</button></form>`;
   /* The dialog stays open, it already shows the difference. */
   $('styles').onchange = (e) => {
-    save('theme', e.target.value);
-    setTheme(e.target.value);
+    const { value } = e.target as HTMLInputElement;
+    save('theme', value);
+    setTheme(value);
     wear(style);
   };
   $('styles').onclick = (e) => {
-    const id = e.target.closest('[data-style-id]')?.dataset.styleId;
+    const id = closest(e, '[data-style-id]')?.dataset.styleId;
     if (!id) return;
-    style = samples.find((sample) => sample.id === id);
+    style = samples.find((sample) => sample.id === id)!;
     save('style', id);
     wear(style);
     $('styles').close();
@@ -695,18 +754,18 @@ async function showStyles() {
 }
 
 function streak() {
-  const solved = (day) => load(dayKey(day))?.onTime;
+  const solved = (day: string) => loadGame(day)?.onTime;
   let day = solved(today) ? today : addDays(today, -1);
   let n = 0;
   for (; solved(day); day = addDays(day, -1)) n++;
   return n;
 }
 
-function shareText() {
+function shareText(puzzle: DailyPuzzle | FreePuzzle) {
   const faces = game.results.map((r) => r.map((ok) => (ok ? '🙂' : '😤')).join(''));
   const head = t.shareText(
     puzzle.number,
-    puzzle.free ? `${t.free}: ${t.levels[puzzle.free]}` : t.week[weekday(puzzle.day)],
+    puzzle.free ? `${t.free}: ${t.levels[puzzle.free]}` : t.week[weekday(puzzle.day)]!,
     clock(game.seconds),
     game.results.length,
     game.hints,
@@ -718,7 +777,7 @@ function shareText() {
 }
 
 function showWon() {
-  const mood = (p) => (moodOf(p) === 'sad' ? 'sad' : 'cheer');
+  const mood = (p: Person): Mood => (moodOf(p) === 'sad' ? 'sad' : 'cheer');
   const team = `<div class="team">${puzzle.staff.map((p) => style.draw(person(p, mood(p)))).join('')}</div>`;
   if (puzzle.tutorial) {
     $('won').innerHTML = `${team}<h2>${t.tutorial.wonTitle}</h2>
@@ -731,17 +790,17 @@ function showWon() {
     $('won').showModal();
     return;
   }
-  const facts = [
+  const facts: [string, string | number][] = [
     [t.time, clock(game.seconds)],
     [t.attempts, game.results.length],
     [t.hints, game.hints],
-    ...(puzzle.free ? [] : [[t.streak, streak()]]),
+    ...(puzzle.free ? [] : [[t.streak, streak()] satisfies [string, number]]),
   ];
   $('won').innerHTML = `${team}
     <h2>${t.wonTitle}</h2>
     <p>${wonText()}</p>
     <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <textarea id="result" readonly rows="${Math.min(game.results.length, 6) + 2}" aria-label="${t.share}">${shareText()}</textarea>
+    <textarea id="result" readonly rows="${Math.min(game.results.length, 6) + 2}" aria-label="${t.share}">${shareText(puzzle)}</textarea>
     <form method="dialog"><button type="button" id="copy" class="main">${t.share}</button><button type="button" id="play-on">${puzzle.free ? t.followingFree : t.playOn}</button><button>${t.look}</button></form>`;
   $('play-on').onclick = () => {
     $('won').close();
@@ -761,14 +820,16 @@ function showWon() {
 
 /* --- Input --- */
 
-let drag = null;
+let drag: { who: Person; x: number; y: number; id: number; ghost: HTMLElement | null } | null =
+  null;
 let dragged = false;
 
 document.addEventListener('pointerdown', (e) => {
   dragged = false;
-  const from = e.target.closest?.('[data-drag]');
-  if (!from || e.button || game.won || game.fixed.includes(from.dataset.drag)) return;
-  drag = { who: from.dataset.drag, x: e.clientX, y: e.clientY, id: e.pointerId, ghost: null };
+  /* The attribute comes from `render`. */
+  const who = closest(e, '[data-drag]')?.dataset.drag as Person | undefined;
+  if (!who || e.button || game.won || game.fixed.includes(who)) return;
+  drag = { who, x: e.clientX, y: e.clientY, id: e.pointerId, ghost: null };
 });
 document.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
@@ -785,7 +846,7 @@ document.addEventListener('pointermove', (e) => {
   for (const el of document.querySelectorAll('.over')) if (el !== over) el.classList.remove('over');
   over?.classList.add('over');
 });
-const endDrag = (e, drop) => {
+const endDrag = (e: PointerEvent, drop: boolean) => {
   if (!drag || e.pointerId !== drag.id) return;
   const { who, ghost } = drag;
   drag = null;
@@ -794,8 +855,8 @@ const endDrag = (e, drop) => {
   for (const el of document.querySelectorAll('.over')) el.classList.remove('over');
   if (!drop) return;
   const target = document.elementFromPoint(e.clientX, e.clientY);
-  const cell = target?.closest('[data-cell]');
-  if (cell) change(() => seat(who, +cell.dataset.cell));
+  const cell = target?.closest<HTMLElement>('[data-cell]');
+  if (cell) change(() => seat(who, +cell.dataset.cell!));
   else if (!target?.closest('#room')) change(() => seat(who));
 };
 document.addEventListener('pointerup', (e) => endDrag(e, true));
@@ -807,22 +868,24 @@ document.addEventListener('click', (e) => {
     dragged = false;
     return;
   }
-  const cell = e.target.closest('[data-cell]');
-  const who = e.target.closest('[data-who]');
+  const cell = closest(e, '[data-cell]');
+  const who = closest(e, '[data-who]');
+  const chosen = selected;
   if (cell) {
     message = '';
-    tapDesk(+cell.dataset.cell);
+    tapDesk(+cell.dataset.cell!);
   } else if (who) {
     message = '';
-    tapPerson(who.dataset.who);
-  } else if (e.target.closest('#tray') && selected) change(() => seat(selected));
+    tapPerson(who.dataset.who as Person);
+  } else if (closest(e, '#tray') && chosen) change(() => seat(chosen));
 });
 $('wishes').addEventListener('change', (e) => {
-  const i = +e.target.dataset.wish;
-  game.ticks = e.target.checked ? [...game.ticks, i] : game.ticks.filter((x) => x !== i);
-  e.target.closest('label').classList.toggle('ticked', e.target.checked);
+  const box = e.target as HTMLInputElement;
+  const i = +box.dataset.wish!;
+  game.ticks = box.checked ? [...game.ticks, i] : game.ticks.filter((x) => x !== i);
+  box.closest('label')!.classList.toggle('ticked', box.checked);
   persist();
-  showRows(puzzle.wishes[i]);
+  showRows(puzzle.wishes[i]!);
 });
 
 $('previous').onclick = () => step(-1);
@@ -830,10 +893,10 @@ $('following').onclick = () => step(1);
 $('open-calendar').onclick = () => (puzzle.free ? showLevels() : openCalendar());
 $('more').onclick = playOn;
 $('free').onclick = (e) => {
-  const button = e.target.closest('[data-level]');
+  const button = closest(e, '[data-level]');
   if (!button) return;
   $('free').close();
-  openFree(button.dataset.level, +button.dataset.number);
+  openFree(button.dataset.level as Level, +button.dataset.number!);
 };
 $('help').onclick = showRules;
 $('open-changelog').onclick = openChangelog;
@@ -847,7 +910,7 @@ $('language').onclick = () => {
 };
 $('undo').onclick = () => {
   if (!undo.length || game.won) return;
-  game.seats = JSON.parse(undo.pop());
+  game.seats = JSON.parse(undo.pop()!) as Seats;
   broken = [];
   message = '';
   if (game.clue?.solved) game.clue = null;
@@ -902,7 +965,7 @@ setInterval(() => {
 /* Whoever skips the intro with a key may still hold it when the welcome opens. Its repetitions
    would press the button there, so they do not count until a key goes down or up again. */
 function ignoreHeldKey() {
-  const ignore = (e) => {
+  const ignore = (e: KeyboardEvent) => {
     if (e.type === 'keydown' && e.repeat) return e.preventDefault();
     removeEventListener('keydown', ignore, true);
     removeEventListener('keyup', ignore, true);
@@ -915,7 +978,7 @@ function ignoreHeldKey() {
 
 /* A link can also arrive while the game is already open. */
 window.addEventListener('hashchange', () => {
-  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[open]')) dialog.close();
   openLink();
 });
 wear(style);

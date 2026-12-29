@@ -1,17 +1,18 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithOxc, type Plugin } from 'vite';
 
 /* Puts licenses.txt into the build: our own license and those of all dependencies, which are the fonts.
    They may only be passed on together with their copyright and license. */
-const licenses = {
+const licenses: Plugin = {
   name: 'licenses',
   apply: 'build',
   generateBundle() {
-    const read = (file) => readFileSync(path.join(import.meta.dirname, file), 'utf8').trim();
+    const read = (file: string) =>
+      readFileSync(path.join(import.meta.dirname, file), 'utf8').trim();
     /* Fonts under the same license share its text, only the copyright at the top differs */
-    const groups = new Map();
+    const groups = new Map<string, string[]>();
     for (const name of Object.keys(JSON.parse(read('package.json')).dependencies)) {
       const [copyright, ...rest] = read(`node_modules/${name}/LICENSE`).split('\n\n');
       const text = rest.join('\n\n');
@@ -25,17 +26,19 @@ const licenses = {
 };
 
 /* Puts the service worker into the build, with the list of all files and a version made from their content.
-   The same version is in the page, so that it notices when it is outdated (src/pwa.js). */
-const serviceWorker = {
+   The same version is in the page, so that it notices when it is outdated (src/pwa.ts). */
+const serviceWorker: Plugin = {
   name: 'service-worker',
   apply: 'build',
-  writeBundle({ dir }) {
+  async writeBundle({ dir }) {
+    if (!dir) throw new Error('The build has no folder');
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
       .map((file) => file.split(path.sep).join('/'))
       .sort();
-    const source = readFileSync(path.join(import.meta.dirname, 'src/service-worker.js'), 'utf8');
+    const script = path.join(import.meta.dirname, 'src/service-worker.ts');
+    const { code: source } = await transformWithOxc(readFileSync(script, 'utf8'), script);
     const hash = createHash('sha256').update(source);
     for (const file of files) hash.update(file).update(readFileSync(path.join(dir, file)));
     const version = hash.digest('hex').slice(0, 12);

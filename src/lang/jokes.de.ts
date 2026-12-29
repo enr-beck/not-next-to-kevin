@@ -1,7 +1,7 @@
 /* The jokes after the wishes. They must never sound like another clue: no names, no objects from the
    plan, and they have to fit every version of the wish (each object, side, number and colleague).
-   Everyone has two of their own per kind of wish, Kevin has three. See jokeOf in index.js. */
-export default {
+   Everyone has two of their own per kind of wish, Kevin has three. See jokeOf in index.ts. */
+const jokes = {
   /* Third joke of everyone except Kevin */
   any: {
     window: [
@@ -1132,3 +1132,4 @@ export default {
     },
   },
 };
+export default jokes;

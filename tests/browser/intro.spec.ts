@@ -1,14 +1,18 @@
 /* The intro of Soft Cap Games: runs once before the game and keeps all input to itself. */
-import { expect, test } from '@playwright/test';
-import { freePuzzle } from '../../src/puzzle.js';
+import { expect, test, type Page } from '@playwright/test';
+import { freePuzzle } from '../../src/puzzle.ts';
+import type { Person } from '../../src/rules.ts';
 
-const intro = (page) => page.locator('#softcap-splash');
-const welcome = (page) => page.locator('#welcome');
-const over = (page) => page.waitForFunction(() => !softCapSplash.active);
+const intro = (page: Page) => page.locator('#softcap-splash');
+const welcome = (page: Page) => page.locator('#welcome');
+const over = (page: Page) => page.waitForFunction(() => !softCapSplash.active);
 
 /* The clock stands still, so that every test decides how much of the intro has passed. */
-const visit = async (page, { address = '/', saved = {} } = {}) => {
-  const errors = [];
+const visit = async (
+  page: Page,
+  { address = '/', saved = {} }: { address?: string; saved?: Record<string, unknown> } = {},
+) => {
+  const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.clock.install({ time: new Date('2026-12-28T10:00:00') });
   await page.clock.pauseAt(new Date('2026-12-28T10:00:01'));
@@ -32,7 +36,7 @@ test('it ends by itself, then the welcome opens, and a reload does not repeat it
   await expect(intro(page)).toBeVisible();
   await expect(welcome(page)).toBeHidden();
   /* Whatever is in the middle of the screen belongs to the intro. */
-  const top = () => document.elementFromPoint(innerWidth / 2, innerHeight / 2).id;
+  const top = () => document.elementFromPoint(innerWidth / 2, innerHeight / 2)!.id;
   expect(await page.evaluate(top)).toBe('softcap-splash');
   await page.clock.runFor(600);
   await expect(intro(page)).toHaveCount(0);
@@ -59,7 +63,7 @@ test('a click that skips it does not reach the game', async ({ page }) => {
   /* Right on top of someone who could be picked */
   const face = page.locator(`#tray [data-who="${puzzle.staff[0]}"]`);
   await face.scrollIntoViewIfNeeded();
-  const { x, y, width, height } = await face.boundingBox();
+  const { x, y, width, height } = (await face.boundingBox())!;
   await page.mouse.click(x + width / 2, y + height / 2);
   await page.clock.runFor(400);
   await over(page);
@@ -89,7 +93,7 @@ for (const key of ['Enter', 'Space', 'Escape'])
 
 test('a saved game continues behind it, but its time stands still', async ({ page }) => {
   const puzzle = freePuzzle('easy', 1);
-  const [first, second] = puzzle.staff;
+  const [first, second] = puzzle.staff as [Person, Person];
   const id = 'v1.free3-easy-1';
   const game = { seats: { [first]: puzzle.seats[first] }, won: false, seconds: 60, results: [] };
   await visit(page, { address: '/#free3-easy-1', saved: { seenRules: true, [id]: game } });

@@ -13,8 +13,8 @@ The game already has stationery, classic, paper collage, spreadsheet, fax machin
 | Stained glass  | Glowing panes with thick lead frames, and Kevin with a halo.                  | Splendid, but the worst for small details.                                                  |
 | Isometric      | The office from diagonally above, like a doll's house.                        | The most work: everything has to be drawn anew, and rows are harder to see.                 |
 
-A new style draws the shapes of the existing drawings again (`src/redraw.js`) and is added in
-`src/styles.js`. That should work for all of them except isometric. It has to work
+A new style draws the shapes of the existing drawings again (`src/redraw.ts`) and is added in
+`src/styles.ts`. That should work for all of them except isometric. It has to work
 on a phone, in light and dark mode, and keep all movement.
 
 ## Playing

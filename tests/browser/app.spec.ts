@@ -1,12 +1,13 @@
 /* Installed app: starting without a network, new versions and a new day. */
 import { cp, readFile, writeFile } from 'node:fs/promises';
 import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { expect, test as base } from '@playwright/test';
-import { puzzleOf } from '../../src/puzzle.js';
+import { expect, test as base, type Page } from '@playwright/test';
+import { puzzleOf } from '../../src/puzzle.ts';
 
 const DIST = path.join(import.meta.dirname, '../../dist');
-const TYPES = {
+const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
@@ -16,12 +17,17 @@ const TYPES = {
 };
 
 /* A server that can go offline and switch to another build */
-const test = base.extend({
+interface Server {
+  root: string;
+  online: boolean;
+  url: string;
+}
+const test = base.extend<{ server: Server }>({
   server: async ({}, use) => {
-    const state = { root: DIST, online: true };
+    const state: Server = { root: DIST, online: true, url: '' };
     const server = http.createServer(async (request, response) => {
       if (!state.online) return request.socket.destroy();
-      const name = new URL(request.url, 'http://localhost').pathname.replace(/\/$/, '/index.html');
+      const name = new URL(request.url!, 'http://localhost').pathname.replace(/\/$/, '/index.html');
       try {
         const body = await readFile(path.join(state.root, name));
         response.writeHead(200, { 'content-type': TYPES[path.extname(name)] ?? 'text/plain' });
@@ -30,23 +36,23 @@ const test = base.extend({
         response.writeHead(404).end();
       }
     });
-    await new Promise((done) => server.listen(0, 'localhost', done));
-    state.url = `http://localhost:${server.address().port}/`;
+    await new Promise<void>((done) => server.listen(0, 'localhost', done));
+    state.url = `http://localhost:${(server.address() as AddressInfo).port}/`;
     await use(state);
     server.closeAllConnections();
     server.close();
   },
 });
 
-const waitForWorker = (page) =>
+const waitForWorker = (page: Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
 /* This is how the browser reports that the app comes back from the background */
-const comeBack = (page) =>
+const comeBack = (page: Page) =>
   page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-async function buildNewVersion(folder) {
+async function buildNewVersion(folder: string) {
   await cp(DIST, folder, { recursive: true });
-  const replace = async (name, search, replacement) => {
+  const replace = async (name: string, search: RegExp, replacement: string) => {
     const file = path.join(folder, name);
     const source = await readFile(file, 'utf8');
     expect(source).toMatch(search);
@@ -55,7 +61,7 @@ async function buildNewVersion(folder) {
   await replace('index.html', /name="version" content="\w+"/, 'name="version" content="new"');
   await replace('service-worker.js', /^const VERSION = .*;/, 'const VERSION = "new";');
 }
-const version = (page) => page.locator('meta[name=version]').getAttribute('content');
+const version = (page: Page) => page.locator('meta[name=version]').getAttribute('content');
 
 test('starts without a network and offers a new version', async ({ page, server }, testInfo) => {
   await page.goto(server.url);
@@ -110,7 +116,7 @@ test('the manifest is complete and follows the language', async ({ page, server 
   await page.goto(server.url);
   await page.locator('#welcome button').last().click();
   const manifest = async () => {
-    const href = await page.locator('#manifest').evaluate((link) => link.href);
+    const href = await page.locator('#manifest').evaluate((link: HTMLLinkElement) => link.href);
     return { href, ...(await (await page.request.get(href)).json()) };
   };
   const german = await manifest();
@@ -150,7 +156,7 @@ test('the new day arrives by itself, but not in the middle of a puzzle', async (
 
   const { staff, seats } = puzzleOf('2026-12-29');
   await page.locator(`#tray [data-who="${staff[0]}"]`).click();
-  await page.locator(`[data-cell="${seats[staff[0]]}"]`).click();
+  await page.locator(`[data-cell="${seats[staff[0]!]}"]`).click();
   await page.clock.fastForward('24:00:00');
   await comeBack(page);
   await expect(page.locator('#weekday')).toContainText('Dienstag');

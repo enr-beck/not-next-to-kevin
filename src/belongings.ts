@@ -1,19 +1,21 @@
-/* What lies on, under and around a desk, as SVG text for the drawing `desk` in art.js. The table top
+/* What lies on, under and around a desk, as SVG text for the drawing `desk` in art.ts. The table top
    is at y = 14 and the floor at y = 40. The head behind it takes x = 33 to 67, so anything tall
    stands left or right of that.
    The things belong to a person and never to a desk. Like the jokes, they must not look like a clue:
    nothing from OBJECTS, no window, and nothing that depends on a wish or on the right desk. */
 
+import type { Person } from './rules.ts';
+
 /* The screen everyone gets. content: what is on it, in x = 72 to 88 and y = 4 to 11 */
 const screen = (content = '') =>
   `<path d="M78 13h4v2h-4z" fill="#39424e"/><path d="M70 2h20v11H70z" fill="#39424e"/><path d="M72 4h16v7H72z" fill="#a9dbe0"/>${content}`;
 
-const mug = (x, color) =>
+const mug = (x: number, color: string) =>
   `<path d="M${x} 7h8v7h-8z" fill="${color}"/><path d="M${x + 8} 8.500h3v3.500h-3" fill="none" stroke="${color}" stroke-width="1.5"/>`;
 
 const nobody = mug(12, '#fff') + screen();
 
-const things = {
+const things: Record<Person, string> = {
   /* Paper balls, gummy bears, a tin can telephone, half a roll, sticky notes and wet sneakers */
   kevin: `
     <path d="M8 27h24v5H8z" fill="#e0a45c"/><path d="M13 27c0-5 5-6 6-2l3-3 4 5z" fill="#e56f8c"/><path d="M22 26l4 9 4-1-3-8z" fill="#f3efe6"/>
@@ -191,4 +193,4 @@ const things = {
 };
 
 /* who: the person at the desk, or nobody */
-export const belongings = (who) => things[who] ?? nobody;
+export const belongings = (who?: Person) => (who ? things[who] : nobody);
