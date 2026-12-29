@@ -116,4 +116,6 @@ The intro comes from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand
 
 [MIT](LICENSE): you may use, change and share everything here, including the characters and texts, as long as you keep the copyright notice.
 
-The fonts are not part of that. Barlow, Barlow Semi Condensed, Bree Serif, Caprasimo, Caveat Brush, Fredoka, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.
+The logo and the intro of Soft Cap Games (`public/softcap-splash.js`) are not part of that, all rights reserved. If you publish your own version of the game, please leave them out.
+
+The fonts are not part of it either. Barlow, Barlow Semi Condensed, Bree Serif, Caprasimo, Caveat Brush, Fredoka, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.
