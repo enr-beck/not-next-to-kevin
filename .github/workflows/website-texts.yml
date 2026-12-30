@@ -1,0 +1,33 @@
+name: Website texts
+
+# Reminds you of the texts for softcapgames.com when a pull request adds something new, see CLAUDE.md.
+# "edited" runs it again after a change to the description, which may say why the texts stay as they are.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-texts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  website-texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The merge commit and its parents: HEAD^1 is the target branch
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      # Without npm ci, the script needs no packages
+      - name: Compare changelog and texts
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }} # written by others, so never put it into "run"
+        run: node scripts/check-website-texts.ts

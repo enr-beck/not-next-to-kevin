@@ -21,6 +21,12 @@ The website shows a page about the game. Everything on it comes from here: `scri
 
 If a change makes these texts wrong or adds something players should know before they start, change them in the same pull request, in both languages. Take numbers from the code instead of writing them down.
 
+A check reminds you of this. It fails if a pull request adds an entry under “Added” to `CHANGELOG.md` and leaves `scripts/website-texts.ts` unchanged. **Read the texts first**, in both languages. Only if they are still right and nothing is missing, put this on a line of its own into the description of the pull request, with the real reason:
+
+```
+Website texts: not affected, because <reason>
+```
+
 ## Branches
 
 Branch names always start with a prefix that says what kind of change it is, such as `fix/` or `feature/`, followed by a short description: `fix/dark-mode-dialogs`, `feature/free-play`.

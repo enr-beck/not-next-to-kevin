@@ -14,6 +14,7 @@ import {
   unread,
   type Version,
 } from '../src/changelog.ts';
+import { TEXTS, addedEntries, hasReason, reminder } from '../scripts/check-website-texts.ts';
 import { jokeOf, languages, preferredLanguage, type Texts } from '../src/lang/index.ts';
 import {
   FIRST_DAY,
@@ -707,6 +708,51 @@ const marked = `# Changelog\n\n${release(3)}${release(2, `\n${HIGHLIGHT}\n`)}${r
 assert.deepEqual(highlights(marked, marked), [
   { time: '2026-12-24T09:32Z', title: 'V2', text: 'A b 2' },
 ]);
+
+/* The reminder of the texts for softcapgames.com in pull requests */
+const oldLog = release(1);
+const newLog = release(2) + oldLog;
+const change = { before: oldLog, after: newLog, textsChanged: false, description: '' };
+const because = 'Website texts: not affected, because';
+assert.ok(
+  readFileSync(new URL(`../${TEXTS}`, import.meta.url), 'utf8'),
+  'the texts are still there',
+);
+assert.deepEqual(addedEntries(oldLog, newLog), ['0.1.2: **A** [b](c) 2']);
+assert.deepEqual(
+  addedEntries(oldLog, oldLog.replace('- **A**', '- Another\n- **A**')),
+  ['0.1.1: Another'],
+  'a further entry in an old version',
+);
+for (const [name, after] of Object.entries({
+  'no change': oldLog,
+  'better words': oldLog.replace('**A**', 'Better'),
+  'only fixed': release(2).replace('Added', 'Fixed') + oldLog,
+  'only changed': release(2).replace('Added', 'Changed') + oldLog,
+  'an entry less': '',
+}))
+  assert.equal(reminder({ ...change, after }), undefined, name);
+assert.equal(reminder({ ...change, textsChanged: true }), undefined);
+const reason = `${because} they do not mention notes.`;
+assert.equal(reminder({ ...change, description: `What it does\r\n\r\n${reason}\r\n` }), undefined);
+const missing = reminder(change);
+for (const part of ['0.1.2: **A** [b](c) 2', TEXTS, `\n${because} <reason>`])
+  assert.ok(missing?.includes(part), part);
+for (const description of [
+  because,
+  `${because} <reason>`,
+  `${because} <Grund>.`,
+  `${because} ...`,
+  `${because} none`,
+  `${because}\nthey do not mention notes`,
+  `<!-- ${reason} -->`,
+  `<!--\n${reason}\n-->`,
+  `<!--\n${reason}`,
+  `In the text: ${reason}`,
+  `> ${reason}`,
+  missing!,
+])
+  assert.ok(!hasReason(description) && reminder({ ...change, description }), description);
 
 const [sample] = parseChangelog(
   '# Changelog\n\n## [0.1.1] - 2026-12-24 09:30 UTC - A & <i>b</i>\n\n### Fixed\n\n' +
