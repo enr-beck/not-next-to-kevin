@@ -1128,6 +1128,18 @@ textarea {
   #tools {
     gap: 5px;
   }
+  /* Some styles use the font of the device. If it is so wide that the buttons do not fit in one line,
+     the last one gets its own. */
+  #tools:not(.won) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #tools:not(.won) button {
+    flex: none;
+  }
+  #tools:not(.won) #check {
+    flex: 1 0 auto;
+  }
   #tools button {
     padding-inline: 5px;
   }

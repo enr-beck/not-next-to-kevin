@@ -118,7 +118,7 @@ test('the code for another device contains the notes', async ({ page, browser })
 });
 
 for (const style of STYLES)
-  test(`${style}: everyone's notes fit at a desk, and all buttons in one line`, async ({
+  test(`${style}: everyone's notes fit at a desk, and all buttons have room, even with a wide font`, async ({
     page,
   }) => {
     const marks = Object.fromEntries(puzzle.staff.map((p) => [p, [desks[0]]]));
@@ -135,13 +135,21 @@ for (const style of STYLES)
     }
     /* With the longest text on the hint button */
     await page.locator('#hint').click();
-    const cramped = await page
-      .locator('#tools button:visible')
-      .evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.id));
-    expect(cramped).toEqual([]);
-    const { right, width } = await page.locator('#check').evaluate((el) => ({
-      right: el.getBoundingClientRect().right,
-      width: document.documentElement.clientWidth,
-    }));
-    expect(right).toBeLessThanOrEqual(width);
+    for (const spacing of ['normal', '2px']) {
+      await page.locator('#tools button').evaluateAll((all, value) => {
+        for (const el of all) (el as HTMLElement).style.letterSpacing = value;
+      }, spacing);
+      const cramped = await page
+        .locator('#tools button:visible')
+        .evaluateAll((all) =>
+          all
+            .filter(
+              (el) =>
+                el.scrollWidth > el.clientWidth ||
+                el.getBoundingClientRect().right > document.documentElement.clientWidth,
+            )
+            .map((el) => el.id),
+        );
+      expect(cramped, `letter spacing ${spacing}`).toEqual([]);
+    }
   });
