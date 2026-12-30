@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.40] - 2026-12-30 16:02 UTC - Platz für die Knöpfe
+
+### Behoben
+
+- Auf schmalen Handys mit breiter Schrift sind die Knöpfe unter dem Plan nicht mehr abgeschnitten. „Prüfen“ rutscht dafür bei Bedarf in eine eigene Zeile.
+
 ## [0.1.39] - 2026-12-30 15:37 UTC - Eigene Notizen
 
 ### Neu

@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.40] - 2026-12-30 16:02 UTC - Room for the buttons
+
+### Fixed
+
+- On narrow phones with a wide font, the buttons below the plan are no longer cut off. “Check” moves to a line of its own if needed. ([#49](https://github.com/enr-beck/not-next-to-kevin/pull/49))
+
 ## [0.1.39] - 2026-12-30 15:37 UTC - Your own notes
 
 ### Added
