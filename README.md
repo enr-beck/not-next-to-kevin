@@ -111,6 +111,7 @@ npm run dev
 | `src/pwa.ts`, `src/service-worker.ts`       | Installable app, offline use and updates                   |
 | `src/address.ts`, `src/move`                | New address, and the page at the old one                   |
 | `scripts/website-texts.ts`                  | What softcapgames.com says about the game                  |
+| `scripts/check-website-texts.ts`            | Reminds pull requests with something new of these texts    |
 | `deploy`                                    | Setup of the server, and publishing there                  |
 | `src/index.html`, `src/main.ts`             | The page and its interface                                 |
 | `public/softcap-splash.js`                  | The intro of Soft Cap Games, an unchanged copy             |
@@ -118,6 +119,8 @@ npm run dev
 All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
 
 Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published, see [Publishing](#publishing).
+
+A pull request that adds something new also changes the texts for softcapgames.com, or says in its description why they stay as they are. Another check reminds you of that, see [CLAUDE.md](CLAUDE.md).
 
 The types of the texts come from `src/lang/de.ts`, so a text that is missing in another language or left over there fails the type check. The service worker has a `tsconfig.worker.json` of its own, because it does not run in the page.
 
