@@ -2,6 +2,10 @@
 
 Ideas that are not decided yet. Nothing here is promised.
 
+## Game
+
+- **Sharing through the phone:** After a solved puzzle, a button opens the menu of the phone, so that the result goes straight to a messenger instead of being copied first. Where there is no such menu, copying stays. Little work.
+
 ## Art styles
 
 The game already has stationery, classic, paper collage, spreadsheet, fax machine, cross-stitch, seventies and clay. Further ideas, the most promising first:

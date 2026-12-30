@@ -31,6 +31,13 @@ const isPerson = (x: unknown): x is Person => PEOPLE.includes(x as Person);
 const isId = (id: string) =>
   !!parseFree(id) || (/^\d{4}-\d\d-\d\d$/.test(id) && isDay(id) && id >= FIRST_DAY);
 
+function packNotes(notes: unknown) {
+  const packed: Game['notes'] = {};
+  for (const [p, desks] of Object.entries(isObject(notes) ? notes : {}))
+    if (isPerson(p) && list(desks).length) packed[p] = list(desks).filter(whole);
+  return Object.keys(packed).length ? packed : null;
+}
+
 /* Leaves out everything that is empty, and what a solved puzzle does not need: its seats are the
    solution. That keeps the code short. The last hint stays behind, a new one shows the same. */
 function pack(game: Record<string, unknown>): PackedGame | null {
@@ -50,20 +57,20 @@ function pack(game: Record<string, unknown>): PackedGame | null {
   const seats: Seats = {};
   for (const [p, cell] of Object.entries(isObject(game.seats) ? game.seats : {}))
     if (isPerson(p) && whole(cell) && !Object.values(seats).includes(cell)) seats[p] = cell;
-  const notes: Game['notes'] = {};
-  for (const [p, desks] of Object.entries(isObject(game.notes) ? game.notes : {}))
-    if (isPerson(p) && list(desks).length) notes[p] = list(desks).filter(whole);
+  const notes = packNotes(game.notes);
+  const marks = packNotes(game.marks);
   const fixed = list(game.fixed).filter((p): p is Person => isPerson(p) && p in seats);
   const ticks = list(game.ticks).filter(whole);
   const seated = Object.keys(seats).length;
   /* Only looked at, but not started */
-  if (!seated && !ticks.length && !hints && !results.length) return null;
+  if (!seated && !marks && !ticks.length && !hints && !results.length) return null;
   return {
     ...packed,
     ...(seated && { seats }),
     ...(fixed.length && { fixed }),
     ...(ticks.length && { ticks }),
-    ...(Object.keys(notes).length && { notes }),
+    ...(notes && { notes }),
+    ...(marks && { marks }),
     ...(game.openShown === true && { openShown: true }),
   };
 }

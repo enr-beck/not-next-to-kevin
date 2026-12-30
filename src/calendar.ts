@@ -2,7 +2,7 @@
 import { achievements } from './achievements.ts';
 import { FIRST_DAY, addDays, weekday } from './puzzle.ts';
 import type { Texts } from './lang/index.ts';
-import { hintsIn, loadGame } from './store.ts';
+import { hintsIn, isStarted, loadGame } from './store.ts';
 
 /* Only for elements that are in the page or have just been drawn */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -13,7 +13,7 @@ export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padS
 function stateOf(day: string) {
   const game = loadGame(day);
   if (game?.won) return 'solved';
-  return Object.keys(game?.seats ?? {}).length ? 'started' : 'unsolved';
+  return isStarted(game) ? 'started' : 'unsolved';
 }
 
 /* best: seconds of the fastest day without a hint, or undefined.

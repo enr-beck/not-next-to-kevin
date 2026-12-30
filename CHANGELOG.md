@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.39] - 2026-12-30 15:37 UTC - Your own notes
+
+### Added
+
+- With the pencil below the plan you can note every desk that is still possible for somebody. The notes disappear once that person has a desk, and hints do not look at them. ([#48](https://github.com/enr-beck/not-next-to-kevin/pull/48))
+
 ## [0.1.38] - 2026-12-29 17:13 UTC - Buttons as on a controller
 
 ### Changed
