@@ -129,7 +129,7 @@ The intro comes from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand
 
 ## Publishing
 
-Along with the game, CI publishes `website/`: texts, pictures and highlights for the page about the game on [softcapgames.com](https://www.softcapgames.com/), which fetches them every night.
+Along with the game, CI publishes `website/`: texts, pictures and highlights for the page about the game on [softcapgames.com](https://www.softcapgames.com/), which fetches them every night. With the secret `WEBSITE_TOKEN`, CI also starts that right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games).
 
 The game runs at <https://not-next-to-kevin.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign) on the same server. The old address <https://enr-beck.github.io/not-next-to-kevin/> shows the page from `src/move`. It hands the progress over in the link, as the code from `src/transfer.ts`. That part of a link is not sent to any server.
 
