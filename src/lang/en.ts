@@ -108,6 +108,10 @@ const en: Texts = {
   openTask: 'You cannot please everyone here: exactly one wish stays open.',
   pick: 'Tap someone, then a desk. Dragging works too.',
   place: (name) => `Where should ${name} sit?`,
+  note: 'Notes',
+  pickToNote: 'Tap someone, then every desk that is possible.',
+  noteFor: (name) => `Which desks are possible for ${name}?`,
+  notedDesk: (names) => `Note: ${names}`,
   rowOf: (name, r) => `This is row ${r}, where ${name} sits.`,
   backRow: 'This is the back row.',
   allRows: 'Rows run from left to right.',
@@ -333,6 +337,7 @@ const en: Texts = {
     'It usually gets harder from Monday to Saturday. Everyone gets the same puzzle each day.',
     'Once you have solved a daily puzzle, “Keep playing” takes you to <b>free play</b>, where you choose the difficulty.',
     'A <b>hint</b> first shows you which wishes help. Tap “Reveal” to see what follows from them. If only some desks are left for somebody, they are marked when you tap that person.',
+    '<b>Notes</b> help you remember who could sit where: switch them on with the pencil, tap someone, then every possible desk. The first two letters of the name stay there until that person has a desk. Tap the desk again to delete the note.',
   ],
 };
 export default en;

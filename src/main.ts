@@ -27,7 +27,7 @@ import {
   type FreePuzzle,
   type Level,
 } from './puzzle.ts';
-import { nextStep, openWish } from './hints.ts';
+import { nextStep, openWish, type Notes } from './hints.ts';
 import { calmly, throwParty } from './motion.ts';
 import {
   adjacent,
@@ -40,7 +40,7 @@ import {
 } from './rules.ts';
 import { startServiceWorker } from './pwa.ts';
 import { likesKevin, momentOf, newNeighbour, speakerOf } from './remarks.ts';
-import { dayKey, load, loadGame, save, type Game } from './store.ts';
+import { dayKey, isStarted, load, loadGame, save, type Game } from './store.ts';
 import {
   DEFAULT,
   STYLES,
@@ -65,6 +65,7 @@ interface Elements {
   free: HTMLDialogElement;
   hint: HTMLButtonElement;
   manifest: HTMLLinkElement;
+  note: HTMLButtonElement;
   'open-calendar': HTMLButtonElement;
   previous: HTMLButtonElement;
   reset: HTMLButtonElement;
@@ -94,8 +95,11 @@ let style = await loadStyle(load('style') ?? DEFAULT);
 type Puzzle = DailyPuzzle | FreePuzzle | Tutorial;
 let puzzle: Puzzle;
 let game: Game;
+/* Seats and own notes before each move, see `snapshot` */
 let undo: string[] = [];
 let selected: Person | null = null;
+/* While this is on, a tap on a desk notes it for the selected person instead of seating them. */
+let noting = false;
 let broken: number[] = [];
 let message = '';
 /* Who comments on the last move, see remarks.ts */
@@ -116,6 +120,7 @@ const fresh = (): Game => ({
   hints: 0,
   clue: null,
   notes: {},
+  marks: {},
   openShown: false,
   results: [],
   seconds: 0,
@@ -126,6 +131,8 @@ const at = (cell: number) => puzzle.staff.find((p) => game.seats[p] === cell);
 const right = (p: Person) => game.seats[p] === puzzle.seats[p];
 const waiting = () => puzzle.staff.filter((p) => game.seats[p] === undefined);
 const name = (p: Person) => t.names[p];
+/* For notes at a desk. tests/check.ts makes sure that everyone has a different one. */
+const shortName = (full: string) => full.slice(0, 2);
 
 /* id: a day or the id of a free puzzle */
 function open(id: string) {
@@ -143,6 +150,7 @@ function start(next: Puzzle, saved?: Partial<Game>) {
   if (game.won) game.seats = { ...puzzle.seats };
   undo = [];
   selected = null;
+  noting = false;
   message = '';
   landed = null;
   awarded = [];
@@ -246,12 +254,16 @@ const unfulfilled = () =>
 
 /* --- Moves --- */
 
+const snapshot = () => JSON.stringify({ seats: game.seats, marks: game.marks });
+
 function change(action: () => void) {
   if (game.won) return;
-  const before = JSON.stringify(game.seats);
+  const { seats } = game;
+  const before = JSON.stringify(seats);
+  const last = snapshot();
   action();
   if (JSON.stringify(game.seats) !== before) {
-    undo.push(before);
+    undo.push(last);
     if (game.clue?.solved) game.clue = null;
     broken = [];
     message = '';
@@ -282,11 +294,37 @@ function tapPerson(p: Person) {
   render();
 }
 
+/* Own notes are only for the player. Hints never build on them, because they can be wrong. */
+function changeMarks(marks: Notes) {
+  undo.push(snapshot());
+  game.marks = marks;
+  message = '';
+  persist();
+  render();
+}
+
+function toggleMark(who: Person, cell: number) {
+  const { [who]: old = [], ...others } = game.marks;
+  const desks = old.includes(cell) ? old.filter((d) => d !== cell) : [...old, cell];
+  changeMarks(desks.length ? { ...others, [who]: desks } : others);
+}
+
+/* Whose notes to show at this desk. Whoever sits already needs none, unless selected. */
+const markedBy = (cell: number) =>
+  game.won || at(cell)
+    ? []
+    : puzzle.staff.filter(
+        (p) => game.marks[p]?.includes(cell) && (p === selected || game.seats[p] === undefined),
+      );
+
 function tapDesk(cell: number) {
   if (game.won) return;
   const there = at(cell);
   const who = selected;
-  if (who && who !== there) change(() => seat(who, cell));
+  if (noting) {
+    if (there) tapPerson(there);
+    else if (who) toggleMark(who, cell);
+  } else if (who && who !== there) change(() => seat(who, cell));
   else if (there) tapPerson(there);
 }
 
@@ -448,12 +486,14 @@ function renderStatus() {
     : game.won
       ? wonText()
       : selected
-        ? t.place(name(selected))
+        ? (noting ? t.noteFor : t.place)(name(selected))
         : clue()
           ? clueText()
-          : waiting().length
-            ? t.pick
-            : t.allSeated;
+          : noting
+            ? t.pickToNote
+            : waiting().length
+              ? t.pick
+              : t.allSeated;
   $('status').textContent = text;
   const said = remark();
   if (!said) return;
@@ -466,7 +506,7 @@ const quote = (p: Person, text: string) => `<b>${name(p)}:</b> <i>${text}</i>`;
 
 /* What somebody adds to the line below the plan, if anything. Messages and hints come first. */
 function remark() {
-  if (puzzle.tutorial || game.won || message) return null;
+  if (puzzle.tutorial || game.won || message || noting) return null;
   if (selected) {
     const moment = momentOf(puzzle.day ?? today);
     if (!moment || game.seats[selected] !== undefined) return null;
@@ -611,6 +651,7 @@ function render() {
       const r = Math.floor(i / cols) + 1;
       const c = (i % cols) + 1;
       const away = p && awayFromKevin(p);
+      const notes = markedBy(i);
       const classes = [
         'desk',
         p && 'taken',
@@ -622,8 +663,8 @@ function render() {
         away && 'away',
       ];
       return `<button type="button" class="${classes.filter(Boolean).join(' ')}" data-cell="${i}" ${away ? `style="--dx: ${away[0]}; --dy: ${away[1]}"` : ''} ${p ? `data-drag="${p}"` : ''}
-        aria-label="${p ? t.takenDesk(name(p), r, c) : t.emptyDesk(r, c)}${marked.includes(i) ? `, ${t.markedDesk}` : ''}" aria-pressed="${!!p && p === selected}">
-        ${p ? style.draw(person(p, moodOf(p))) : ''}${style.draw(desk(p))}${p ? `<span>${name(p)}</span>` : ''}</button>`;
+        aria-label="${p ? t.takenDesk(name(p), r, c) : t.emptyDesk(r, c)}${marked.includes(i) ? `, ${t.markedDesk}` : ''}${notes.length ? `, ${t.notedDesk(t.list(notes.map(name)))}` : ''}" aria-pressed="${!!p && p === selected}">
+        ${p ? style.draw(person(p, moodOf(p))) : ''}${style.draw(desk(p))}${p ? `<span>${name(p)}</span>` : ''}${notes.length ? `<small>${notes.map((n) => `<i ${n === selected ? 'class="own"' : ''}>${shortName(name(n))}</i>`).join('')}</small>` : ''}</button>`;
     })
     .join('');
   if (lesson?.row !== undefined)
@@ -647,7 +688,10 @@ function render() {
   for (const id of ['undo', 'reset', 'hint', 'check'] as const) $(id).textContent = t[id];
   if (clue() && !clue()!.solved) $('hint').textContent = t.solveHint;
   /* A solved plan needs no tools any more. */
-  for (const id of ['undo', 'reset', 'hint'] as const) $(id).hidden = game.won || !!tutorial;
+  $('note').lastElementChild!.textContent = $('note').ariaLabel = t.note;
+  $('note').ariaPressed = String(noting);
+  for (const id of ['undo', 'reset', 'note', 'hint'] as const)
+    $(id).hidden = game.won || !!tutorial;
   /* In the introduction this button leaves it at any time. */
   $('more').hidden = !game.won && !tutorial;
   $('more').textContent = tutorial
@@ -658,7 +702,11 @@ function render() {
   $('check').hidden = !!tutorial && game.won;
   $('tools').classList.toggle('won', game.won || !!tutorial);
   $('undo').disabled = game.won || !undo.length;
-  $('reset').disabled = game.won || waiting().length === puzzle.staff.length - game.fixed.length;
+  $('reset').disabled =
+    game.won ||
+    (noting
+      ? !Object.keys(game.marks).length
+      : waiting().length === puzzle.staff.length - game.fixed.length);
   $('hint').disabled = game.won;
   $('check').disabled = !game.won && waiting().length > 0;
   if (game.won) $('check').textContent = t.share;
@@ -990,19 +1038,32 @@ $('language').onclick = () => {
 };
 $('undo').onclick = () => {
   if (!undo.length || game.won) return;
-  game.seats = JSON.parse(undo.pop()!) as Seats;
-  broken = [];
+  const last = JSON.parse(undo.pop()!) as Pick<Game, 'seats' | 'marks'>;
+  const sameSeats = JSON.stringify(last.seats) === JSON.stringify(game.seats);
+  Object.assign(game, last);
   message = '';
+  if (sameSeats) {
+    persist();
+    return render();
+  }
+  broken = [];
   landed = null;
   if (game.clue?.solved) game.clue = null;
   selected = null;
   persist();
   render();
 };
-$('reset').onclick = () =>
+$('reset').onclick = () => {
+  if (noting) return changeMarks({});
   change(() => {
     for (const p of puzzle.staff) if (!game.fixed.includes(p)) delete game.seats[p];
   });
+};
+$('note').onclick = () => {
+  noting = !noting;
+  message = '';
+  render();
+};
 $('hint').onclick = hint;
 $('check').onclick = () => (game.won ? showWon() : check());
 
@@ -1011,7 +1072,7 @@ function checkDay() {
   const now = localDay();
   if (now === today) return;
   const wasToday = puzzle.free || puzzle.day === today;
-  const idle = game.won || !Object.keys(game.seats).length;
+  const idle = game.won || !isStarted(game);
   today = now;
   if (wasToday && idle && !document.querySelector('dialog[open]')) open(today);
   else {

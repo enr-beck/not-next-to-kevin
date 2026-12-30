@@ -593,6 +593,8 @@ for (const [code, t] of all) {
   assert.deepEqual(Object.keys(t.objects).sort(), [...OBJECTS].sort());
   assert.deepEqual(Object.keys(t.levels), Object.keys(LEVELS));
   for (const p of PEOPLE) assert.ok(t.names[p] && t.jobs[p]);
+  /* Notes at a desk only show the first two letters. */
+  assert.equal(new Set(PEOPLE.map((p) => t.names[p].slice(0, 2))).size, PEOPLE.length);
   checkJokes(t, code);
   for (const p of year)
     for (const w of p.wishes) {

@@ -24,6 +24,7 @@ Tap someone and then a desk, or drag them there. Tapping two seated people swaps
 - **A new puzzle every day:** Everyone gets the same one. The arrows and the calendar lead to past days, back to 1 December 2026.
 - **Harder through the week:** It usually goes from 6 people on Monday to 9 on Saturday. On Wednesdays and Sundays exactly one wish cannot be fulfilled, and you have to find out which.
 - **Hints that explain:** A hint first marks the wishes to look at. A second tap shows what follows from them.
+- **Notes:** Switch them on to mark every desk that is still possible for somebody. Hints do not look at them.
 - **An introduction:** On the first visit, a small practice puzzle with three people explains “next to”, “row” and several wishes while you solve it. You can skip it, and find it again under “Rules”.
 - **Help with rows:** Ticking off a wish about a row briefly shows that row in the plan, going by who already has a desk.
 - **Sharing:** The copied result links to the puzzle of its day, so friends get the same one.

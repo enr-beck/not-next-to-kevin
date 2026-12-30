@@ -104,6 +104,10 @@ const de = {
   openTask: 'Hier geht es nicht allen recht zu machen: Genau ein Wunsch bleibt offen.',
   pick: 'Tippe jemanden an und dann einen Tisch. Ziehen geht auch.',
   place: (name: string) => `Wohin mit ${name}?`,
+  note: 'Notizen',
+  pickToNote: 'Tippe jemanden an und dann alle Tische, die infrage kommen.',
+  noteFor: (name: string) => `Welche Tische kommen für ${name} infrage?`,
+  notedDesk: (names: string) => `Notiz: ${names}`,
   rowOf: (name: string, r: number) => `Das ist Reihe ${r}, da sitzt ${name}.`,
   backRow: 'Das ist die hinterste Reihe.',
   allRows: 'Reihen gehen von links nach rechts.',
@@ -340,6 +344,7 @@ const de = {
     'Von Montag bis Samstag wird es meist schwerer. Jeden Tag gibt es für alle dasselbe Rätsel.',
     'Wenn du ein Tagesrätsel gelöst hast, geht es mit „Weiterspielen“ im <b>freien Spiel</b> weiter. Die Schwierigkeit suchst du dir dort aus.',
     'Ein <b>Tipp</b> zeigt dir zuerst, welche Wünsche weiterhelfen. Tippst du auf „Auflösen“, siehst du, was daraus folgt. Bleiben für jemanden nur einige Tische übrig, sind sie beim Antippen der Person markiert.',
+    'Mit <b>Notizen</b> merkst du dir, wer wo sitzen könnte: Schalte sie mit dem Stift ein, tippe jemanden an und dann alle möglichen Tische. Dort stehen dann die ersten zwei Buchstaben des Namens, bis die Person einen Tisch hat. Noch ein Tipp auf den Tisch löscht die Notiz.',
   ],
 };
 export type Texts = typeof de;

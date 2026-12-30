@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.39] - 2026-12-30 15:37 UTC - Eigene Notizen
+
+### Neu
+
+- Mit dem Stift unter dem Plan merkst du dir alle Tische, die für jemanden noch infrage kommen. Die Notizen verschwinden, sobald die Person einen Tisch hat, und Tipps richten sich nicht nach ihnen.
+
 ## [0.1.38] - 2026-12-29 17:13 UTC - Knöpfe wie auf dem Controller
 
 ### Geändert

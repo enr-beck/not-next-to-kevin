@@ -293,6 +293,30 @@ nav button {
   color: #2a1c10;
   border-radius: 0 0 8px 8px;
 }
+.desk small {
+  position: absolute;
+  inset: 3px 3px auto;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+/* The same slips of paper in every art style, so that they are always readable */
+.desk small i {
+  min-width: 19px;
+  padding-inline: 2px;
+  border-radius: 3px;
+  background: #fffdf3;
+  color: #2a1c10;
+  font:
+    600 12px/15px Barlow,
+    sans-serif;
+  text-align: center;
+}
+.desk small .own {
+  background: #ffd45c;
+}
 .desk.fixed span {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -354,7 +378,7 @@ nav button {
 }
 #tools {
   display: grid;
-  grid-template-columns: repeat(3, auto) minmax(0, 1.4fr);
+  grid-template-columns: repeat(4, auto) minmax(0, 1.4fr);
   gap: 6px;
   padding-bottom: 10px;
 }
@@ -369,6 +393,29 @@ dialog button {
 dialog button.main {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+#note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#note[hidden] {
+  display: none;
+}
+#note svg {
+  width: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+/* Switched on, in the colour of the selected person */
+#tools #note[aria-pressed='true'] {
+  background: #ffd45c;
+  color: #2a1c10;
 }
 
 #tools.won {
@@ -1078,8 +1125,17 @@ textarea {
     gap: 6px;
     padding-inline: 2px;
   }
+  #tools {
+    gap: 5px;
+  }
   #tools button {
-    padding-inline: 8px;
+    padding-inline: 5px;
+  }
+  #tools #note {
+    padding-inline: 10px;
+  }
+  #note span {
+    display: none;
   }
   nav {
     flex: none;
