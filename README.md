@@ -115,6 +115,7 @@ npm run dev
 | `deploy`                                    | Setup of the server, and publishing there                  |
 | `src/index.html`, `src/main.ts`             | The page and its interface                                 |
 | `public/softcap-splash.js`                  | The intro of Soft Cap Games, an unchanged copy             |
+| `src/logo`                                  | The logo of Soft Cap Games in three variants, also copies  |
 
 All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
 
@@ -163,6 +164,6 @@ Setting it up, once:
 
 [MIT](LICENSE): you may use, change and share everything here, including the characters and texts, as long as you keep the copyright notice.
 
-The logo and the intro of Soft Cap Games (`public/softcap-splash.js`) are not part of that, all rights reserved. If you publish your own version of the game, please leave them out.
+The logo (`src/logo`) and the intro (`public/softcap-splash.js`) of Soft Cap Games are not part of that, all rights reserved. If you publish your own version of the game, please leave them out.
 
 The fonts are not part of it either. Barlow, Barlow Semi Condensed, Bree Serif, Caprasimo, Caveat Brush, Fredoka, Londrina Solid and Patrick Hand are under the SIL Open Font License 1.1. The build puts their copyright and license texts into `licenses.txt`, next to the game.

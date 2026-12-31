@@ -2,6 +2,12 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für „Was ist neu?“ im Spiel. Versionen, Zeiten, Gruppen (Neu, Geändert, Behoben) und die Zahl der Einträge stimmen mit der englischen Fassung überein, nur die Links zu den Pull Requests fehlen. `npm test` vergleicht beide.
 
+## [0.1.41] - 2026-12-31 02:30 UTC - Das Logo unter dem Plan
+
+### Geändert
+
+- Unter dem Plan steht jetzt das Logo von Soft Cap Games, dem Studio hinter dem Spiel. Es passt sich dem Stil und dem dunklen Modus an.
+
 ## [0.1.40] - 2026-12-30 16:02 UTC - Platz für die Knöpfe
 
 ### Behoben
