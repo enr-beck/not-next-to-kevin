@@ -517,6 +517,24 @@ dialog button.main {
   pointer-events: none;
   z-index: 9;
 }
+/* Logo of Soft Cap Games. On strong colours, the red of the lettering needs an area behind it. */
+#studio {
+  width: 190px;
+  aspect-ratio: 636 / 240;
+  margin: 20px auto 24px;
+  background: url('./logo/logo-light.svg') center / contain no-repeat;
+}
+:root:is([data-style='classic'], [data-style='collage'], [data-style='clay']) #studio {
+  background-image: url('./logo/logo-sticker.svg');
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) #studio {
+    background-image: url('./logo/logo-dark.svg');
+  }
+}
+:root[data-theme='dark'] #studio {
+  background-image: url('./logo/logo-dark.svg');
+}
 #update {
   position: fixed;
   inset: auto 16px 16px;

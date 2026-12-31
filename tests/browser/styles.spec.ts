@@ -339,3 +339,18 @@ test('light and dark follow the device until one is chosen', async ({ page }) =>
   expect(await scheme()).toBe('dark');
   expect(new Set(await colors()).size).toBe(2);
 });
+
+/* The build puts the logos into the stylesheet, so only the difference shows which one it is */
+test('the logo of the studio matches style and dark mode', async ({ page }) => {
+  await start(page);
+  const logo = page.getByRole('img', { name: 'Soft Cap Games' });
+  await expect(logo).toBeVisible();
+  const picture = () => logo.evaluate((e) => getComputedStyle(e).backgroundImage);
+  const light = await picture();
+  await choose(page, 'clay');
+  const sticker = await picture();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const dark = await picture();
+  expect(new Set([light, sticker, dark]).size).toBe(3);
+  for (const url of [light, sticker, dark]) expect(url).toContain('url(');
+});

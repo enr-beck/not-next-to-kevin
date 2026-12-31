@@ -4,6 +4,12 @@ All changes to Not Next to Kevin that players notice. The format follows [Keep a
 
 Every pull request with visible changes gets the next patch version, in the order in which they are merged. The others have no entry. Times are in UTC.
 
+## [0.1.41] - 2026-12-31 02:30 UTC - The logo below the plan
+
+### Changed
+
+- Below the plan, there is now the logo of Soft Cap Games, the studio behind the game. It matches the art style and dark mode. ([#53](https://github.com/enr-beck/not-next-to-kevin/pull/53))
+
 ## [0.1.40] - 2026-12-30 16:02 UTC - Room for the buttons
 
 ### Fixed
