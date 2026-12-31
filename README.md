@@ -119,7 +119,7 @@ npm run dev
 
 All changes that players notice are in [CHANGELOG.md](CHANGELOG.md), and in German in [CHANGELOG.de.md](CHANGELOG.de.md). The build packs both into the game.
 
-Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published, see [Publishing](#publishing).
+Every push is checked, unless it only changes Markdown files other than these two. On `main`, the checked build is then published, see [Publishing](#publishing). The page of the run on GitHub shows the results of the browser tests, with the errors of failed ones, and what was published.
 
 A pull request that adds something new also changes the texts for softcapgames.com, or says in its description why they stay as they are. Another check reminds you of that, see [CLAUDE.md](CLAUDE.md).
 
